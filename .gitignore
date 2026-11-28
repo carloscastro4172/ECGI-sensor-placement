@@ -17,3 +17,5 @@ Interventions/
 Meshes/
 Forward_Transforms/
 Pfeifer/
+# project skills stay local, not in the repo
+.claude/skills/
