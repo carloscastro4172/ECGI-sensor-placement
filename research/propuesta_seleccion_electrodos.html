@@ -1,0 +1,450 @@
+<title>Menos electrodos, misma imagen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&display=swap">
+<style>
+/* Layout: una columna de lectura sobre papel de ECG; tablas y figuras se ensanchan; índice fijo en escritorio. */
+:root{
+  --paper:#f5f7f8; --card:#ffffff; --ink:#14202a; --muted:#56636e; --line:#d8dee3;
+  --grid:#f2d3d6; --grid-strong:#e9b4ba; --signal:#bf2638; --accent:#0e6973; --accent-soft:#e3f1f2;
+  --ev:#0e6973; --ev-bg:#e3f1f2; --in:#8a5a00; --in-bg:#fbf0d9; --hy:#6a3fa0; --hy-bg:#efe7f8;
+  --ok:#1f7a3d; --warn:#9a5b00; --bad:#b0283a;
+  --f-display:"Source Serif 4", Georgia, "Times New Roman", serif;
+  --f-body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#0d141a; --card:#131d25; --ink:#e4eaee; --muted:#9aa7b1; --line:#24313b;
+  --grid:#2a1d22; --grid-strong:#43272e; --signal:#ff6b7a; --accent:#5ec4cd; --accent-soft:#16303a;
+  --ev:#5ec4cd; --ev-bg:#16303a; --in:#f0be62; --in-bg:#352a14; --hy:#c4a2f0; --hy-bg:#2c2140;
+  --ok:#6fd08f; --warn:#f0be62; --bad:#ff7d8a; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0d141a; --card:#131d25; --ink:#e4eaee; --muted:#9aa7b1; --line:#24313b;
+  --grid:#2a1d22; --grid-strong:#43272e; --signal:#ff6b7a; --accent:#5ec4cd; --accent-soft:#16303a;
+  --ev:#5ec4cd; --ev-bg:#16303a; --in:#f0be62; --in-bg:#352a14; --hy:#c4a2f0; --hy-bg:#2c2140;
+  --ok:#6fd08f; --warn:#f0be62; --bad:#ff7d8a; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:400 1rem/1.65 var(--f-body);
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));}
+.wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding-block:0 80px}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);gap:0}.toc{display:none}}
+main{min-width:0}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.2;margin:0}
+h2{font-size:1.75rem;font-weight:650;margin-bottom:.4rem}
+h3{font-size:1.18rem;font-weight:650;margin:1.6rem 0 .5rem}
+p{margin:.6rem 0;max-width:68ch}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+code,.mono{font-family:var(--f-mono);font-size:.88em}
+.eyebrow{font:500 .74rem/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--signal)}
+section{padding-block:44px;border-top:1px solid var(--line);scroll-margin-top:12px}
+section:first-of-type{border-top:0}
+.lead{font-size:1.1rem;color:var(--ink)}
+.muted{color:var(--muted)}
+
+/* Hero: papel milimetrado de ECG con una traza */
+.hero{margin-top:calc(-1 * env(safe-area-inset-top, 0px));padding-top:calc(env(safe-area-inset-top, 0px) + 3rem);padding-bottom:2.5rem;
+  background:
+    repeating-linear-gradient(0deg, var(--grid-strong) 0 1px, transparent 1px 40px),
+    repeating-linear-gradient(90deg, var(--grid-strong) 0 1px, transparent 1px 40px),
+    repeating-linear-gradient(0deg, var(--grid) 0 1px, transparent 1px 8px),
+    repeating-linear-gradient(90deg, var(--grid) 0 1px, transparent 1px 8px), var(--paper);
+  margin-left:calc(-1 * max(16px, env(safe-area-inset-left, 0px)));margin-right:calc(-1 * max(16px, env(safe-area-inset-right, 0px)));}
+.hero-inner{max-width:1180px;margin:0 auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.hero h1{font-size:clamp(2.2rem,5.5vw,3.9rem);font-weight:650;max-width:16ch;margin:.7rem 0 1rem}
+.hero .lead{max-width:62ch;background:color-mix(in srgb, var(--paper) 82%, transparent);padding:.2rem 0}
+.trace{display:block;width:100%;max-width:760px;height:auto;margin:1.4rem 0 .4rem}
+.trace path{fill:none;stroke:var(--signal);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+@media (prefers-reduced-motion:no-preference){
+  .trace path{stroke-dasharray:1400;stroke-dashoffset:0;animation:draw 2.4s ease-out both}
+  @keyframes draw{from{stroke-dashoffset:1400}to{stroke-dashoffset:0}}}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;font:400 .82rem/1.4 var(--f-mono);color:var(--muted)}
+
+/* Índice */
+.toc{position:sticky;top:calc(env(safe-area-inset-top, 0px) + 24px);align-self:start;padding-top:44px;font-size:.88rem}
+.toc ol{list-style:none;margin:0;padding:0;display:grid;gap:2px;counter-reset:t}
+.toc li{counter-increment:t}
+.toc a{display:flex;gap:.6rem;padding:.3rem .5rem;border-radius:6px;color:var(--muted);text-decoration:none}
+.toc a::before{content:counter(t, decimal-leading-zero);font-family:var(--f-mono);font-size:.75rem;color:var(--signal);padding-top:.15rem}
+.toc a:hover{background:var(--accent-soft);color:var(--ink)}
+
+/* Etiquetas de evidencia */
+.tag{display:inline-block;font:600 .68rem/1 var(--f-mono);padding:.22rem .38rem;border-radius:4px;vertical-align:.12em;letter-spacing:.04em;white-space:nowrap}
+.E{color:var(--ev);background:var(--ev-bg)} .I{color:var(--in);background:var(--in-bg)} .H{color:var(--hy);background:var(--hy-bg)}
+.legend{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:.88rem;margin-top:1rem;color:var(--muted)}
+sup.c{font:500 .7rem var(--f-mono)} sup.c a{text-decoration:none}
+
+/* Tablas */
+.tbl{overflow-x:auto;margin:1rem 0;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:.9rem;min-width:620px}
+th,td{text-align:left;vertical-align:top;padding:.65rem .8rem;border-bottom:1px solid var(--line)}
+th{font:600 .74rem/1.3 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:color-mix(in srgb, var(--card) 70%, var(--paper))}
+tr:last-child td{border-bottom:0}
+td.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-size:.85rem;white-space:nowrap}
+.status{font:600 .72rem var(--f-mono);white-space:nowrap}
+.status.ok{color:var(--ok)} .status.part{color:var(--warn)}
+
+/* Bloques */
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:1.2rem 0}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.9rem 1rem;min-width:0}
+.fact b{display:block;font:500 1.55rem/1.1 var(--f-display);font-variant-numeric:tabular-nums}
+.fact span{font-size:.82rem;color:var(--muted)}
+.eq{font-family:var(--f-mono);font-size:.9rem;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--signal);
+  padding:.8rem 1rem;border-radius:0 6px 6px 0;overflow-x:auto;white-space:pre;margin:.9rem 0;line-height:1.7}
+.callout{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:1rem 1.2rem;margin:1.2rem 0}
+.callout.alert{border-color:color-mix(in srgb, var(--bad) 45%, var(--line))}
+.callout h4{margin:0 0 .3rem;font:600 .95rem var(--f-body)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;align-items:start}
+.two>*{min-width:0}
+figure{margin:1.2rem 0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1rem}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-size:.84rem;color:var(--muted);margin-top:.6rem}
+.ax{stroke:var(--line);stroke-width:1} .axt{fill:var(--muted);font:11px var(--f-mono)}
+.sv{fill:none;stroke:var(--accent);stroke-width:2} .thr{stroke:var(--signal);stroke-dasharray:4 4;stroke-width:1.2}
+.thrt{fill:var(--signal);font:11px var(--f-mono)}
+.e-front{fill:var(--signal);opacity:.85} .e-back{fill:none;stroke:var(--accent);stroke-width:1.3}
+ul.clean{padding-left:1.1rem;margin:.5rem 0} ul.clean li{margin:.3rem 0;max-width:68ch}
+.verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:1.2rem 0}
+.lvl{border:1px solid var(--line);border-radius:8px;padding:1rem;background:var(--card);min-width:0}
+.lvl .pill{display:inline-block;font:600 .7rem var(--f-mono);padding:.25rem .5rem;border-radius:999px;margin-bottom:.5rem}
+.p-ok{color:var(--ok);background:color-mix(in srgb, var(--ok) 14%, transparent)}
+.p-warn{color:var(--warn);background:color-mix(in srgb, var(--warn) 16%, transparent)}
+.p-bad{color:var(--bad);background:color-mix(in srgb, var(--bad) 14%, transparent)}
+.lvl h4{margin:.1rem 0 .4rem;font:650 1.05rem var(--f-display)}
+.lvl p{font-size:.9rem;margin:.3rem 0}
+pre.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1rem;overflow-x:auto;text-align:center}
+ol.refs{padding-left:1.4rem;font-size:.9rem} ol.refs li{margin:.55rem 0;max-width:80ch}
+footer{font-size:.82rem;color:var(--muted);padding-top:24px;border-top:1px solid var(--line)}
+</style>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">Propuesta de investigación · ECGI · Utah-10-03-02</div>
+    <h1>Menos electrodos, misma imagen</h1>
+    <p class="lead">Selección de electrodos guiada por incertidumbre para el problema inverso de la electrocardiografía: cuántos electrodos del torso hacen falta, dónde colocarlos y cuánto crece la incertidumbre de la reconstrucción epicárdica al quitarlos. Adaptamos la idea de PhySense<sup class="c"><a href="#r1">[1]</a></sup> a datos experimentales reales del tanque de Utah.</p>
+    <svg class="trace" viewBox="0 0 760 90" role="img" aria-label="Traza de electrocardiograma decorativa">
+      <path d="M0 60 H90 l10 -6 l10 6 H140 l6 8 l10 -58 l10 70 l7 -20 H230 q18 -22 36 0 H330 l10 -6 l10 6 H380 l6 8 l10 -58 l10 70 l7 -20 H470 q18 -22 36 0 H570 l10 -6 l10 6 H620 l6 8 l10 -58 l10 70 l7 -20 H710 q14 -18 30 0 H760"/>
+    </svg>
+    <div class="meta"><span>Versión 1 · 22-nov-2026</span><span>7 papers del corpus + 6 fuentes externas</span><span>190 latidos · 192 → 247 canales</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Índice">
+  <ol>
+    <li><a href="#idea">La idea</a></li>
+    <li><a href="#estado">Estado del arte</a></li>
+    <li><a href="#datos">Los datos</a></li>
+    <li><a href="#metodo">Método</a></li>
+    <li><a href="#experimentos">Experimentos</a></li>
+    <li><a href="#resultados">Qué obtendremos</a></li>
+    <li><a href="#publicable">¿Es publicable?</a></li>
+    <li><a href="#plan">Plan de trabajo</a></li>
+    <li><a href="#riesgos">Riesgos</a></li>
+    <li><a href="#refs">Referencias</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section id="idea">
+  <div class="eyebrow">La idea</div>
+  <h2>Un reconstructor para cualquier subconjunto de electrodos</h2>
+  <p>Entrenamos <strong>una sola vez</strong> un modelo que reconstruye los 247 potenciales del epicardio a partir de <em>cualquier</em> subconjunto de los 192 electrodos del tanque, quitando electrodos al azar durante el entrenamiento. Con ese modelo congelado buscamos el subconjunto de K electrodos que minimiza su pérdida o su varianza predictiva, y medimos cómo cambian el error y la incertidumbre al bajar K.</p>
+  <h3>Cuatro preguntas</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Pregunta</th><th>Qué se mide</th><th>Afirmación de la propuesta</th></tr></thead>
+    <tbody>
+      <tr><td><strong>¿Cuántos?</strong></td><td>Error de reconstrucción frente a K = 192 → 8</td><td>Menos mediciones</td></tr>
+      <tr><td><strong>¿Dónde?</strong></td><td>Subconjunto aprendido vs aleatorio, uniforme y clásico, con el mismo K</td><td>Menos mediciones</td></tr>
+      <tr><td><strong>¿Cuánta incertidumbre?</strong></td><td>Varianza predicha y calibración frente a K</td><td>Incertidumbre confiable</td></tr>
+      <tr><td><strong>¿Y si fallan?</strong></td><td>Pérdida de rendimiento al apagar un p % de los electrodos elegidos</td><td>Robustez</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">Las tres afirmaciones vienen de <code>Papers/propuesta.txt</code>.</p>
+  <div class="legend">
+    <span><span class="tag E">EVIDENCIA</span> encontrado en la fuente (página citada) o calculado sobre los datos</span>
+    <span><span class="tag I">INTERPRETACIÓN</span> conclusión propia a partir de la evidencia</span>
+    <span><span class="tag H">HIPÓTESIS</span> lo que el proyecto pondrá a prueba</span>
+  </div>
+</section>
+
+<section id="estado">
+  <div class="eyebrow">Estado del arte</div>
+  <h2>Qué aporta cada fuente</h2>
+  <p>Los siete PDF de <code>Papers/</code> se consultaron en RAGFlow y las cifras clave se comprobaron contra el PDF. Las fuentes externas se buscaron en la web para situar la novedad; de ellas solo se leyó el resumen.</p>
+
+  <h3>Corpus del proyecto</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Fuente</th><th>Qué dice</th><th>Cómo lo usamos</th></tr></thead>
+    <tbody>
+      <tr><td><strong>PhySense</strong><sup class="c"><a href="#r1">[1]</a></sup><br><span class="muted">NeurIPS 2025</span></td>
+        <td><span class="tag E">E</span> Dos etapas: reconstructor por <em>flow matching</em> entrenado con número y posición de sensores aleatorios; luego optimización de posiciones por gradiente proyectado con el reconstructor congelado (p. 4–5, Ec. 1–2). Usa la pérdida de flujo en lugar del error de reconstrucción porque basta un paso del flujo (p. 5). Bajo supuesto gaussiano, esa pérdida acota el criterio A-óptimo tr(Σ) (p. 5, Teo. 3.5). En el benchmark del coche, el error L2 relativo pasa de 0.0369 con 200 sensores optimizados a 0.0372 con 30 y 0.0386 con 15 (p. 28, Tabla 15).</td>
+        <td>Esqueleto del método. <span class="tag I">I</span> En ECGI los candidatos son discretos (192 electrodos fijos) y se mide en el torso para reconstruir el corazón.</td></tr>
+      <tr><td><strong>Verardo et al.</strong><sup class="c"><a href="#r2">[2]</a></sup><br><span class="muted">STACOM 2024</span></td>
+        <td><span class="tag E">E</span> <em>Lead-gating</em>: una GNN con adyacencia RBF entre posiciones de electrodos asigna pesos; en test se descartan los de menor peso, y un único modelo sirve para cualquier número de electrodos en vez de 2ᴺ modelos (p. 7). Quita hasta 100 de 260 derivaciones (p. 2) e iguala al baseline con casi 140 quitadas (p. 8). Datos simulados de 7 pacientes (p. 7–8).</td>
+        <td>Baseline de selección aprendida (S5). Reutilizamos el grafo RBF entre electrodos.</td></tr>
+      <tr><td><strong>LNO</strong><sup class="c"><a href="#r3">[3]</a></sup><br><span class="muted">NeurIPS 2024</span></td>
+        <td><span class="tag E">E</span> Physics-Cross-Attention separa las posiciones observadas de las consultadas, de modo que puede predecir en puntos no observados (p. 2, p. 5); trata el inverso a partir de observaciones parciales (p. 4).</td>
+        <td>Arquitectura del reconstructor: cada electrodo presente es un token (posición + señal). Un electrodo ausente simplemente no entra.</td></tr>
+      <tr><td><strong>DINOZAUR</strong><sup class="c"><a href="#r4">[4]</a></sup><br><span class="muted">NeurIPS 2025</span></td>
+        <td><span class="tag E">E</span> Operador neuronal bayesiano. Mejor NLL, área de miscalibración e <em>interval score</em> que MC-Dropout y Laplace, con 100 muestras posteriores por caso (p. 8–9). FNO exige una malla regular (p. 2).</td>
+        <td>Protocolo de evaluación de la incertidumbre y baselines de UQ. No adoptamos su arquitectura: las mallas de Utah son irregulares <span class="tag I">I</span>.</td></tr>
+      <tr><td><strong>Adcock &amp; Huang</strong><sup class="c"><a href="#r5">[5]</a></sup><br><span class="muted">NeurIPS 2025</span></td>
+        <td><span class="tag E">E</span> Con priors generativos de dimensión latente k bastan O(k log k) medidas (p. 3); con transformadas submuestreadas, el número depende de la coherencia (p. 1, p. 9).</td>
+        <td>Marco teórico para «¿cuántos?»: comparar el K empírico con la dimensión efectiva de los potenciales epicárdicos <span class="tag I">I</span>.</td></tr>
+      <tr><td><strong>Revisión sistemática</strong><sup class="c"><a href="#r6">[6]</a></sup></td>
+        <td><span class="tag E">E</span> El BEM resuelve el problema directo en el 56.7 % de los estudios, Tikhonov el inverso en el 63 %, y el 42 % reconstruye tiempos de activación y recuperación (p. 30). Incluye los datos de tanque de Utah (p. 11).</td>
+        <td>Justifica los baselines (BEM + Tikhonov) y la métrica de tiempos de activación.</td></tr>
+      <tr><td><strong>Tesis U. Mariana</strong><sup class="c"><a href="#r7">[7]</a></sup><br><span class="muted">2024</span></td>
+        <td><span class="tag E">E</span> Reconstrucción ECGI con aprendizaje automático, evaluada con CC y RMSE frente a Tikhonov (p. 30, p. 48). Recomienda probar con nuevos datasets (p. 50).</td>
+        <td>Antecedente local con las mismas métricas. Utah-10-03-02 atiende su recomendación <span class="tag I">I</span>.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Literatura externa: lo que ya existe</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Trabajo</th><th>Resultado</th><th>Diferencia con esta propuesta</th></tr></thead>
+    <tbody>
+      <tr><td>Selección reducida de derivaciones, ritmo con estimulación ventricular<sup class="c"><a href="#r8">[8]</a></sup><br><span class="muted">J. Electrocardiol. 2020</span></td>
+        <td><span class="tag E">E</span> Desde 192 derivaciones y 23 conjuntos de datos con estimulación, los conjuntos de 64 rinden igual que el completo, sin diferencia estadística en electrogramas ni en sitios de estimulación; los de 32 dan reconstrucciones más ruidosas (resumen).</td>
+        <td>Selección clásica sin modelo aprendido ni incertidumbre. Es <strong>el antecedente más cercano</strong> y el punto de comparación obligado.</td></tr>
+      <tr><td>Ondrusova, Tino &amp; Svehlikova<sup class="c"><a href="#r9">[9]</a></sup><br><span class="muted">Front. Physiol. 2023</span></td>
+        <td><span class="tag E">E</span> Selección voraz de electrodos por valores singulares de la matriz de transferencia. Error de localización con 128 electrodos: 28.8 ± 11.9 mm; con 32: 28.8 ± 14.5 mm en el mejor criterio; con 64: 29.4 ± 12.0 mm (resumen).</td>
+        <td>Fuente dipolar única, 13 pacientes, sin aprendizaje profundo ni incertidumbre.</td></tr>
+      <tr><td>Bacoyannis et al.<sup class="c"><a href="#r10">[10]</a></sup><br><span class="muted">Europace 2021</span></td>
+        <td><span class="tag E">E</span> ECGI con un β-CVAE que genera 10 mapas de activación por entrada; su media y desviación sirven de incertidumbre. MAE de 9.40 ms en una anatomía nueva, con datos simulados (resumen).</td>
+        <td>Hay incertidumbre pero no selección de electrodos; la rejilla del torso es fija.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout">
+    <h4>El hueco que cubrimos <span class="tag I">I</span></h4>
+    <p>Entre las fuentes revisadas, ninguna combina <strong>(a)</strong> selección de electrodos con un reconstructor aprendido, <strong>(b)</strong> incertidumbre calibrada en función de K, <strong>(c)</strong> robustez frente a electrodos que fallan y <strong>(d)</strong> datos experimentales con verdad epicárdica medida. La búsqueda no fue sistemática, así que antes de enviar a una revista hay que repetirla en Scopus o WoS.</p>
+  </div>
+</section>
+
+<section id="datos">
+  <div class="eyebrow">Los datos</div>
+  <h2>Utah-10-03-02, revisado archivo por archivo</h2>
+  <p>Todo lo de esta sección <span class="tag E">E</span> sale de abrir los <code>.mat</code> con scipy el 22-nov-2026.</p>
+  <div class="facts">
+    <div class="fact"><b>190</b><span>latidos promediados (1 por run): I1 44 · I2 44 · I3 44 · I4 39 · control 19</span></div>
+    <div class="fact"><b>192</b><span>electrodos en el tanque (torso), ±2.5 mV</span></div>
+    <div class="fact"><b>247</b><span>electrodos en el sock epicárdico, ±21 mV, separación media ≈ 8 mm</span></div>
+    <div class="fact"><b>1 kHz</b><span>419–572 muestras por latido; torso y sock simultáneos</span></div>
+    <div class="fact"><b>192×247</b><span>matriz BEM directa A; cond(A) ≈ 1.6·10¹³</span></div>
+  </div>
+  <p>Cada run trae además mapas de activación, recuperación y ARI para cada electrodo (<code>Sock_ARI</code>, <code>Tank_ARI</code>), que dan la <strong>verdad de referencia de los tiempos de activación</strong>, y las geometrías de los electrodos (<code>torso-geom_192node.mat</code>, <code>10-03-02_sock_247node.mat</code>). La separación de ≈ 8 mm entre electrodos del sock está en <code>Docs/Experiment_10_03_02.pdf</code>.</p>
+
+  <div class="two">
+    <figure>
+      <svg viewBox="0 0 420 260" role="img" aria-label="Decaimiento de los valores singulares de la matriz BEM"><line class="ax" x1="52" x2="406" y1="14.0" y2="14.0"/><text class="axt" x="46" y="18.0" text-anchor="end">1e0</text><line class="ax" x1="52" x2="406" y1="58.6" y2="58.6"/><text class="axt" x="46" y="62.6" text-anchor="end">1e-3</text><line class="ax" x1="52" x2="406" y1="103.1" y2="103.1"/><text class="axt" x="46" y="107.1" text-anchor="end">1e-6</text><line class="ax" x1="52" x2="406" y1="147.7" y2="147.7"/><text class="axt" x="46" y="151.7" text-anchor="end">1e-9</text><line class="ax" x1="52" x2="406" y1="192.3" y2="192.3"/><text class="axt" x="46" y="196.3" text-anchor="end">1e-12</text><text class="axt" x="52.0" y="238" text-anchor="middle">1</text><text class="axt" x="139.1" y="238" text-anchor="middle">48</text><text class="axt" x="228.1" y="238" text-anchor="middle">96</text><text class="axt" x="317.0" y="238" text-anchor="middle">144</text><text class="axt" x="406.0" y="238" text-anchor="middle">192</text><text class="axt" x="229.0" y="256" text-anchor="middle">índice del valor singular</text><polyline class="sv" points="52.0,14.0 53.9,24.4 55.7,25.5 57.6,26.1 59.4,34.9 61.3,34.9 63.1,35.3 65.0,36.3 66.8,37.8 68.7,43.2 70.5,43.6 72.4,44.2 74.2,44.6 76.1,45.5 77.9,47.3 79.8,49.1 81.7,51.5 83.5,51.8 85.4,52.6 87.2,52.9 89.1,54.5 90.9,54.8 92.8,56.3 94.6,58.2 96.5,59.8 98.3,59.8 100.2,60.2 102.0,61.0 103.9,61.2 105.7,62.7 107.6,63.0 109.5,65.0 111.3,65.4 113.2,67.3 115.0,67.7 116.9,68.0 118.7,68.7 120.6,69.5 122.4,69.9 124.3,70.9 126.1,71.2 128.0,72.0 129.8,73.0 131.7,73.5 133.5,75.8 135.4,76.1 137.3,76.3 139.1,76.7 141.0,77.5 142.8,78.4 144.7,79.1 146.5,79.2 148.4,80.2 150.2,80.5 152.1,81.2 153.9,82.0 155.8,83.1 157.6,83.7 159.5,84.1 161.4,85.9 163.2,86.0 165.1,86.8 166.9,87.3 168.8,87.7 170.6,88.1 172.5,89.0 174.3,90.0 176.2,90.3 178.0,90.6 179.9,91.4 181.7,91.6 183.6,92.5 185.4,94.0 187.3,94.3 189.2,94.8 191.0,95.0 192.9,96.2 194.7,97.2 196.6,98.1 198.4,98.1 200.3,99.0 202.1,99.9 204.0,100.3 205.8,100.6 207.7,101.0 209.5,101.6 211.4,102.3 213.2,102.9 215.1,103.7 217.0,105.1 218.8,105.3 220.7,106.2 222.5,106.5 224.4,107.0 226.2,108.2 228.1,108.6 229.9,109.5 231.8,110.0 233.6,110.7 235.5,111.1 237.3,112.0 239.2,112.3 241.0,113.2 242.9,113.5 244.8,114.0 246.6,114.5 248.5,115.7 250.3,116.0 252.2,116.7 254.0,117.2 255.9,118.1 257.7,118.9 259.6,119.9 261.4,120.4 263.3,121.3 265.1,121.8 267.0,122.2 268.8,123.4 270.7,123.9 272.6,125.1 274.4,125.4 276.3,126.1 278.1,126.5 280.0,127.2 281.8,128.0 283.7,128.5 285.5,129.0 287.4,130.2 289.2,131.2 291.1,131.7 292.9,132.1 294.8,133.0 296.6,133.2 298.5,134.6 300.4,135.8 302.2,136.2 304.1,136.9 305.9,137.5 307.8,138.1 309.6,138.8 311.5,140.2 313.3,140.4 315.2,140.8 317.0,142.6 318.9,143.6 320.7,144.0 322.6,144.7 324.5,146.2 326.3,147.3 328.2,147.5 330.0,148.1 331.9,148.5 333.7,149.2 335.6,149.7 337.4,151.6 339.3,152.9 341.1,153.3 343.0,154.0 344.8,155.4 346.7,156.4 348.5,157.8 350.4,158.8 352.3,160.1 354.1,161.1 356.0,162.3 357.8,163.8 359.7,164.7 361.5,166.6 363.4,166.7 365.2,168.4 367.1,168.8 368.9,170.2 370.8,172.0 372.6,174.8 374.5,175.7 376.3,177.2 378.2,178.2 380.1,179.9 381.9,180.8 383.8,182.8 385.6,183.5 387.5,184.0 389.3,186.2 391.2,188.3 393.0,190.6 394.9,191.5 396.7,194.7 398.6,197.5 400.4,199.8 402.3,205.0 404.1,206.8 406.0,210.1"/><line class="thr" x1="94.6" x2="94.6" y1="14" y2="222"/><text class="thrt" x="99.6" y="26">24 &gt; 1e-3</text><line class="thr" x1="213.2" x2="213.2" y1="14" y2="222"/><text class="thrt" x="218.2" y="40">88 &gt; 1e-6</text></svg>
+      <figcaption><span class="tag E">E</span> Valores singulares normalizados de A. Solo 24 superan 10⁻³ y 88 superan 10⁻⁶: el torso ve una parte pequeña de lo que ocurre en el epicardio. <span class="tag I">I</span> Esto anticipa que muchos de los 192 electrodos son redundantes.</figcaption>
+    </figure>
+    <figure>
+      <svg viewBox="0 0 400 330" role="img" aria-label="Posiciones de los 192 electrodos del tanque"><line class="ax" x1="131.3" x2="131.3" y1="12" y2="291.8"/><text class="axt" x="131.3" y="310" text-anchor="middle">-100</text><line class="ax" x1="236.9" x2="236.9" y1="12" y2="291.8"/><text class="axt" x="236.9" y="310" text-anchor="middle">0</text><line class="ax" x1="342.5" x2="342.5" y1="12" y2="291.8"/><text class="axt" x="342.5" y="310" text-anchor="middle">100</text><line class="ax" x1="46" x2="388.0" y1="187.7" y2="187.7"/><text class="axt" x="40" y="191.7" text-anchor="end">200</text><line class="ax" x1="46" x2="388.0" y1="82.1" y2="82.1"/><text class="axt" x="40" y="86.1" text-anchor="end">300</text><circle class="e-back" cx="151.6" cy="93.2" r="3.4"/><circle class="e-back" cx="152.2" cy="116.6" r="3.4"/><circle class="e-back" cx="152.6" cy="140.2" r="3.4"/><circle class="e-back" cx="192.0" cy="93.2" r="3.4"/><circle class="e-back" cx="189.3" cy="187.2" r="3.4"/><circle class="e-back" cx="273.2" cy="93.2" r="3.4"/><circle class="e-back" cx="193.6" cy="116.6" r="3.4"/><circle class="e-back" cx="229.0" cy="187.2" r="3.4"/><circle class="e-back" cx="230.4" cy="163.7" r="3.4"/><circle class="e-back" cx="192.2" cy="140.2" r="3.4"/><circle class="e-back" cx="152.0" cy="69.7" r="3.4"/><circle class="e-back" cx="191.1" cy="163.7" r="3.4"/><circle class="e-back" cx="231.6" cy="116.6" r="3.4"/><circle class="e-back" cx="272.8" cy="116.6" r="3.4"/><circle class="e-back" cx="231.7" cy="140.2" r="3.4"/><circle class="e-back" cx="150.8" cy="163.7" r="3.4"/><circle class="e-back" cx="233.0" cy="93.2" r="3.4"/><circle class="e-back" cx="149.6" cy="187.2" r="3.4"/><circle class="e-back" cx="187.5" cy="210.7" r="3.4"/><circle class="e-back" cx="193.2" cy="69.7" r="3.4"/><circle class="e-back" cx="275.0" cy="69.7" r="3.4"/><circle class="e-back" cx="270.7" cy="140.2" r="3.4"/><circle class="e-back" cx="226.7" cy="210.7" r="3.4"/><circle class="e-back" cx="233.1" cy="69.7" r="3.4"/><circle class="e-back" cx="103.7" cy="93.2" r="3.4"/><circle class="e-back" cx="317.5" cy="93.2" r="3.4"/><circle class="e-back" cx="270.4" cy="163.7" r="3.4"/><circle class="e-back" cx="270.3" cy="187.2" r="3.4"/><circle class="e-back" cx="107.1" cy="69.7" r="3.4"/><circle class="e-back" cx="154.0" cy="46.1" r="3.4"/><circle class="e-back" cx="103.8" cy="116.6" r="3.4"/><circle class="e-back" cx="147.8" cy="210.7" r="3.4"/><circle class="e-back" cx="315.5" cy="116.6" r="3.4"/><circle class="e-back" cx="193.7" cy="46.1" r="3.4"/><circle class="e-back" cx="187.0" cy="234.3" r="3.4"/><circle class="e-back" cx="227.1" cy="234.3" r="3.4"/><circle class="e-back" cx="319.2" cy="69.7" r="3.4"/><circle class="e-back" cx="275.7" cy="46.1" r="3.4"/><circle class="e-back" cx="269.0" cy="210.7" r="3.4"/><circle class="e-back" cx="234.5" cy="46.1" r="3.4"/><circle class="e-back" cx="103.8" cy="140.2" r="3.4"/><circle class="e-back" cx="312.4" cy="140.2" r="3.4"/><circle class="e-back" cx="155.4" cy="22.6" r="3.4"/><circle class="e-back" cx="225.2" cy="257.8" r="3.4"/><circle class="e-back" cx="108.0" cy="46.1" r="3.4"/><circle class="e-back" cx="103.4" cy="163.7" r="3.4"/><circle class="e-back" cx="267.7" cy="234.3" r="3.4"/><circle class="e-back" cx="196.1" cy="22.6" r="3.4"/><circle class="e-back" cx="150.4" cy="234.3" r="3.4"/><circle class="e-back" cx="317.9" cy="46.1" r="3.4"/><circle class="e-back" cx="309.5" cy="163.7" r="3.4"/><circle class="e-back" cx="186.7" cy="257.8" r="3.4"/><circle class="e-back" cx="276.8" cy="22.6" r="3.4"/><circle class="e-back" cx="236.9" cy="22.6" r="3.4"/><circle class="e-back" cx="108.0" cy="187.2" r="3.4"/><circle class="e-back" cx="308.5" cy="187.2" r="3.4"/><circle class="e-back" cx="266.2" cy="257.8" r="3.4"/><circle class="e-back" cx="113.7" cy="22.6" r="3.4"/><circle class="e-back" cx="316.7" cy="22.6" r="3.4"/><circle class="e-back" cx="226.0" cy="281.2" r="3.4"/><circle class="e-back" cx="148.6" cy="257.8" r="3.4"/><circle class="e-back" cx="190.4" cy="281.2" r="3.4"/><circle class="e-back" cx="308.5" cy="210.7" r="3.4"/><circle class="e-back" cx="266.5" cy="281.2" r="3.4"/><circle class="e-back" cx="150.4" cy="281.2" r="3.4"/><circle class="e-back" cx="105.8" cy="210.7" r="3.4"/><circle class="e-back" cx="307.2" cy="234.3" r="3.4"/><circle class="e-back" cx="110.1" cy="234.3" r="3.4"/><circle class="e-back" cx="56.6" cy="46.1" r="3.4"/><circle class="e-back" cx="304.5" cy="257.8" r="3.4"/><circle class="e-back" cx="60.1" cy="69.7" r="3.4"/><circle class="e-back" cx="376.0" cy="69.7" r="3.4"/><circle class="e-back" cx="303.7" cy="281.2" r="3.4"/><circle class="e-back" cx="110.3" cy="257.8" r="3.4"/><circle class="e-back" cx="64.4" cy="22.6" r="3.4"/><circle class="e-back" cx="367.8" cy="93.2" r="3.4"/><circle class="e-back" cx="377.4" cy="46.1" r="3.4"/><circle class="e-back" cx="111.4" cy="281.2" r="3.4"/><circle class="e-back" cx="68.0" cy="93.2" r="3.4"/><circle class="e-back" cx="372.9" cy="22.6" r="3.4"/><circle class="e-back" cx="355.5" cy="116.6" r="3.4"/><circle class="e-back" cx="68.5" cy="116.6" r="3.4"/><circle class="e-back" cx="350.5" cy="140.2" r="3.4"/><circle class="e-back" cx="346.1" cy="163.7" r="3.4"/><circle class="e-back" cx="71.3" cy="140.2" r="3.4"/><circle class="e-back" cx="75.9" cy="163.7" r="3.4"/><circle class="e-back" cx="340.7" cy="187.2" r="3.4"/><circle class="e-back" cx="335.1" cy="210.7" r="3.4"/><circle class="e-back" cx="83.0" cy="187.2" r="3.4"/><circle class="e-back" cx="331.0" cy="234.3" r="3.4"/><circle class="e-back" cx="327.3" cy="281.2" r="3.4"/><circle class="e-back" cx="326.9" cy="257.8" r="3.4"/><circle class="e-back" cx="88.0" cy="210.7" r="3.4"/><circle class="e-back" cx="97.1" cy="234.3" r="3.4"/><circle class="e-back" cx="98.5" cy="257.8" r="3.4"/><circle class="e-back" cx="98.2" cy="281.2" r="3.4"/><circle class="e-front" cx="95.7" cy="140.2" r="3.4"/><circle class="e-front" cx="96.8" cy="116.6" r="3.4"/><circle class="e-front" cx="331.5" cy="210.7" r="3.4"/><circle class="e-front" cx="326.3" cy="234.3" r="3.4"/><circle class="e-front" cx="325.2" cy="281.2" r="3.4"/><circle class="e-front" cx="324.5" cy="257.8" r="3.4"/><circle class="e-front" cx="97.0" cy="163.7" r="3.4"/><circle class="e-front" cx="334.0" cy="163.7" r="3.4"/><circle class="e-front" cx="332.4" cy="187.2" r="3.4"/><circle class="e-front" cx="335.8" cy="140.2" r="3.4"/><circle class="e-front" cx="339.9" cy="116.6" r="3.4"/><circle class="e-front" cx="99.1" cy="187.2" r="3.4"/><circle class="e-front" cx="101.2" cy="210.7" r="3.4"/><circle class="e-front" cx="104.6" cy="234.3" r="3.4"/><circle class="e-front" cx="108.3" cy="257.8" r="3.4"/><circle class="e-front" cx="112.4" cy="281.2" r="3.4"/><circle class="e-front" cx="94.5" cy="93.2" r="3.4"/><circle class="e-front" cx="354.4" cy="93.2" r="3.4"/><circle class="e-front" cx="360.2" cy="22.6" r="3.4"/><circle class="e-front" cx="314.3" cy="22.6" r="3.4"/><circle class="e-front" cx="358.4" cy="69.7" r="3.4"/><circle class="e-front" cx="362.7" cy="46.1" r="3.4"/><circle class="e-front" cx="64.6" cy="22.6" r="3.4"/><circle class="e-front" cx="126.4" cy="163.7" r="3.4"/><circle class="e-front" cx="71.9" cy="69.7" r="3.4"/><circle class="e-front" cx="107.1" cy="22.6" r="3.4"/><circle class="e-front" cx="303.5" cy="187.2" r="3.4"/><circle class="e-front" cx="66.5" cy="46.1" r="3.4"/><circle class="e-front" cx="304.2" cy="210.7" r="3.4"/><circle class="e-front" cx="304.4" cy="234.3" r="3.4"/><circle class="e-front" cx="304.8" cy="163.7" r="3.4"/><circle class="e-front" cx="129.1" cy="187.2" r="3.4"/><circle class="e-front" cx="313.9" cy="46.1" r="3.4"/><circle class="e-front" cx="303.8" cy="257.8" r="3.4"/><circle class="e-front" cx="306.4" cy="281.2" r="3.4"/><circle class="e-front" cx="308.5" cy="140.2" r="3.4"/><circle class="e-front" cx="121.6" cy="140.2" r="3.4"/><circle class="e-front" cx="127.8" cy="210.7" r="3.4"/><circle class="e-front" cx="270.6" cy="22.6" r="3.4"/><circle class="e-front" cx="115.9" cy="116.6" r="3.4"/><circle class="e-front" cx="127.3" cy="234.3" r="3.4"/><circle class="e-front" cx="130.8" cy="281.2" r="3.4"/><circle class="e-front" cx="109.9" cy="46.1" r="3.4"/><circle class="e-front" cx="157.5" cy="22.6" r="3.4"/><circle class="e-front" cx="129.0" cy="257.8" r="3.4"/><circle class="e-front" cx="111.4" cy="69.7" r="3.4"/><circle class="e-front" cx="313.8" cy="116.6" r="3.4"/><circle class="e-front" cx="112.5" cy="93.2" r="3.4"/><circle class="e-front" cx="315.0" cy="69.7" r="3.4"/><circle class="e-front" cx="315.2" cy="93.2" r="3.4"/><circle class="e-front" cx="197.7" cy="22.6" r="3.4"/><circle class="e-front" cx="233.6" cy="22.6" r="3.4"/><circle class="e-front" cx="273.8" cy="46.1" r="3.4"/><circle class="e-front" cx="160.0" cy="46.1" r="3.4"/><circle class="e-front" cx="197.7" cy="46.1" r="3.4"/><circle class="e-front" cx="270.4" cy="187.2" r="3.4"/><circle class="e-front" cx="234.9" cy="46.1" r="3.4"/><circle class="e-front" cx="271.2" cy="210.7" r="3.4"/><circle class="e-front" cx="272.0" cy="163.7" r="3.4"/><circle class="e-front" cx="275.1" cy="69.7" r="3.4"/><circle class="e-front" cx="159.0" cy="69.7" r="3.4"/><circle class="e-front" cx="272.5" cy="234.3" r="3.4"/><circle class="e-front" cx="274.1" cy="140.2" r="3.4"/><circle class="e-front" cx="163.4" cy="163.7" r="3.4"/><circle class="e-front" cx="162.7" cy="187.2" r="3.4"/><circle class="e-front" cx="274.5" cy="93.2" r="3.4"/><circle class="e-front" cx="274.5" cy="257.8" r="3.4"/><circle class="e-front" cx="275.5" cy="116.6" r="3.4"/><circle class="e-front" cx="160.1" cy="140.2" r="3.4"/><circle class="e-front" cx="164.4" cy="210.7" r="3.4"/><circle class="e-front" cx="276.6" cy="281.2" r="3.4"/><circle class="e-front" cx="158.5" cy="93.2" r="3.4"/><circle class="e-front" cx="157.6" cy="116.6" r="3.4"/><circle class="e-front" cx="236.0" cy="69.7" r="3.4"/><circle class="e-front" cx="197.5" cy="69.7" r="3.4"/><circle class="e-front" cx="165.9" cy="234.3" r="3.4"/><circle class="e-front" cx="198.5" cy="93.2" r="3.4"/><circle class="e-front" cx="167.3" cy="281.2" r="3.4"/><circle class="e-front" cx="166.5" cy="257.8" r="3.4"/><circle class="e-front" cx="237.4" cy="187.2" r="3.4"/><circle class="e-front" cx="235.8" cy="93.2" r="3.4"/><circle class="e-front" cx="236.9" cy="163.7" r="3.4"/><circle class="e-front" cx="239.1" cy="210.7" r="3.4"/><circle class="e-front" cx="236.9" cy="140.2" r="3.4"/><circle class="e-front" cx="236.9" cy="116.6" r="3.4"/><circle class="e-front" cx="199.2" cy="116.6" r="3.4"/><circle class="e-front" cx="199.1" cy="163.7" r="3.4"/><circle class="e-front" cx="198.9" cy="140.2" r="3.4"/><circle class="e-front" cx="199.9" cy="187.2" r="3.4"/><circle class="e-front" cx="239.2" cy="234.3" r="3.4"/><circle class="e-front" cx="202.1" cy="210.7" r="3.4"/><circle class="e-front" cx="202.6" cy="234.3" r="3.4"/><circle class="e-front" cx="240.6" cy="257.8" r="3.4"/><circle class="e-front" cx="240.6" cy="281.2" r="3.4"/><circle class="e-front" cx="203.5" cy="257.8" r="3.4"/><circle class="e-front" cx="203.1" cy="281.2" r="3.4"/><text class="axt" x="217.0" y="326" text-anchor="middle">x (mm)</text><text class="axt" x="12" y="153.0" transform="rotate(-90 12 153.0)" text-anchor="middle">z (mm)</text></svg>
+      <figcaption><span class="tag E">E</span> Los 192 electrodos del tanque, proyectados en el plano x–z en mm (rojo relleno: mitad de menor y; contorno: mitad de mayor y). Estos son los candidatos entre los que el método elige.</figcaption>
+    </figure>
+  </div>
+
+  <h3>Cuatro hallazgos que condicionan el diseño</h3>
+  <div class="callout alert">
+    <h4>1 · El modelo directo no reproduce el tanque medido</h4>
+    <p><span class="tag E">E</span> En los 190 latidos, la correlación entre <code>A·sock</code> y el tanque medido es CC = 0.61 ± 0.08 (rango 0.49–0.77), con error relativo mediano 1.18. <span class="tag E">E</span> El grupo de Utah observó algo parecido: los cálculos directos que usan el sock como fuente son peores que los que usan la jaula<sup class="c"><a href="#r12">[12]</a></sup>, y con un muestreo completo desde la jaula la correlación supera 0.93<sup class="c"><a href="#r11">[11]</a></sup> (resúmenes). <span class="tag I">I</span> Por tanto entrenamos con los <strong>pares medidos</strong> tanque–sock, y A solo se usa en los baselines físicos y como aumento de datos.</p>
+  </div>
+  <div class="callout">
+    <h4>2 · Pocos latidos independientes</h4>
+    <p><span class="tag I">I</span> Runs consecutivos de la misma intervención casi no cambian. Separamos entrenamiento y prueba <strong>por intervención</strong> (dejando una fuera cada vez) para no inflar los resultados. Las muestras de entrenamiento son instantes o ventanas temporales, unos 9·10⁴ pares en total.</p>
+  </div>
+  <div class="callout">
+    <h4>3 · Hay derivaciones interpoladas que no están marcadas</h4>
+    <p><span class="tag E">E</span> El historial de cada archivo (<code>ts.audit</code>) dice <em>«Interpolated bad leads (Laplacian interpolation)»</em>, pero <code>leadinfo</code> vale 0 en todos los canales. <span class="tag I">I</span> Un canal interpolado de sus vecinos no aporta información nueva, y el selector podría elegirlo por error. Hay que detectar esos canales antes de seleccionar.</p>
+  </div>
+  <div class="callout">
+    <h4>4 · Un solo corazón y una sola geometría</h4>
+    <p><span class="tag E">E</span> El experimento es uno. Para hablar de «geometrías variables» hace falta un segundo conjunto: Utah-2002 (192 electrodos de torso, 599 de jaula), que ya está en <code>Códigos_Dagoberto/</code>, u otro experimento de EDGAR<sup class="c"><a href="#r13">[13]</a></sup>.</p>
+  </div>
+</section>
+
+<section id="metodo">
+  <div class="eyebrow">Método</div>
+  <h2>Dos etapas, como PhySense, adaptadas a ECGI</h2>
+<pre class="mermaid">
+flowchart LR
+  T["Tanque: 192 electrodos<br/>(posición 3D + señal)"] -->|máscara aleatoria<br/>K entre 8 y 192| R["Reconstructor<br/>atención cruzada tipo LNO"]
+  R --> X["Epicardio: 247 nodos<br/>media + incertidumbre"]
+  X -->|"pérdida / varianza<br/>en validación"| S["Selector<br/>K electrodos"]
+  S -->|"subconjunto elegido<br/>(reconstructor congelado)"| R
+</pre>
+
+  <h3>Formulación</h3>
+<div class="eq">x(t) ∈ ℝ²⁴⁷   potenciales epicárdicos (sock)        y(t) ∈ ℝ¹⁹²   potenciales del tanque
+y ≈ A·x + e                          A: BEM 192×247
+m ∈ {0,1}¹⁹²,  ‖m‖₀ = K               máscara de electrodos disponibles
+q_θ(x | y_m, m)                      reconstructor probabilístico → media x̂ y covarianza Σ̂(m)
+m*_K = argmin_{‖m‖₀=K}  E[ L(m) ]    L = pérdida de flujo, tr Σ̂(m) (A-óptimo) o error de validación</div>
+
+  <h3>Etapa 1 · Reconstructor entrenado con enmascaramiento</h3>
+  <ul class="clean">
+    <li><strong>Arquitectura</strong>: cada electrodo presente es un token [posición 3D ‖ ventana de señal]. La atención cruzada lleva esos tokens a un espacio latente, un Transformer trabaja ahí, y un decodificador consulta las posiciones de los 247 nodos del sock<sup class="c"><a href="#r3">[3]</a></sup>.</li>
+    <li><strong>Enmascaramiento</strong>: en cada batch se sortea K entre 8 y 192 y un subconjunto, igual que PhySense sortea número y posición de sensores (p. 4–5)<sup class="c"><a href="#r1">[1]</a></sup>. Se mezclan máscaras uniformes, máscaras por zonas (una región del torso sin contacto) y fallos (apagar del 1 al 20 % de un subconjunto fijo).</li>
+    <li><strong>Incertidumbre, en dos niveles</strong>: (1) el mínimo viable es una salida con media y varianza por nodo, pérdida NLL gaussiana y un ensemble de 5 modelos; (2) la versión PhySense convierte el mismo modelo en un campo de velocidad entrenado con la pérdida de flujo<sup class="c"><a href="#r1">[1]</a></sup>:</li>
+  </ul>
+<div class="eq">L = ∫₀¹ E ‖ (X₁ − X₀) − v_θ(X_t, t, p, X₁(p)) ‖² dt ,     X_t = t·X₁ + (1 − t)·X₀        [1, p. 4, Ec. 1]</div>
+
+  <h3>Etapa 2 · Selección de electrodos</h3>
+  <p>Los candidatos son discretos (los 192 electrodos). En el caso lineal-gaussiano, con prior x ~ N(μ, Σₓ) estimado a partir de los latidos de entrenamiento, la covarianza posterior tiene forma cerrada y da un baseline A-óptimo barato. Ese es el mismo criterio que PhySense demuestra acotar con su pérdida de flujo:</p>
+<div class="eq">Σ_post(m) = ( Σₓ⁻¹ + A_mᵀ A_m / σ² )⁻¹              selección A-óptima: minimizar tr Σ_post(m)
+L_A(p) = Σᵢ λᵢ(p) ,   L_flow(p) = Σᵢ (π/2)·√λᵢ(p)                      [1, p. 5, Ec. 3]
+(2/π²)·L_flow² ≤ L_A ≤ (4/π²)·L_flow²                                [1, p. 5, Ec. 4]</div>
+  <p class="muted">Las ecuaciones 3 y 4 se comprobaron sobre la imagen de la página 5 del PDF, porque la extracción de texto las desordena.</p>
+
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>Selector</th><th>Tipo</th><th>Base</th></tr></thead>
+    <tbody>
+      <tr><td class="num">S1</td><td>Aleatorio (media ± desviación sobre 20 sorteos)</td><td>referencia mínima</td><td>—</td></tr>
+      <tr><td class="num">S2</td><td>Uniforme en el espacio (<em>farthest point sampling</em> sobre las posiciones)</td><td>geométrico</td><td>—</td></tr>
+      <tr><td class="num">S3</td><td>SSPOR: POD de los datos del tanque + QR con pivoteo</td><td>clásico, guiado por datos</td><td>baseline de PhySense<sup class="c"><a href="#r1">[1]</a></sup></td></tr>
+      <tr><td class="num">S4</td><td>A-óptimo voraz lineal-gaussiano, y voraz por valores singulares de A</td><td>clásico, física + prior</td><td><sup class="c"><a href="#r8">[8]</a></sup><sup class="c"><a href="#r9">[9]</a></sup></td></tr>
+      <tr><td class="num">S5</td><td><em>Lead-gating</em> con pesos aprendidos; se quitan los de menor peso</td><td>aprendido</td><td><sup class="c"><a href="#r2">[2]</a></sup></td></tr>
+      <tr><td class="num">S6</td><td><strong>PhySense discreto (propuesto)</strong>: con el reconstructor congelado, eliminación voraz hacia atrás del electrodo cuya ausencia menos aumenta L_flow o tr Σ̂, refinada con intercambios locales. Variante diferenciable: relajación Gumbel-top-K de la máscara.</td><td>aprendido, guiado por incertidumbre</td><td><sup class="c"><a href="#r1">[1]</a></sup></td></tr>
+    </tbody>
+  </table></div>
+  <p><span class="tag I">I</span> El gradiente proyectado continuo de PhySense solo tiene sentido si se puede «medir» en cualquier punto del torso, es decir, con datos simulados sobre la malla cerrada de 771 nodos. Queda como experimento opcional E6.</p>
+</section>
+
+<section id="experimentos">
+  <div class="eyebrow">Experimentos</div>
+  <h2>Cómo se pone a prueba</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>ID</th><th>Experimento</th><th>Responde a</th></tr></thead>
+    <tbody>
+      <tr><td class="num">E0</td><td>Baselines con los 192 electrodos: Tikhonov de orden 0 y 2, regresión ridge, reconstructor</td><td>punto de partida</td></tr>
+      <tr><td class="num">E1</td><td>Error frente a K ∈ {192, 128, 96, 64, 48, 32, 24, 16, 12, 8} para S1–S6</td><td>¿cuántos? ¿qué selector?</td></tr>
+      <tr><td class="num">E2</td><td>Incertidumbre frente a K: varianza media, NLL, calibración</td><td>¿la incertidumbre es fiable?</td></tr>
+      <tr><td class="num">E3</td><td>Fallo aleatorio de p ∈ {5, 10, 20, 30} % de los electrodos elegidos</td><td>robustez</td></tr>
+      <tr><td class="num">E4</td><td>Mapas 3D de la frecuencia con que se elige cada electrodo y de la varianza por nodo del sock</td><td>¿dónde?</td></tr>
+      <tr><td class="num">E5</td><td>Entrenar con unas intervenciones y evaluar en otra: ¿cambia el subconjunto óptimo con la isquemia?</td><td>estabilidad</td></tr>
+      <tr><td class="num">E6</td><td>Opcional: selección continua tipo PhySense con datos simulados en la malla cerrada</td><td>réplica fiel de [1]</td></tr>
+      <tr><td class="num">E7</td><td>Opcional: transferencia a Utah-2002</td><td>geometría variable</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Métricas</h3>
+  <ul class="clean">
+    <li><strong>Reconstrucción</strong>, en el sock y por latido: CC temporal y espacial, error relativo ‖x̂ − x‖/‖x‖ y RMSE. Son las métricas de la tesis<sup class="c"><a href="#r7">[7]</a></sup> y del pipeline Utah-2002.</li>
+    <li><strong>Tiempos de activación</strong>: error absoluto frente a la columna de activación de <code>Sock_ARI</code>; la activación de x̂ se toma en el mínimo de dV/dt.</li>
+    <li><strong>Incertidumbre</strong>: NLL, área de miscalibración e <em>interval score</em> según el protocolo de DINOZAUR<sup class="c"><a href="#r4">[4]</a></sup>; cobertura del intervalo del 90 %; correlación de Spearman entre σ̂ y el error por nodo.</li>
+    <li><strong>Resumen final</strong>: K mínimo con el que el error no supera en más de un 5 % (o un 10 %) al error con 192 electrodos.</li>
+  </ul>
+  <p><strong>Protocolo</strong>: 4 particiones dejando una intervención fuera cada vez; los controles siempre en entrenamiento; 3 semillas; hiperparámetros elegidos solo con validación interna; pruebas pareadas de Wilcoxon con corrección de Holm al comparar selectores.</p>
+</section>
+
+<section id="resultados">
+  <div class="eyebrow">Qué obtendremos</div>
+  <h2>Entregables e hipótesis</h2>
+  <div class="two">
+    <div>
+      <h3>Entregables</h3>
+      <ul class="clean">
+        <li>Cargador en Python de Utah-10-03-02 (190 latidos, ARI, geometría, A) con el lector de matrices SCIRun ya resuelto.</li>
+        <li>Curvas de error e incertidumbre frente a K para seis selectores.</li>
+        <li>Un <strong>subconjunto recomendado</strong> de electrodos para cada K, con su mapa sobre el torso.</li>
+        <li>Mapas de incertidumbre epicárdica: qué regiones del corazón se vuelven ambiguas al quitar electrodos.</li>
+        <li>Tabla de robustez frente a fallos y código reproducible.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Hipótesis</h3>
+      <ul class="clean">
+        <li><span class="tag H">H1</span> Con 48–64 electrodos bien elegidos, el error queda a menos de un 10 % del de 192. El estudio clásico de 2020 encontró que 64 equivalen a 192<sup class="c"><a href="#r8">[8]</a></sup>.</li>
+        <li><span class="tag H">H2</span> Con K ≤ 32, S6 y S4 superan a S1 y S2; con K grande todos convergen. En [8], 32 derivaciones ya daban reconstrucciones más ruidosas.</li>
+        <li><span class="tag H">H3</span> La varianza predicha crece de forma monótona al bajar K y se concentra lejos de los electrodos que quedan.</li>
+        <li><span class="tag H">H4</span> Entrenar con máscaras aleatorias hace al modelo más robusto a fallos que entrenarlo con un subconjunto fijo.</li>
+        <li><span class="tag H">H5</span> Por el desajuste de A, los modelos aprendidos de pares medidos superan a Tikhonov incluso con los 192 electrodos.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="publicable">
+  <div class="eyebrow">¿Es publicable?</div>
+  <h2>Valoración honesta del nivel</h2>
+  <p><span class="tag I">I</span> Esta sección es una valoración propia basada en las fuentes de arriba, no una garantía. Depende de cómo salgan E1–E3.</p>
+  <div class="verdict">
+    <div class="lvl"><span class="pill p-ok">Alcanzable con este dataset</span>
+      <h4>Congreso especializado</h4>
+      <p>Computing in Cardiology, STACOM (workshop de MICCAI) o FIMH. Un experimento real con verdad epicárdica, una comparación clásico vs aprendido e incertidumbre calibrada es una contribución completa a ese nivel.</p></div>
+    <div class="lvl"><span class="pill p-warn">Requiere más trabajo</span>
+      <h4>Revista</h4>
+      <p>Computers in Biology and Medicine, J. Electrocardiology o IEEE TBME. Haría falta al menos un segundo experimento (Utah-2002 u otro de EDGAR), comparación directa con [8] y [9], análisis estadístico y una búsqueda bibliográfica sistemática.</p></div>
+    <div class="lvl"><span class="pill p-bad">No realista hoy</span>
+      <h4>NeurIPS / ICML</h4>
+      <p>Haría falta una contribución metodológica general, por ejemplo una garantía para la selección discreta con operador directo, validada en varios dominios. Con un solo corazón no alcanza.</p></div>
+  </div>
+  <h3>Qué lo hace publicable</h3>
+  <ul class="clean">
+    <li><strong>Novedad defendible</strong>: un reconstructor entrenado una vez para cualquier subconjunto, una selección guiada por incertidumbre y una evaluación en datos experimentales con verdad medida. Los antecedentes usan simulación<sup class="c"><a href="#r2">[2]</a></sup><sup class="c"><a href="#r10">[10]</a></sup> o selección clásica sin incertidumbre<sup class="c"><a href="#r8">[8]</a></sup><sup class="c"><a href="#r9">[9]</a></sup>.</li>
+    <li><strong>Condición de éxito</strong>: S6 debe superar a S4 (A-óptimo, voraz por valores singulares) con K ≤ 32. Si no lo hace, un resultado negativo bien medido, junto con la incertidumbre calibrada y la robustez, sigue siendo publicable en un congreso.</li>
+    <li><strong>Lo que hay que declarar como limitación</strong>: un solo corazón, el desajuste del modelo directo y las derivaciones interpoladas.</li>
+  </ul>
+</section>
+
+<section id="plan">
+  <div class="eyebrow">Plan de trabajo</div>
+  <h2>Ocho semanas</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Semana</th><th>Trabajo</th><th>Resultado</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td>Cargador de datos; tabla de runs por intervención; diagnóstico de A y de los canales interpolados</td><td><code>data/utah10.npz</code></td></tr>
+      <tr><td class="num">2</td><td>E0: Tikhonov y ridge; métricas comunes</td><td>baselines con 192 electrodos</td></tr>
+      <tr><td class="num">3–4</td><td>Reconstructor con enmascaramiento (salida heteroscedástica + ensemble); E1 con S1–S3</td><td>primeras curvas error–K</td></tr>
+      <tr><td class="num">5</td><td>S4 (A-óptimo y voraz por SVD) y S5 (gating)</td><td>E1 completo</td></tr>
+      <tr><td class="num">6</td><td>S6 (PhySense discreto); E2 y E3</td><td>incertidumbre y robustez</td></tr>
+      <tr><td class="num">7</td><td>Versión con flow matching, si da tiempo; E4 y E5</td><td>mapas y estabilidad</td></tr>
+      <tr><td class="num">8</td><td>Figuras y redacción del artículo de congreso</td><td>borrador</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">Herramientas: Python con uv, PyTorch, scipy, PySensors (SSPOR) y uncertainty-toolbox. No hace falta MATLAB.</p>
+</section>
+
+<section id="riesgos">
+  <div class="eyebrow">Riesgos</div>
+  <h2>Qué puede salir mal y cómo se mitiga</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Riesgo</th><th>Mitigación</th></tr></thead>
+    <tbody>
+      <tr><td>Desajuste de A (CC ≈ 0.61)</td><td>Revisar la correspondencia de nodos (el archivo de mapeo citado en <code>ts.audit</code>) y probar el operador cerrado 771×337 con <code>datatransform_247toclosedsock</code>. Si persiste, usar A solo en S4 y E6.</td></tr>
+      <tr><td>Canales interpolados sin marcar</td><td>Detectar canales que son casi combinación lineal de sus vecinos de malla; excluirlos como candidatos o reportarlos.</td></tr>
+      <tr><td>Pocos datos independientes</td><td>Particiones por intervención, modelos pequeños, ensembles y A solo como preentrenamiento.</td></tr>
+      <tr><td>Una sola geometría</td><td>Declararlo como limitación; E7 con Utah-2002.</td></tr>
+      <tr><td>Novedad discutida por un revisor</td><td>Búsqueda sistemática previa y comparación directa con [8] y [9] en los mismos datos.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="refs">
+  <div class="eyebrow">Referencias</div>
+  <h2>Fuentes y cómo se verificó cada una</h2>
+  <ol class="refs">
+    <li id="r1">Ma, Wu, Zhou, Weng, Wang, Long. <em>PhySense: Sensor Placement Optimization for Accurate Physics Sensing.</em> NeurIPS 2025. <span class="status ok">✓ PDF p. 4, 5, 28, 29 (Ec. 3–4 sobre la imagen de la página)</span></li>
+    <li id="r2">Verardo et al. <em>Reducing the number of leads for ECG Imaging with Graph Neural Networks and meaningful latent space.</em> STACOM @ MICCAI 2024. <span class="status ok">✓ RAGFlow p. 2, 6–9, 11</span></li>
+    <li id="r3">Wang &amp; Wang. <em>Latent Neural Operator for Solving Forward and Inverse PDE Problems.</em> NeurIPS 2024. <span class="status ok">✓ RAGFlow p. 2, 4, 5</span></li>
+    <li id="r4">Matveev, Ghosh, Hussain, Leahy, Michaelides. <em>Light-Weight Diffusion Multiplier and Uncertainty Quantification for Fourier Neural Operators.</em> NeurIPS 2025. <span class="status ok">✓ RAGFlow p. 2, 8, 9</span></li>
+    <li id="r5">Adcock &amp; Huang. <em>How many measurements are enough? Bayesian recovery in inverse problems with general distributions.</em> NeurIPS 2025. <span class="status ok">✓ RAGFlow p. 1, 3, 9</span></li>
+    <li id="r6">Mayorca-Torres, León-Salas, Peluffo-Ordoñez. <em>Systematic Review of Computational Techniques, Dataset Utilization, and Feature Extraction in Electrocardiographic Imaging.</em> <span class="status ok">✓ RAGFlow p. 11, 30</span></li>
+    <li id="r7">Daza Renza &amp; Holguín Torres. <em>Desarrollo e implementación de un algoritmo de aprendizaje automático para la reconstrucción de ECGI.</em> Tesis, Universidad Mariana, 2024. <span class="status ok">✓ RAGFlow p. 30, 48, 50</span></li>
+    <li id="r8"><em>Reduced leadset selection and performance evaluation in the inverse problem of electrocardiography for reconstructing the ventricularly paced electrograms.</em> J. Electrocardiol. 60:44–53, 2020. doi:<a href="https://doi.org/10.1016/j.jelectrocard.2020.02.017">10.1016/j.jelectrocard.2020.02.017</a> (registro institucional de METU). <span class="status part">◐ solo resumen; autores y texto completo sin verificar</span></li>
+    <li id="r9">Ondrusova, Tino, Svehlikova. <em>A two-step inverse solution for a single dipole cardiac source.</em> Front. Physiol. 14:1264690, 2023. doi:<a href="https://doi.org/10.3389/fphys.2023.1264690">10.3389/fphys.2023.1264690</a> <span class="status part">◐ resumen leído</span></li>
+    <li id="r10">Bacoyannis, Ly, Cedilnik, Cochet, Sermesant. <em>Deep learning formulation of electrocardiographic imaging integrating image and signal information with data-driven regularization.</em> EP Europace 23(S1):i55–i62, 2021. doi:<a href="https://doi.org/10.1093/europace/euaa391">10.1093/europace/euaa391</a> <span class="status part">◐ resumen leído</span></li>
+    <li id="r11">Bergquist et al. <em>The electrocardiographic forward problem: A benchmark study.</em> Comput. Biol. Med., 2021. <a href="https://ceg.sci.utah.edu/wp-content/uploads/2025/01/Bergquist-ECGI.pdf">PDF</a> <span class="status part">◐ resumen web; texto completo sin leer</span></li>
+    <li id="r12">Busatto, Bergquist et al. <em>Unexpected Errors in the Electrocardiographic Forward Problem.</em> Computing in Cardiology 2022. <a href="https://cinc.org/2022/Program/accepted/217.pdf">PDF</a> <span class="status part">◐ resumen web</span></li>
+    <li id="r13">EDGAR, Experimental Data and Geometric Analysis Repository, University of Utah. <a href="https://edgar.sci.utah.edu/">edgar.sci.utah.edu</a></li>
+  </ol>
+  <p class="muted">✓ verificado en el PDF o en un fragmento de RAGFlow con su página · ◐ verificado solo en el resumen o en un registro web: hay que leer el texto completo antes de citarlo en un artículo.</p>
+</section>
+
+<footer>Generado el 22-nov-2026 a partir de los PDF de <code>Papers/</code> (RAGFlow, dataset Research-Papers), de los archivos de <code>Dataset/Utah-10-03-02</code> y de búsquedas web. Los datos calculados se pueden reproducir con scipy desde los <code>.mat</code> originales.</footer>
+</main>
+</div>

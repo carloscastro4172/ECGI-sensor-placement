@@ -1,0 +1,19 @@
+# secrets and local settings
+.env
+*.env
+.claude/settings.local.json
+# data, papers and derived artifacts (not for a public repo)
+Dataset/
+Papers/
+Propuesta/
+*.mat
+*.fld
+*.zip
+*.mlx
+*.pdf
+*.png
+Plots/
+Interventions/
+Meshes/
+Forward_Transforms/
+Pfeifer/

@@ -1,0 +1,8 @@
+Summary for cc_array:
+Mean: 0.812858
+Standard Deviation: 0.365566
+
+Summary for rmse_array:
+Mean: 0.320904
+Standard Deviation: 0.210768
+
