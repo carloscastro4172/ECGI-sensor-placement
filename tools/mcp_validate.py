@@ -18,7 +18,7 @@ from mcp import Client
 from mcp.client.streamable_http import streamable_http_client
 
 URL = os.environ.get("RAGFLOW_BASE_URL", "http://127.0.0.1:9380") + "/api/v1/mcp"
-DATASET_ID = "7831845eac8c457b810e4edb754e0364"  # Research-Papers
+DATASET_ID = "2989cbfa699c49198c6915a80e50d4b0"  # Research-Papers
 
 
 async def main(a):

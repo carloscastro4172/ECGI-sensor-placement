@@ -14,9 +14,9 @@ Research workspace (Spanish-language, not a git repo, no build/test tooling exce
 
 ## Scientific papers: query RAGFlow, don't guess
 
-The PDFs in `Papers/` are indexed in a local RAGFlow v1.0.0 instance (dataset `Research-Papers`, id `7831845eac8c457b810e4edb754e0364`), exposed as the project MCP server `ragflow` (`.mcp.json`). Operations, sync and validation: `research/RAGFLOW.md`.
+The PDFs in `Papers/` are indexed in a local RAGFlow v1.0.0 instance (dataset `Research-Papers`, id `2989cbfa699c49198c6915a80e50d4b0`), exposed as the project MCP server `ragflow` (`.mcp.json`). Operations, sync and validation: `research/RAGFLOW.md`.
 
-- Before making any claim about methods, equations, results, datasets or limitations from the literature, call `ragflow_retrieval` and **always pass `dataset_ids: ["7831845eac8c457b810e4edb754e0364"]`**. Narrow to one paper with `document_ids` (ids in `research/papers_registry.csv`).
+- Before making any claim about methods, equations, results, datasets or limitations from the literature, call `ragflow_retrieval` and **always pass `dataset_ids: ["2989cbfa699c49198c6915a80e50d4b0"]`**. Narrow to one paper with `document_ids` (ids in `research/papers_registry.csv`).
 - Write queries in **English** (the embedding model is the English-only `bge-small-en-v1.5`) and use specific terms; generic words ("method", "limitations") match the NeurIPS checklist pages. If dense results are weak, retry with `keyword: true`.
 - Cite as *paper short name, p. N* using the chunk `positions` (first element = PDF page). Label every statement as **evidence** (found in a chunk), **interpretation**, or **hypothesis**.
 - Similarity scores aren't a reliable signal on their own: unrelated chunks can score ~0.3, the same as some weaker real hits. If no chunk actually contains the requested fact, say it is not in the sources. Don't fill gaps from memory.

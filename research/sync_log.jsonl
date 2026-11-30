@@ -49,3 +49,5 @@
 {"ts": "2026-11-29T02:24:57+00:00", "dry_run": false, "run": "20261128T212455", "file": "Papers/tate2018.pdf", "sha256": "7e3442632b2a40260dfc7911ec2216b99cf7976683f4b6e09e8b37d056186fd3", "action": "new", "doc_id": "23898a4091f746348936aad73c949d79", "replaces": null}
 {"ts": "2026-11-29T02:24:57+00:00", "dry_run": false, "run": "20261128T212455", "action": "parse_started", "doc_ids": ["48ec93aa8bfd4a89a97a6dc1b5c80fe2", "23898a4091f746348936aad73c949d79"]}
 {"ts": "2026-11-29T02:26:57+00:00", "dry_run": false, "run": "20261128T212455", "action": "end", "parsed": 2}
+{"ts": "2026-11-30T02:58:55+00:00", "dry_run": true, "run": "20261129T215855", "action": "start", "dataset_id": "2989cbfa699c49198c6915a80e50d4b0", "local_pdfs": 0, "remote_docs": 0}
+{"ts": "2026-11-30T02:58:55+00:00", "dry_run": true, "run": "20261129T215855", "action": "end", "parsed": 0}

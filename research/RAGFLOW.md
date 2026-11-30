@@ -17,7 +17,7 @@ Instalación local de **RAGFlow v1.0.0** (etiqueta `v1.0.0`, 2026-11-06) para co
 | Contraseña superadmin | dentro del contenedor, `/ragflow/logs/admin_bootstrap_password.txt` | generada por RAGFlow; no se ha usado |
 | MCP | `Clase/.mcp.json` → `http://127.0.0.1:9380/api/v1/mcp`, `Bearer ${RAGFLOW_API_KEY}` | servidor MCP oficial integrado en la API Go |
 
-Dataset `Research-Papers`: id `7831845eac8c457b810e4edb754e0364`, parser integrado **`paper`** (DeepDoc, multicolumna, tablas a HTML), idioma inglés.
+Dataset `Research-Papers`: id `2989cbfa699c49198c6915a80e50d4b0`, parser integrado **`paper`** (DeepDoc, multicolumna, tablas a HTML), idioma inglés.
 
 ## Operación
 
