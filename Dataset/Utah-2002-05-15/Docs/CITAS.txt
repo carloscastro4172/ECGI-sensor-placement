@@ -1,0 +1,19 @@
+Citas del dataset Utah-02-05-15
+Fuente: página de EDGAR, "Ischemia torso tank with cardiac cage (Utah-02-05-15)".
+Nota: estas citas NO aparecen en ReadMe.txt (el ReadMe oficial solo tiene un TODO).
+
+Descripción (de la página EDGAR):
+Ischemia torso tank with cardiac cage. Se usaron 599 electrodos de cage y 192 electrodos de tanque
+torso para registrar señales en un estudio de isquemia. El protocolo incluyó estimulación RV o LV y
+intervenciones de demanda. Hubo 3 intervenciones, cada una de unos 13 minutos, con 15 minutos de
+recuperación entre ellas.
+Especie: perro. Palabras clave: BSPM, Isquemia, Torso Tank, BEM, Cage Recordings.
+Software: Seg3D, SCIRun, map3d, Cleaver.
+
+Citar al usar este dataset:
+1) Tate, J., et al. (2018). Reducing Error in ECG Forward Simulations With Improved Source Sampling.
+   Frontiers in Physiology, 9(September). https://doi.org/10.3389/fphys.2018.01304
+
+2) Aras, K., Good, W., Tate, J., Burton, B., Brooks, D., Coll-Font, J., Doessel, O., Schulze, W. H. W.,
+   Potyagaylo, D., Wang, L., Dam, P., MacLeod, R. (2015). Experimental Data and Geometric Analysis
+   Repository - EDGAR. Journal of Electrocardiology, 48. https://doi.org/10.1016/j.jelectrocard.2015.08.008

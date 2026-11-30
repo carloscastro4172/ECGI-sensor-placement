@@ -3,13 +3,14 @@
 *.env
 .claude/settings.local.json
 # data, papers and derived artifacts (not for a public repo)
-Dataset/
+Dataset/Documents/
 Papers/
 Propuesta/
 *.mat
 *.fld
 *.zip
 *.mlx
+!Dataset/Utah-2002-05-15/Code/*.mlx
 *.pdf
 *.png
 Plots/

@@ -8,7 +8,7 @@ Research workspace (Spanish-language, not a git repo, no build/test tooling exce
 
 ## Layout
 
-- `Códigos_Dagoberto/Utah-2002-05-15/` — existing MATLAB pipeline (from a previous student) on the Utah 2002-05-15 tank experiment. This is the only code.
+- `Dataset/Utah-2002-05-15/` — existing MATLAB pipeline (from a previous student) on the Utah 2002-05-15 tank experiment. Code (`utah.m`, `configfile.json`, `Mats/concatenate.m`, `Code/*.mlx`, `Scirun/`, `Docs/` text files) is tracked in git; data (`.mat`, `Interventions/`, `Meshes/`, `Forward_Transforms/`) is not.
 - `Dataset/Utah-10-03-02/` — a second, larger Utah EDGAR experiment (download URL in `Dataset/dataset.txt`). Not yet used by any code. Has sock (epicardial), needle (intramural) and tank (torso) signals, plus `_ARI` / `_ITG` variants, control vs. supply/demand ischemia interventions, meshes, BEM forward transforms and registration files.
 - `Papers/` — reference PDFs (NeurIPS neural-operator / sensor-placement / Bayesian-recovery papers, ECGI review, the thesis `Documento_de_grado.pdf`).
 
