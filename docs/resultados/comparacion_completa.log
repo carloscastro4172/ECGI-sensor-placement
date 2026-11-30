@@ -1,0 +1,465 @@
+seleccion aleatorio 16 0
+seleccion aleatorio 16 1
+seleccion aleatorio 16 2
+seleccion aleatorio 16 3
+seleccion aleatorio 16 4
+seleccion aleatorio 16 5
+seleccion aleatorio 16 6
+seleccion aleatorio 16 7
+seleccion aleatorio 16 8
+seleccion aleatorio 16 9
+seleccion aleatorio 16 10
+seleccion aleatorio 16 11
+seleccion aleatorio 16 12
+seleccion aleatorio 16 13
+seleccion aleatorio 16 14
+seleccion aleatorio 16 15
+seleccion aleatorio 16 16
+seleccion aleatorio 16 17
+seleccion aleatorio 16 18
+seleccion aleatorio 16 19
+seleccion aleatorio 32 0
+seleccion aleatorio 32 1
+seleccion aleatorio 32 2
+seleccion aleatorio 32 3
+seleccion aleatorio 32 4
+seleccion aleatorio 32 5
+seleccion aleatorio 32 6
+seleccion aleatorio 32 7
+seleccion aleatorio 32 8
+seleccion aleatorio 32 9
+seleccion aleatorio 32 10
+seleccion aleatorio 32 11
+seleccion aleatorio 32 12
+seleccion aleatorio 32 13
+seleccion aleatorio 32 14
+seleccion aleatorio 32 15
+seleccion aleatorio 32 16
+seleccion aleatorio 32 17
+seleccion aleatorio 32 18
+seleccion aleatorio 32 19
+seleccion aleatorio 64 0
+seleccion aleatorio 64 1
+seleccion aleatorio 64 2
+seleccion aleatorio 64 3
+seleccion aleatorio 64 4
+seleccion aleatorio 64 5
+seleccion aleatorio 64 6
+seleccion aleatorio 64 7
+seleccion aleatorio 64 8
+seleccion aleatorio 64 9
+seleccion aleatorio 64 10
+seleccion aleatorio 64 11
+seleccion aleatorio 64 12
+seleccion aleatorio 64 13
+seleccion aleatorio 64 14
+seleccion aleatorio 64 15
+seleccion aleatorio 64 16
+seleccion aleatorio 64 17
+seleccion aleatorio 64 18
+seleccion aleatorio 64 19
+seleccion aleatorio 96 0
+seleccion aleatorio 96 1
+seleccion aleatorio 96 2
+seleccion aleatorio 96 3
+seleccion aleatorio 96 4
+seleccion aleatorio 96 5
+seleccion aleatorio 96 6
+seleccion aleatorio 96 7
+seleccion aleatorio 96 8
+seleccion aleatorio 96 9
+seleccion aleatorio 96 10
+seleccion aleatorio 96 11
+seleccion aleatorio 96 12
+seleccion aleatorio 96 13
+seleccion aleatorio 96 14
+seleccion aleatorio 96 15
+seleccion aleatorio 96 16
+seleccion aleatorio 96 17
+seleccion aleatorio 96 18
+seleccion aleatorio 96 19
+seleccion voronoi 16 0
+seleccion voronoi 32 0
+seleccion voronoi 64 0
+seleccion voronoi 96 0
+seleccion dopt 16 0
+seleccion dopt 32 0
+seleccion dopt 64 0
+seleccion dopt 96 0
+seleccion hibrido 16 0
+seleccion hibrido 32 0
+seleccion hibrido 64 0
+seleccion hibrido 96 0
+fold Control aleatorio 16 0 lambda 1.4677992676220675e-05 segundos 2.71
+fold Control aleatorio 16 1 lambda 1.4677992676220675e-05 segundos 2.76
+fold Control aleatorio 16 2 lambda 1.4677992676220675e-05 segundos 2.71
+fold Control aleatorio 16 3 lambda 2.1544346900318823e-05 segundos 2.78
+fold Control aleatorio 16 4 lambda 2.1544346900318823e-05 segundos 2.68
+fold Control aleatorio 16 5 lambda 2.1544346900318823e-05 segundos 2.74
+fold Control aleatorio 16 6 lambda 1.4677992676220675e-05 segundos 2.77
+fold Control aleatorio 16 7 lambda 2.1544346900318823e-05 segundos 2.78
+fold Control aleatorio 16 8 lambda 1.4677992676220675e-05 segundos 2.83
+fold Control aleatorio 16 9 lambda 1.4677992676220675e-05 segundos 2.63
+fold Control aleatorio 16 10 lambda 1.4677992676220675e-05 segundos 2.77
+fold Control aleatorio 16 11 lambda 2.1544346900318823e-05 segundos 2.65
+fold Control aleatorio 16 12 lambda 1.4677992676220675e-05 segundos 2.69
+fold Control aleatorio 16 13 lambda 2.1544346900318823e-05 segundos 2.7
+fold Control aleatorio 16 14 lambda 2.1544346900318823e-05 segundos 2.56
+fold Control aleatorio 16 15 lambda 2.1544346900318823e-05 segundos 2.52
+fold Control aleatorio 16 16 lambda 2.1544346900318823e-05 segundos 2.55
+fold Control aleatorio 16 17 lambda 2.1544346900318823e-05 segundos 2.46
+fold Control aleatorio 16 18 lambda 1e-05 segundos 2.51
+fold Control aleatorio 16 19 lambda 3.1622776601683795e-05 segundos 2.45
+fold Control aleatorio 32 0 lambda 4.641588833612772e-05 segundos 2.74
+fold Control aleatorio 32 1 lambda 4.641588833612772e-05 segundos 2.76
+fold Control aleatorio 32 2 lambda 4.641588833612772e-05 segundos 2.84
+fold Control aleatorio 32 3 lambda 4.641588833612772e-05 segundos 2.78
+fold Control aleatorio 32 4 lambda 6.812920690579608e-05 segundos 2.74
+fold Control aleatorio 32 5 lambda 3.1622776601683795e-05 segundos 2.74
+fold Control aleatorio 32 6 lambda 3.1622776601683795e-05 segundos 2.79
+fold Control aleatorio 32 7 lambda 4.641588833612772e-05 segundos 2.78
+fold Control aleatorio 32 8 lambda 3.1622776601683795e-05 segundos 2.8
+fold Control aleatorio 32 9 lambda 4.641588833612772e-05 segundos 2.83
+fold Control aleatorio 32 10 lambda 3.1622776601683795e-05 segundos 2.73
+fold Control aleatorio 32 11 lambda 3.1622776601683795e-05 segundos 2.93
+fold Control aleatorio 32 12 lambda 4.641588833612772e-05 segundos 2.9
+fold Control aleatorio 32 13 lambda 3.1622776601683795e-05 segundos 2.89
+fold Control aleatorio 32 14 lambda 3.1622776601683795e-05 segundos 2.85
+fold Control aleatorio 32 15 lambda 4.641588833612772e-05 segundos 2.94
+fold Control aleatorio 32 16 lambda 6.812920690579608e-05 segundos 2.96
+fold Control aleatorio 32 17 lambda 3.1622776601683795e-05 segundos 2.91
+fold Control aleatorio 32 18 lambda 6.812920690579608e-05 segundos 2.85
+fold Control aleatorio 32 19 lambda 4.641588833612772e-05 segundos 2.87
+fold Control aleatorio 64 0 lambda 0.0001 segundos 3.42
+fold Control aleatorio 64 1 lambda 6.812920690579608e-05 segundos 3.4
+fold Control aleatorio 64 2 lambda 6.812920690579608e-05 segundos 3.36
+fold Control aleatorio 64 3 lambda 6.812920690579608e-05 segundos 3.29
+fold Control aleatorio 64 4 lambda 0.0001 segundos 3.31
+fold Control aleatorio 64 5 lambda 6.812920690579608e-05 segundos 3.34
+fold Control aleatorio 64 6 lambda 0.0001 segundos 3.41
+fold Control aleatorio 64 7 lambda 6.812920690579608e-05 segundos 3.53
+fold Control aleatorio 64 8 lambda 0.0001 segundos 3.45
+fold Control aleatorio 64 9 lambda 6.812920690579608e-05 segundos 3.44
+fold Control aleatorio 64 10 lambda 6.812920690579608e-05 segundos 3.38
+fold Control aleatorio 64 11 lambda 0.0001 segundos 3.4
+fold Control aleatorio 64 12 lambda 6.812920690579608e-05 segundos 3.32
+fold Control aleatorio 64 13 lambda 6.812920690579608e-05 segundos 3.34
+fold Control aleatorio 64 14 lambda 4.641588833612772e-05 segundos 3.34
+fold Control aleatorio 64 15 lambda 6.812920690579608e-05 segundos 3.42
+fold Control aleatorio 64 16 lambda 6.812920690579608e-05 segundos 3.45
+fold Control aleatorio 64 17 lambda 6.812920690579608e-05 segundos 3.42
+fold Control aleatorio 64 18 lambda 0.0001 segundos 3.3
+fold Control aleatorio 64 19 lambda 6.812920690579608e-05 segundos 3.12
+fold Control aleatorio 96 0 lambda 0.0001 segundos 3.86
+fold Control aleatorio 96 1 lambda 0.0001 segundos 3.76
+fold Control aleatorio 96 2 lambda 0.0001 segundos 3.66
+fold Control aleatorio 96 3 lambda 0.0001 segundos 3.71
+fold Control aleatorio 96 4 lambda 0.0001 segundos 3.74
+fold Control aleatorio 96 5 lambda 0.00014677992676220676 segundos 3.76
+fold Control aleatorio 96 6 lambda 0.0001 segundos 3.74
+fold Control aleatorio 96 7 lambda 6.812920690579608e-05 segundos 3.79
+fold Control aleatorio 96 8 lambda 0.0001 segundos 3.77
+fold Control aleatorio 96 9 lambda 0.0001 segundos 3.79
+fold Control aleatorio 96 10 lambda 0.0001 segundos 3.63
+fold Control aleatorio 96 11 lambda 0.0001 segundos 3.8
+fold Control aleatorio 96 12 lambda 6.812920690579608e-05 segundos 3.77
+fold Control aleatorio 96 13 lambda 0.0001 segundos 3.7
+fold Control aleatorio 96 14 lambda 0.0001 segundos 3.68
+fold Control aleatorio 96 15 lambda 0.0001 segundos 3.68
+fold Control aleatorio 96 16 lambda 0.0001 segundos 3.77
+fold Control aleatorio 96 17 lambda 0.0001 segundos 3.68
+fold Control aleatorio 96 18 lambda 0.0001 segundos 3.77
+fold Control aleatorio 96 19 lambda 0.0001 segundos 3.75
+fold Control voronoi 16 0 lambda 3.1622776601683795e-05 segundos 2.42
+fold Control voronoi 32 0 lambda 6.812920690579608e-05 segundos 2.79
+fold Control voronoi 64 0 lambda 0.0001 segundos 3.18
+fold Control voronoi 96 0 lambda 0.0001 segundos 3.78
+fold Control dopt 16 0 lambda 1e-10 segundos 2.3
+fold Control dopt 32 0 lambda 3.1622776601683795e-05 segundos 2.56
+fold Control dopt 64 0 lambda 6.812920690579608e-05 segundos 3.12
+fold Control dopt 96 0 lambda 0.0001 segundos 3.69
+fold Control hibrido 16 0 lambda 2.1544346900318823e-05 segundos 2.31
+fold Control hibrido 32 0 lambda 4.641588833612772e-05 segundos 2.59
+fold Control hibrido 64 0 lambda 6.812920690579608e-05 segundos 3.18
+fold Control hibrido 96 0 lambda 0.0001 segundos 3.78
+fold Control completo 192 0 lambda 0.00014677992676220676 segundos 5.45
+fold I1 aleatorio 16 0 lambda 1e-05 segundos 2.3
+fold I1 aleatorio 16 1 lambda 4.641588833612772e-05 segundos 2.27
+fold I1 aleatorio 16 2 lambda 1e-05 segundos 2.47
+fold I1 aleatorio 16 3 lambda 2.1544346900318823e-05 segundos 2.41
+fold I1 aleatorio 16 4 lambda 1e-05 segundos 2.32
+fold I1 aleatorio 16 5 lambda 2.1544346900318823e-05 segundos 2.28
+fold I1 aleatorio 16 6 lambda 6.8129206905796085e-06 segundos 2.33
+fold I1 aleatorio 16 7 lambda 2.1544346900318823e-05 segundos 2.29
+fold I1 aleatorio 16 8 lambda 6.8129206905796085e-06 segundos 2.24
+fold I1 aleatorio 16 9 lambda 1e-05 segundos 2.35
+fold I1 aleatorio 16 10 lambda 1e-05 segundos 2.27
+fold I1 aleatorio 16 11 lambda 1.4677992676220675e-05 segundos 2.43
+fold I1 aleatorio 16 12 lambda 6.8129206905796085e-06 segundos 2.23
+fold I1 aleatorio 16 13 lambda 1.4677992676220675e-05 segundos 2.34
+fold I1 aleatorio 16 14 lambda 1e-05 segundos 2.27
+fold I1 aleatorio 16 15 lambda 2.1544346900318823e-05 segundos 2.31
+fold I1 aleatorio 16 16 lambda 1.4677992676220675e-05 segundos 2.43
+fold I1 aleatorio 16 17 lambda 1.4677992676220675e-05 segundos 2.48
+fold I1 aleatorio 16 18 lambda 4.641588833612773e-06 segundos 2.28
+fold I1 aleatorio 16 19 lambda 3.1622776601683795e-05 segundos 2.15
+fold I1 aleatorio 32 0 lambda 4.641588833612772e-05 segundos 2.65
+fold I1 aleatorio 32 1 lambda 4.641588833612772e-05 segundos 2.5
+fold I1 aleatorio 32 2 lambda 4.641588833612772e-05 segundos 2.52
+fold I1 aleatorio 32 3 lambda 3.1622776601683795e-05 segundos 2.54
+fold I1 aleatorio 32 4 lambda 6.812920690579608e-05 segundos 2.77
+fold I1 aleatorio 32 5 lambda 3.1622776601683795e-05 segundos 2.66
+fold I1 aleatorio 32 6 lambda 3.1622776601683795e-05 segundos 2.57
+fold I1 aleatorio 32 7 lambda 6.812920690579608e-05 segundos 2.52
+fold I1 aleatorio 32 8 lambda 3.1622776601683795e-05 segundos 2.65
+fold I1 aleatorio 32 9 lambda 3.1622776601683795e-05 segundos 2.66
+fold I1 aleatorio 32 10 lambda 2.1544346900318823e-05 segundos 2.72
+fold I1 aleatorio 32 11 lambda 2.1544346900318823e-05 segundos 2.71
+fold I1 aleatorio 32 12 lambda 4.641588833612772e-05 segundos 2.76
+fold I1 aleatorio 32 13 lambda 3.1622776601683795e-05 segundos 2.59
+fold I1 aleatorio 32 14 lambda 2.1544346900318823e-05 segundos 2.77
+fold I1 aleatorio 32 15 lambda 3.1622776601683795e-05 segundos 2.6
+fold I1 aleatorio 32 16 lambda 6.812920690579608e-05 segundos 2.59
+fold I1 aleatorio 32 17 lambda 2.1544346900318823e-05 segundos 2.51
+fold I1 aleatorio 32 18 lambda 6.812920690579608e-05 segundos 2.62
+fold I1 aleatorio 32 19 lambda 4.641588833612772e-05 segundos 2.61
+fold I1 aleatorio 64 0 lambda 0.0001 segundos 3.39
+fold I1 aleatorio 64 1 lambda 6.812920690579608e-05 segundos 3.35
+fold I1 aleatorio 64 2 lambda 4.641588833612772e-05 segundos 3.3
+fold I1 aleatorio 64 3 lambda 6.812920690579608e-05 segundos 3.23
+fold I1 aleatorio 64 4 lambda 0.0001 segundos 3.28
+fold I1 aleatorio 64 5 lambda 6.812920690579608e-05 segundos 3.21
+fold I1 aleatorio 64 6 lambda 0.0001 segundos 3.23
+fold I1 aleatorio 64 7 lambda 0.0001 segundos 3.13
+fold I1 aleatorio 64 8 lambda 0.0001 segundos 3.21
+fold I1 aleatorio 64 9 lambda 0.0001 segundos 3.32
+fold I1 aleatorio 64 10 lambda 6.812920690579608e-05 segundos 3.08
+fold I1 aleatorio 64 11 lambda 6.812920690579608e-05 segundos 3.08
+fold I1 aleatorio 64 12 lambda 0.0001 segundos 2.97
+fold I1 aleatorio 64 13 lambda 6.812920690579608e-05 segundos 3.04
+fold I1 aleatorio 64 14 lambda 4.641588833612772e-05 segundos 3.19
+fold I1 aleatorio 64 15 lambda 6.812920690579608e-05 segundos 3.22
+fold I1 aleatorio 64 16 lambda 6.812920690579608e-05 segundos 2.83
+fold I1 aleatorio 64 17 lambda 6.812920690579608e-05 segundos 3.06
+fold I1 aleatorio 64 18 lambda 0.0001 segundos 3.12
+fold I1 aleatorio 64 19 lambda 0.0001 segundos 3.25
+fold I1 aleatorio 96 0 lambda 0.00014677992676220676 segundos 3.77
+fold I1 aleatorio 96 1 lambda 0.00014677992676220676 segundos 3.56
+fold I1 aleatorio 96 2 lambda 0.00014677992676220676 segundos 3.58
+fold I1 aleatorio 96 3 lambda 0.0001 segundos 3.7
+fold I1 aleatorio 96 4 lambda 0.0001 segundos 3.8
+fold I1 aleatorio 96 5 lambda 0.00014677992676220676 segundos 3.71
+fold I1 aleatorio 96 6 lambda 0.0001 segundos 3.57
+fold I1 aleatorio 96 7 lambda 6.812920690579608e-05 segundos 3.82
+fold I1 aleatorio 96 8 lambda 0.0001 segundos 3.63
+fold I1 aleatorio 96 9 lambda 0.0001 segundos 3.84
+fold I1 aleatorio 96 10 lambda 0.00014677992676220676 segundos 3.8
+fold I1 aleatorio 96 11 lambda 0.00014677992676220676 segundos 3.66
+fold I1 aleatorio 96 12 lambda 6.812920690579608e-05 segundos 3.7
+fold I1 aleatorio 96 13 lambda 0.0001 segundos 3.89
+fold I1 aleatorio 96 14 lambda 0.0001 segundos 3.82
+fold I1 aleatorio 96 15 lambda 0.0001 segundos 3.69
+fold I1 aleatorio 96 16 lambda 0.0001 segundos 3.87
+fold I1 aleatorio 96 17 lambda 0.0001 segundos 3.78
+fold I1 aleatorio 96 18 lambda 0.0001 segundos 3.59
+fold I1 aleatorio 96 19 lambda 0.0001 segundos 3.29
+fold I1 voronoi 16 0 lambda 4.641588833612772e-05 segundos 2.02
+fold I1 voronoi 32 0 lambda 6.812920690579608e-05 segundos 2.22
+fold I1 voronoi 64 0 lambda 0.0001 segundos 3.45
+fold I1 voronoi 96 0 lambda 0.00014677992676220676 segundos 3.83
+fold I1 dopt 16 0 lambda 1e-10 segundos 2.68
+fold I1 dopt 32 0 lambda 2.1544346900318823e-05 segundos 2.79
+fold I1 dopt 64 0 lambda 6.812920690579608e-05 segundos 2.98
+fold I1 dopt 96 0 lambda 0.0001 segundos 3.62
+fold I1 hibrido 16 0 lambda 2.1544346900318823e-05 segundos 2.3
+fold I1 hibrido 32 0 lambda 4.641588833612772e-05 segundos 2.6
+fold I1 hibrido 64 0 lambda 6.812920690579608e-05 segundos 2.98
+fold I1 hibrido 96 0 lambda 0.00014677992676220676 segundos 3.48
+fold I1 completo 192 0 lambda 0.00021544346900318823 segundos 5.18
+fold I2 aleatorio 16 0 lambda 1.4677992676220675e-05 segundos 2.01
+fold I2 aleatorio 16 1 lambda 4.641588833612772e-05 segundos 2.01
+fold I2 aleatorio 16 2 lambda 2.1544346900318823e-05 segundos 2.04
+fold I2 aleatorio 16 3 lambda 4.641588833612772e-05 segundos 2.01
+fold I2 aleatorio 16 4 lambda 1.4677992676220675e-05 segundos 2.0
+fold I2 aleatorio 16 5 lambda 2.1544346900318823e-05 segundos 2.01
+fold I2 aleatorio 16 6 lambda 1.4677992676220675e-05 segundos 1.99
+fold I2 aleatorio 16 7 lambda 2.1544346900318823e-05 segundos 2.03
+fold I2 aleatorio 16 8 lambda 1.4677992676220675e-05 segundos 2.01
+fold I2 aleatorio 16 9 lambda 2.1544346900318823e-05 segundos 2.1
+fold I2 aleatorio 16 10 lambda 2.1544346900318823e-05 segundos 2.01
+fold I2 aleatorio 16 11 lambda 2.1544346900318823e-05 segundos 2.02
+fold I2 aleatorio 16 12 lambda 1.4677992676220675e-05 segundos 2.08
+fold I2 aleatorio 16 13 lambda 2.1544346900318823e-05 segundos 2.04
+fold I2 aleatorio 16 14 lambda 2.1544346900318823e-05 segundos 2.01
+fold I2 aleatorio 16 15 lambda 2.1544346900318823e-05 segundos 2.16
+fold I2 aleatorio 16 16 lambda 2.1544346900318823e-05 segundos 2.03
+fold I2 aleatorio 16 17 lambda 1.4677992676220675e-05 segundos 2.06
+fold I2 aleatorio 16 18 lambda 1.4677992676220675e-05 segundos 2.03
+fold I2 aleatorio 16 19 lambda 4.641588833612772e-05 segundos 2.05
+fold I2 aleatorio 32 0 lambda 6.812920690579608e-05 segundos 2.34
+fold I2 aleatorio 32 1 lambda 6.812920690579608e-05 segundos 2.42
+fold I2 aleatorio 32 2 lambda 4.641588833612772e-05 segundos 2.33
+fold I2 aleatorio 32 3 lambda 4.641588833612772e-05 segundos 2.32
+fold I2 aleatorio 32 4 lambda 6.812920690579608e-05 segundos 2.35
+fold I2 aleatorio 32 5 lambda 4.641588833612772e-05 segundos 2.32
+fold I2 aleatorio 32 6 lambda 3.1622776601683795e-05 segundos 2.34
+fold I2 aleatorio 32 7 lambda 6.812920690579608e-05 segundos 2.45
+fold I2 aleatorio 32 8 lambda 4.641588833612772e-05 segundos 2.33
+fold I2 aleatorio 32 9 lambda 4.641588833612772e-05 segundos 2.35
+fold I2 aleatorio 32 10 lambda 3.1622776601683795e-05 segundos 2.3
+fold I2 aleatorio 32 11 lambda 3.1622776601683795e-05 segundos 2.38
+fold I2 aleatorio 32 12 lambda 4.641588833612772e-05 segundos 2.35
+fold I2 aleatorio 32 13 lambda 4.641588833612772e-05 segundos 2.51
+fold I2 aleatorio 32 14 lambda 3.1622776601683795e-05 segundos 2.36
+fold I2 aleatorio 32 15 lambda 3.1622776601683795e-05 segundos 2.4
+fold I2 aleatorio 32 16 lambda 0.0001 segundos 2.39
+fold I2 aleatorio 32 17 lambda 3.1622776601683795e-05 segundos 2.46
+fold I2 aleatorio 32 18 lambda 6.812920690579608e-05 segundos 2.35
+fold I2 aleatorio 32 19 lambda 4.641588833612772e-05 segundos 2.36
+fold I2 aleatorio 64 0 lambda 0.0001 segundos 2.98
+fold I2 aleatorio 64 1 lambda 0.0001 segundos 3.01
+fold I2 aleatorio 64 2 lambda 6.812920690579608e-05 segundos 2.95
+fold I2 aleatorio 64 3 lambda 0.0001 segundos 2.93
+fold I2 aleatorio 64 4 lambda 0.00014677992676220676 segundos 2.91
+fold I2 aleatorio 64 5 lambda 0.0001 segundos 3.01
+fold I2 aleatorio 64 6 lambda 0.0001 segundos 3.11
+fold I2 aleatorio 64 7 lambda 0.0001 segundos 3.02
+fold I2 aleatorio 64 8 lambda 0.0001 segundos 2.99
+fold I2 aleatorio 64 9 lambda 0.0001 segundos 2.97
+fold I2 aleatorio 64 10 lambda 0.0001 segundos 3.04
+fold I2 aleatorio 64 11 lambda 0.0001 segundos 3.01
+fold I2 aleatorio 64 12 lambda 0.0001 segundos 2.94
+fold I2 aleatorio 64 13 lambda 6.812920690579608e-05 segundos 2.95
+fold I2 aleatorio 64 14 lambda 6.812920690579608e-05 segundos 3.08
+fold I2 aleatorio 64 15 lambda 0.0001 segundos 2.94
+fold I2 aleatorio 64 16 lambda 6.812920690579608e-05 segundos 2.97
+fold I2 aleatorio 64 17 lambda 6.812920690579608e-05 segundos 3.93
+fold I2 aleatorio 64 18 lambda 0.00014677992676220676 segundos 3.22
+fold I2 aleatorio 64 19 lambda 0.0001 segundos 2.88
+fold I2 aleatorio 96 0 lambda 0.00014677992676220676 segundos 3.69
+fold I2 aleatorio 96 1 lambda 0.00014677992676220676 segundos 3.64
+fold I2 aleatorio 96 2 lambda 0.00014677992676220676 segundos 3.58
+fold I2 aleatorio 96 3 lambda 0.00014677992676220676 segundos 3.38
+fold I2 aleatorio 96 4 lambda 0.00014677992676220676 segundos 3.35
+fold I2 aleatorio 96 5 lambda 0.00021544346900318823 segundos 3.35
+fold I2 aleatorio 96 6 lambda 0.0001 segundos 3.35
+fold I2 aleatorio 96 7 lambda 0.0001 segundos 3.37
+fold I2 aleatorio 96 8 lambda 0.0001 segundos 3.36
+fold I2 aleatorio 96 9 lambda 0.00014677992676220676 segundos 3.36
+fold I2 aleatorio 96 10 lambda 0.00014677992676220676 segundos 3.38
+fold I2 aleatorio 96 11 lambda 0.00014677992676220676 segundos 3.42
+fold I2 aleatorio 96 12 lambda 0.0001 segundos 3.39
+fold I2 aleatorio 96 13 lambda 0.00014677992676220676 segundos 3.36
+fold I2 aleatorio 96 14 lambda 0.0001 segundos 3.41
+fold I2 aleatorio 96 15 lambda 0.00014677992676220676 segundos 3.34
+fold I2 aleatorio 96 16 lambda 0.00014677992676220676 segundos 3.35
+fold I2 aleatorio 96 17 lambda 0.00014677992676220676 segundos 3.39
+fold I2 aleatorio 96 18 lambda 0.00014677992676220676 segundos 3.38
+fold I2 aleatorio 96 19 lambda 0.00014677992676220676 segundos 3.33
+fold I2 voronoi 16 0 lambda 4.641588833612772e-05 segundos 1.84
+fold I2 voronoi 32 0 lambda 6.812920690579608e-05 segundos 2.26
+fold I2 voronoi 64 0 lambda 0.0001 segundos 2.7
+fold I2 voronoi 96 0 lambda 0.00014677992676220676 segundos 3.34
+fold I2 dopt 16 0 lambda 1e-10 segundos 1.78
+fold I2 dopt 32 0 lambda 4.641588833612772e-05 segundos 2.1
+fold I2 dopt 64 0 lambda 6.812920690579608e-05 segundos 2.7
+fold I2 dopt 96 0 lambda 0.0001 segundos 3.32
+fold I2 hibrido 16 0 lambda 2.1544346900318823e-05 segundos 1.76
+fold I2 hibrido 32 0 lambda 4.641588833612772e-05 segundos 2.1
+fold I2 hibrido 64 0 lambda 6.812920690579608e-05 segundos 2.7
+fold I2 hibrido 96 0 lambda 0.00014677992676220676 segundos 3.42
+fold I2 completo 192 0 lambda 0.00021544346900318823 segundos 5.35
+fold I3 aleatorio 16 0 lambda 2.1544346900318823e-05 segundos 1.95
+fold I3 aleatorio 16 1 lambda 4.641588833612772e-05 segundos 1.85
+fold I3 aleatorio 16 2 lambda 1.4677992676220675e-05 segundos 1.83
+fold I3 aleatorio 16 3 lambda 4.641588833612772e-05 segundos 1.89
+fold I3 aleatorio 16 4 lambda 2.1544346900318823e-05 segundos 2.02
+fold I3 aleatorio 16 5 lambda 3.1622776601683795e-05 segundos 1.79
+fold I3 aleatorio 16 6 lambda 2.1544346900318823e-05 segundos 1.86
+fold I3 aleatorio 16 7 lambda 2.1544346900318823e-05 segundos 2.12
+fold I3 aleatorio 16 8 lambda 1.4677992676220675e-05 segundos 2.08
+fold I3 aleatorio 16 9 lambda 2.1544346900318823e-05 segundos 1.92
+fold I3 aleatorio 16 10 lambda 1.4677992676220675e-05 segundos 1.94
+fold I3 aleatorio 16 11 lambda 2.1544346900318823e-05 segundos 2.01
+fold I3 aleatorio 16 12 lambda 1.4677992676220675e-05 segundos 1.92
+fold I3 aleatorio 16 13 lambda 2.1544346900318823e-05 segundos 1.91
+fold I3 aleatorio 16 14 lambda 2.1544346900318823e-05 segundos 2.0
+fold I3 aleatorio 16 15 lambda 2.1544346900318823e-05 segundos 2.11
+fold I3 aleatorio 16 16 lambda 2.1544346900318823e-05 segundos 2.08
+fold I3 aleatorio 16 17 lambda 2.1544346900318823e-05 segundos 1.94
+fold I3 aleatorio 16 18 lambda 1e-05 segundos 1.95
+fold I3 aleatorio 16 19 lambda 4.641588833612772e-05 segundos 1.95
+fold I3 aleatorio 32 0 lambda 6.812920690579608e-05 segundos 2.32
+fold I3 aleatorio 32 1 lambda 4.641588833612772e-05 segundos 2.36
+fold I3 aleatorio 32 2 lambda 4.641588833612772e-05 segundos 2.3
+fold I3 aleatorio 32 3 lambda 4.641588833612772e-05 segundos 2.32
+fold I3 aleatorio 32 4 lambda 6.812920690579608e-05 segundos 2.14
+fold I3 aleatorio 32 5 lambda 4.641588833612772e-05 segundos 2.17
+fold I3 aleatorio 32 6 lambda 3.1622776601683795e-05 segundos 2.0
+fold I3 aleatorio 32 7 lambda 6.812920690579608e-05 segundos 2.36
+fold I3 aleatorio 32 8 lambda 4.641588833612772e-05 segundos 2.31
+fold I3 aleatorio 32 9 lambda 4.641588833612772e-05 segundos 2.28
+fold I3 aleatorio 32 10 lambda 3.1622776601683795e-05 segundos 2.22
+fold I3 aleatorio 32 11 lambda 3.1622776601683795e-05 segundos 2.23
+fold I3 aleatorio 32 12 lambda 4.641588833612772e-05 segundos 2.12
+fold I3 aleatorio 32 13 lambda 4.641588833612772e-05 segundos 2.16
+fold I3 aleatorio 32 14 lambda 3.1622776601683795e-05 segundos 2.07
+fold I3 aleatorio 32 15 lambda 4.641588833612772e-05 segundos 2.02
+fold I3 aleatorio 32 16 lambda 6.812920690579608e-05 segundos 2.2
+fold I3 aleatorio 32 17 lambda 3.1622776601683795e-05 segundos 2.06
+fold I3 aleatorio 32 18 lambda 6.812920690579608e-05 segundos 2.16
+fold I3 aleatorio 32 19 lambda 4.641588833612772e-05 segundos 2.33
+fold I3 aleatorio 64 0 lambda 0.0001 segundos 2.72
+fold I3 aleatorio 64 1 lambda 0.0001 segundos 2.59
+fold I3 aleatorio 64 2 lambda 6.812920690579608e-05 segundos 2.6
+fold I3 aleatorio 64 3 lambda 0.0001 segundos 2.53
+fold I3 aleatorio 64 4 lambda 0.00014677992676220676 segundos 2.55
+fold I3 aleatorio 64 5 lambda 0.0001 segundos 2.6
+fold I3 aleatorio 64 6 lambda 0.0001 segundos 2.54
+fold I3 aleatorio 64 7 lambda 0.0001 segundos 2.57
+fold I3 aleatorio 64 8 lambda 0.0001 segundos 2.55
+fold I3 aleatorio 64 9 lambda 0.0001 segundos 2.55
+fold I3 aleatorio 64 10 lambda 0.0001 segundos 3.12
+fold I3 aleatorio 64 11 lambda 0.0001 segundos 2.7
+fold I3 aleatorio 64 12 lambda 0.0001 segundos 2.58
+fold I3 aleatorio 64 13 lambda 0.0001 segundos 2.64
+fold I3 aleatorio 64 14 lambda 6.812920690579608e-05 segundos 2.64
+fold I3 aleatorio 64 15 lambda 0.0001 segundos 2.78
+fold I3 aleatorio 64 16 lambda 6.812920690579608e-05 segundos 2.68
+fold I3 aleatorio 64 17 lambda 6.812920690579608e-05 segundos 2.72
+fold I3 aleatorio 64 18 lambda 0.00014677992676220676 segundos 2.73
+fold I3 aleatorio 64 19 lambda 0.0001 segundos 2.65
+fold I3 aleatorio 96 0 lambda 0.00014677992676220676 segundos 3.23
+fold I3 aleatorio 96 1 lambda 0.00014677992676220676 segundos 3.44
+fold I3 aleatorio 96 2 lambda 0.00014677992676220676 segundos 3.33
+fold I3 aleatorio 96 3 lambda 0.00014677992676220676 segundos 3.4
+fold I3 aleatorio 96 4 lambda 0.00014677992676220676 segundos 3.27
+fold I3 aleatorio 96 5 lambda 0.00021544346900318823 segundos 3.23
+fold I3 aleatorio 96 6 lambda 0.0001 segundos 3.46
+fold I3 aleatorio 96 7 lambda 0.0001 segundos 3.32
+fold I3 aleatorio 96 8 lambda 0.0001 segundos 3.24
+fold I3 aleatorio 96 9 lambda 0.00014677992676220676 segundos 3.37
+fold I3 aleatorio 96 10 lambda 0.00014677992676220676 segundos 3.42
+fold I3 aleatorio 96 11 lambda 0.00014677992676220676 segundos 3.24
+fold I3 aleatorio 96 12 lambda 0.0001 segundos 3.46
+fold I3 aleatorio 96 13 lambda 0.00014677992676220676 segundos 3.41
+fold I3 aleatorio 96 14 lambda 0.00014677992676220676 segundos 3.43
+fold I3 aleatorio 96 15 lambda 0.00014677992676220676 segundos 3.35
+fold I3 aleatorio 96 16 lambda 0.00014677992676220676 segundos 3.35
+fold I3 aleatorio 96 17 lambda 0.00014677992676220676 segundos 3.43
+fold I3 aleatorio 96 18 lambda 0.00014677992676220676 segundos 3.47
+fold I3 aleatorio 96 19 lambda 0.00014677992676220676 segundos 3.37
+fold I3 voronoi 16 0 lambda 4.641588833612772e-05 segundos 2.08
+fold I3 voronoi 32 0 lambda 6.812920690579608e-05 segundos 2.18
+fold I3 voronoi 64 0 lambda 0.0001 segundos 2.94
+fold I3 voronoi 96 0 lambda 0.00014677992676220676 segundos 3.63
+fold I3 dopt 16 0 lambda 1e-10 segundos 1.95
+fold I3 dopt 32 0 lambda 4.641588833612772e-05 segundos 2.17
+fold I3 dopt 64 0 lambda 6.812920690579608e-05 segundos 2.75
+fold I3 dopt 96 0 lambda 0.0001 segundos 3.38
+fold I3 hibrido 16 0 lambda 2.1544346900318823e-05 segundos 1.94
+fold I3 hibrido 32 0 lambda 4.641588833612772e-05 segundos 2.11
+fold I3 hibrido 64 0 lambda 6.812920690579608e-05 segundos 2.81
+fold I3 hibrido 96 0 lambda 0.00014677992676220676 segundos 3.41
+fold I3 completo 192 0 lambda 0.00021544346900318823 segundos 4.93
+completado 1065.257866333006

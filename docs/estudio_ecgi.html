@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudio ECGI: teoría, demostraciones y estado</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+<style>
+:root{
+  --bg:#fbfbfa; --fg:#1d1f23; --muted:#5b6170; --card:#ffffff; --line:#e3e5ea;
+  --accent:#2b5fd9; --red:#c62828; --yellow:#b7791f; --blue:#1f6feb; --code:#f3f4f7;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15171c; --fg:#e8eaf0; --muted:#9aa3b5; --card:#1d2029; --line:#2c3140;
+    --accent:#7aa7ff; --red:#ff6b6b; --yellow:#f2c14e; --blue:#7aa7ff; --code:#232735;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15171c; --fg:#e8eaf0; --muted:#9aa3b5; --card:#1d2029; --line:#2c3140;
+  --accent:#7aa7ff; --red:#ff6b6b; --yellow:#f2c14e; --blue:#7aa7ff; --code:#232735;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:920px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:1.9rem;margin:.4em 0 .2em}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;border-bottom:2px solid var(--line);padding-bottom:.25em}
+h3{font-size:1.1rem;margin:1.4em 0 .4em;color:var(--accent)}
+p,li{color:var(--fg)}
+.sub{color:var(--muted);margin-top:0}
+nav{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:16px 0}
+nav a{color:var(--accent);text-decoration:none;margin-right:10px;display:inline-block;margin-bottom:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0}
+.term{background:var(--code);border-left:4px solid var(--accent);padding:10px 14px;border-radius:6px;margin:10px 0}
+.term b{color:var(--accent)}
+.proof{border-left:4px solid var(--blue);padding:8px 14px;margin:12px 0;background:var(--card);border-radius:6px}
+.proof ol{padding-left:22px}
+.proof li{margin:.35em 0}
+.why{color:var(--muted);font-size:.95rem}
+.flag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.85rem;font-weight:600;color:#fff;margin-right:6px}
+.r{background:var(--red)} .y{background:var(--yellow)} .b{background:var(--blue)}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.95rem}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--code)}
+svg{max-width:100%;height:auto}
+.legend{font-size:.92rem;color:var(--muted)}
+details{margin:8px 0}
+summary{cursor:pointer;color:var(--accent);font-weight:600}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.92em}
+.note{font-size:.93rem;color:var(--muted)}
+@media (max-width:600px){ h1{font-size:1.5rem} }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Estudio ECGI: problema, demostraciones y estado</h1>
+<p class="sub">Electrocardiographic imaging: reconstruir potenciales en el corazón a partir de mediciones en el torso, eligiendo qué electrodos usar.</p>
+
+<nav>
+  <a href="#intro">1. Idea</a>
+  <a href="#vocab">2. Vocabulario</a>
+  <a href="#directo">3. Modelo directo</a>
+  <a href="#tikhonov">4. Inversa y Tikhonov</a>
+  <a href="#oed">5. Criterios A y D</a>
+  <a href="#submod">6. Submodularidad y greedy</a>
+  <a href="#geo">7. Geometría: Voronoi</a>
+  <a href="#ia">8. Bases de IA</a>
+  <a href="#f">9. F1 F2 F3</a>
+  <a href="#profundo">9b. Derivaciones</a>
+  <a href="#estado">10. Estado</a>
+</nav>
+
+<!-- ===================== 1 ===================== -->
+<section id="intro">
+<h2>1. La idea en una frase</h2>
+<div class="card">
+<p>Tenemos un corazón con potenciales desconocidos \(x\) (en el epicardio) y medimos potenciales \(y\) en el torso con electrodos. Un modelo físico dice cómo se transmite:</p>
+\[ y = A\,x + \varepsilon \]
+<p>El problema es <b>invertir</b> esa relación para estimar \(x\). Y la pregunta del proyecto es: <b>¿qué subconjunto de electrodos \(S\) da la mejor estimación con menos sensores?</b></p>
+</div>
+
+<svg viewBox="0 0 720 150" role="img" aria-label="Diagrama: corazón a torso">
+  <rect x="10" y="40" width="170" height="70" rx="10" fill="none" stroke="currentColor" opacity=".6"/>
+  <text x="95" y="72" text-anchor="middle" fill="currentColor">corazón</text>
+  <text x="95" y="92" text-anchor="middle" fill="currentColor" font-size="13">x (desconocido)</text>
+  <line x1="190" y1="75" x2="390" y2="75" stroke="currentColor" stroke-width="2" marker-end="url(#a)"/>
+  <text x="290" y="66" text-anchor="middle" fill="currentColor" font-size="13">A (modelo directo)</text>
+  <rect x="400" y="40" width="170" height="70" rx="10" fill="none" stroke="currentColor" opacity=".6"/>
+  <text x="485" y="72" text-anchor="middle" fill="currentColor">torso</text>
+  <text x="485" y="92" text-anchor="middle" fill="currentColor" font-size="13">y (medido)</text>
+  <line x1="570" y1="75" x2="620" y2="75" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/>
+  <text x="640" y="80" fill="currentColor" font-size="13">elegir S</text>
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs>
+</svg>
+<p class="legend">Flecha continua: física conocida (el torso recibe lo que emite el corazón). Flecha discontinua: decisión que tomamos al elegir electrodos.</p>
+</section>
+
+<!-- ===================== 2 ===================== -->
+<section id="vocab">
+<h2>2. Vocabulario que usaremos</h2>
+<table>
+<tr><th>Símbolo</th><th>Significado</th><th>Forma</th></tr>
+<tr><td>\(x\)</td><td>potenciales epicárdicos (lo que queremos)</td><td>\(\mathbb R^{599}\) en Utah-2002; \(\mathbb R^{247}\) en Utah-10-03-02</td></tr>
+<tr><td>\(y\)</td><td>potenciales medidos en el torso</td><td>\(\mathbb R^{192}\)</td></tr>
+<tr><td>\(A\)</td><td>matriz de transferencia (BEM): física del torso</td><td>\(192\times 247\) o \(192\times 599\)</td></tr>
+<tr><td>\(a_i\)</td><td>fila \(i\) de \(A\): cómo influye en el electrodo \(i\)</td><td>vector de longitud 247</td></tr>
+<tr><td>\(S\)</td><td>subconjunto de electrodos elegidos</td><td>\(S\subseteq\{1,\dots,192\}\), \(|S|=K\)</td></tr>
+<tr><td>\(\varepsilon\)</td><td>ruido de medición</td><td>\(\varepsilon\sim\mathcal N(0,\sigma^2 I)\)</td></tr>
+<tr><td>\(\Sigma_x\)</td><td>covarianza a priori de \(x\)</td><td>\(\succ 0\)</td></tr>
+<tr><td>\(\Sigma_{\text{post}}(S)\)</td><td>covarianza a posteriori si usamos solo \(S\)</td><td>\(\succ 0\)</td></tr>
+</table>
+
+<div class="term"><b>Matriz definida positiva (\(M\succ 0\)):</b> \(v^\top M v>0\) para todo \(v\neq 0\). Sus autovalores son positivos y tiene inversa.</div>
+<div class="term"><b>Problema mal condicionado:</b> pequeños errores en \(y\) producen grandes errores en \(x\). Se mide con el número de condición \(\kappa(A)=\sigma_{\max}/\sigma_{\min}\).</div>
+</section>
+
+<!-- ===================== 3 ===================== -->
+<section id="directo">
+<h2>3. El modelo directo y la BEM</h2>
+<div class="card">
+<p>La <b>BEM</b> (Boundary Element Method) resuelve la ecuación de Laplace en el torso y el corazón con condiciones de frontera. El resultado es una matriz lineal \(A\) que relaciona potenciales en dos superficies:</p>
+\[ \nabla\cdot(\sigma\nabla\phi)=0 \quad\Rightarrow\quad y = A\,x \]
+<p class="note">Supuesto: conductividad homogénea. Si la geometría no está bien registrada, \(A\) no corresponde a los datos y el error aparece aunque el método esté bien.</p>
+</div>
+
+<h3>Cómo comprobamos que \(A\) sirve</h3>
+<div class="card">
+<p>Con Utah-2002 la matriz medida reproduce los datos: correlación espacial mediana \(\approx 0{,}995\). Con permutaciones aleatorias de los electrodos del corazón, la correlación cae a valores cercanos a cero.</p>
+<p>Esa comparación contra un control es lo que da sentido al resultado: una correlación alta sola no prueba nada si el control también la tiene.</p>
+</div>
+<details open>
+<summary>Caso que no funciona (Utah-10-03-02)</summary>
+<p>Con la matriz de 192×247 de 10-03-02, la correlación queda entre 0,23 y 0,63, y un control con canales permutados da valores parecidos en algunos registros. Ni el desfase temporal ni las convenciones de referencia o de orden lo corrigieron. El registro del sock digitalizado no coincide con los nodos de la malla con la transformación disponible. <b>Hay que resolverlo antes de usar esa matriz.</b></p>
+</details>
+</section>
+
+<!-- ===================== 4 ===================== -->
+<section id="tikhonov">
+<h2>4. Inversa: Tikhonov</h2>
+<div class="card">
+<p>Como \(A\) está mal condicionada, la inversa directa amplifica el ruido. Tikhonov añade un término de regularización:</p>
+\[ \hat x_\lambda = \arg\min_x \; \|A x - y\|^2 + \lambda \|x\|^2 = (A^\top A + \lambda I)^{-1} A^\top y \]
+</div>
+
+<div class="proof">
+<b>Demostración de la forma cerrada.</b>
+<ol>
+<li>Derivamos \(f(x)=\|Ax-y\|^2+\lambda\|x\|^2\) respecto a \(x\): \(\nabla f = 2A^\top(Ax-y)+2\lambda x\).</li>
+<li>Igualamos a cero: \((A^\top A+\lambda I)x = A^\top y\).</li>
+<li>Como \(A^\top A\succeq 0\) y \(\lambda>0\), la matriz \(A^\top A+\lambda I\succ 0\) es invertible. Luego \(\hat x_\lambda=(A^\top A+\lambda I)^{-1}A^\top y\).</li>
+</ol>
+</div>
+
+<div class="proof">
+<b>Forma con SVD (la que usa el código).</b> Sea \(A=U\Sigma V^\top\). Entonces
+\[ \hat x_\lambda = V\,\operatorname{diag}\!\Big(\frac{s_j}{s_j^2+\lambda}\Big)\,U^\top y. \]
+Para \(\lambda\to 0\) recuperamos la inversa de mínimos cuadrados. Para \(\lambda\) grande, el filtro \(s_j/(s_j^2+\lambda)\) se anula y \(\hat x\to 0\). La elección de \(\lambda\) equilibra ambos extremos.
+</div>
+
+<div class="term"><b>Regla de oro del proyecto:</b> \(\lambda\) se elige con una partición de <b>validación</b>, y el error se reporta en una partición de <b>prueba</b> distinta. Nunca con los datos de prueba.</div>
+
+<h3>Lo que vimos en Utah-2002 (sesión 1)</h3>
+<div class="card">
+<p>Barrido de \(\lambda\) sobre la mitad de validación: el error relativo baja hasta un mínimo cerca de \(\lambda\approx 3{,}2\cdot 10^{-4}\) y luego sube. Por debajo del mínimo hay sobreajuste al ruido; por encima hay subajuste.</p>
+<svg viewBox="0 0 640 260" role="img" aria-label="Error frente a lambda">
+  <line x1="60" y1="210" x2="620" y2="210" stroke="currentColor" opacity=".5"/>
+  <line x1="60" y1="20" x2="60" y2="210" stroke="currentColor" opacity=".5"/>
+  <text x="340" y="250" text-anchor="middle" fill="currentColor" font-size="13">log10(λ)  de −8 a 2</text>
+  <text x="18" y="120" fill="currentColor" font-size="13" transform="rotate(-90 18 120)">error relativo</text>
+  <!-- curva aproximada del barrido real -->
+  <polyline fill="none" stroke="var(--accent)" stroke-width="3"
+    points="60,30 120,60 180,120 240,150 300,170 340,176 380,160 440,140 500,118 560,100 620,84"/>
+  <circle cx="340" cy="176" r="5" fill="var(--red)"/>
+  <text x="352" y="170" fill="currentColor" font-size="13">mínimo ≈ 10^-3.5</text>
+</svg>
+<p class="note">Curva ilustrativa con la forma del barrido real (valores exactos en el informe de estado). Por debajo de \(10^{-5}\) el error supera el 60 %.</p>
+</div>
+</section>
+
+<!-- ===================== 5 ===================== -->
+<section id="oed">
+<h2>5. Elegir electrodos: criterios A y D</h2>
+<div class="card">
+<p>Con un prior gaussiano \(x\sim\mathcal N(0,\Sigma_x)\) y ruido \(\mathcal N(0,\sigma^2 I)\), usar solo los electrodos \(S\) da una <b>covarianza posterior</b> que no depende de los datos:</p>
+\[ \Sigma_{\text{post}}(S)=\big(\Sigma_x^{-1}+\sigma^{-2}A_S^\top A_S\big)^{-1}=C_S, \qquad A_S=A[S,:]. \]
+<p>Llamamos \(I_S = C_S^{-1}\) a la matriz de información. Los criterios:</p>
+<table>
+<tr><th>Criterio</th><th>Función a mejorar</th><th>Interpretación</th></tr>
+<tr><td><b>A</b></td><td>minimizar \(\operatorname{tr}C_S\)</td><td>varianza total de \(x\)</td></tr>
+<tr><td><b>D</b></td><td>maximizar \(\log\det I_S\)</td><td>volumen de incertidumbre (en log)</td></tr>
+<tr><td><b>E</b></td><td>minimizar \(\lambda_{\max}(C_S)\)</td><td>peor dirección de incertidumbre</td></tr>
+</table>
+</div>
+
+<h3>Añadir un electrodo: cuánto mejora</h3>
+<div class="proof">
+<b>Teorema 1 (reducción de traza).</b> Sea \(i\notin S\), \(a=a_i\), \(C=C_S\) y \(d=\sigma^2+a^\top Ca\). Entonces
+\[ \operatorname{tr}C_S-\operatorname{tr}C_{S\cup\{i\}}=\frac{\|Ca\|^2}{d}=\frac{a^\top C^2 a}{\sigma^2+a^\top C a}. \]
+<br><b>Demostración.</b>
+<ol>
+<li><b>Sherman–Morrison.</b> Para \(M\) invertible y \(u\): \((M+uu^\top)^{-1}=M^{-1}-\dfrac{M^{-1}uu^\top M^{-1}}{1+u^\top M^{-1}u}\). Aquí \(I_{S\cup i}=I_S+\sigma^{-2}aa^\top\). Con \(u=\sigma^{-1}a\), \(M^{-1}=C\):
+\[ C_{S\cup i}=C-\frac{Caa^\top C}{\sigma^2+a^\top C a}=C-\frac{Caa^\top C}{d}. \]
+<li>Restamos y usamos la traza: \(\operatorname{tr}(C)-\operatorname{tr}(C_{S\cup i})=\dfrac{\operatorname{tr}(Caa^\top C)}{d}\).</li>
+<li><b>Ciclicidad.</b> \(\operatorname{tr}(Caa^\top C)=\operatorname{tr}(a^\top C C a)=a^\top C^2 a=\|Ca\|^2\), porque \(C\) es simétrica.</li>
+<li>\(d>0\) porque \(C\succ 0\) y \(\sigma^2>0\). Luego la ganancia es no negativa.</li>
+</ol>
+</div>
+
+<div class="proof">
+<b>Teorema 2 (ganancia en log det).</b> \(\log\det I_{S\cup i}-\log\det I_S=\log\!\big(1+\sigma^{-2}a^\top C_S a\big)\).
+<br><b>Demostración.</b> Lema del determinante: \(\det(M+uv^\top)=\det M\,(1+v^\top M^{-1}u)\). Con \(M=I_S\), \(u=v=\sigma^{-1}a\), \(M^{-1}=C_S\), tomamos logaritmos.
+</div>
+
+<div class="term"><b>Lectura intuitiva:</b> la ganancia depende de \(a\) <em>y de lo que ya tenemos</em> (\(C_S\)). Un electrodo parecido a los ya elegidos aporta poco. Por eso el criterio depende de \(S\).</div>
+
+<svg viewBox="0 0 640 170" role="img" aria-label="Rendimiento decreciente">
+  <rect x="20" y="20" width="200" height="30" fill="var(--accent)" opacity=".85"/>
+  <text x="230" y="41" fill="currentColor" font-size="14">ganancia del electrodo 1 (mayor)</text>
+  <rect x="20" y="70" width="170" height="30" fill="var(--accent)" opacity=".6"/>
+  <text x="200" y="91" fill="currentColor" font-size="14">ganancia del electrodo 2 (menor)</text>
+  <rect x="20" y="120" width="130" height="30" fill="var(--accent)" opacity=".35"/>
+  <text x="160" y="141" fill="currentColor" font-size="14">electrodo 3 (aún menor)</text>
+</svg>
+<p class="note">Esquema sin valores numéricos: muestra el rendimiento decreciente que se espera de un criterio submodular (sección 6). Los valores reales se calculan con los teoremas 1 y 2, no se leen de este dibujo.</p>
+</section>
+
+<!-- ===================== 6 ===================== -->
+<section id="submod">
+<h2>6. Submodularidad y greedy</h2>
+<div class="term"><b>Función submodular:</b> \(f\) sobre subconjuntos es submodular si, para \(S\subseteq T\) y \(i\notin T\), \(\;f(S\cup i)-f(S)\;\ge\; f(T\cup i)-f(T)\). Dicho en palabras: <em>añadir un elemento aporta más cuando hay menos elementos</em>.</div>
+<div class="term"><b>Monótona:</b> \(f(S)\le f(T)\) si \(S\subseteq T\).</div>
+
+<div class="proof">
+<b>Teorema 3 (log det es monótona y submodular).</b> Sea \(f(S)=\log\det I_S\) con \(I_S=\Sigma_x^{-1}+\sigma^{-2}A_S^\top A_S\).
+<br><b>Demostración (esquema).</b>
+<ol>
+<li><b>Monotonía:</b> \(I_T-I_S=\sigma^{-2}\sum_{i\in T\setminus S}a_ia_i^\top\succeq 0\), así que \(\det\) crece y \(\log\det\) también.</li>
+<li><b>Orden de las inversas:</b> si \(I_T\succeq I_S\succ 0\), entonces \(C_T=I_T^{-1}\preceq C_S=I_S^{-1}\). (Congruencia con \(I_S^{-1/2}\) y paso a autovalores: los autovalores de \(I_S^{-1/2}I_TI_S^{-1/2}\) son \(\ge1\), y sus inversos \(\le1\).)</li>
+<li><b>Incrementos decrecientes:</b> por el teorema 2, la ganancia de \(i\) es \(\log(1+\sigma^{-2}a_i^\top C_S a_i)\). Como \(C_T\preceq C_S\), \(a_i^\top C_T a_i\le a_i^\top C_S a_i\). Como \(\log(1+\cdot)\) es creciente, la ganancia en \(T\) es menor o igual que en \(S\).</li>
+</ol>
+</div>
+
+<div class="proof">
+<b>Contraejemplo: la traza no es submodular en general.</b> Sea \(f(S)=\operatorname{tr}\Sigma_x-\operatorname{tr}C_S\) (lo que se gana en varianza). Con un ejemplo numérico de dos dimensiones (\(\Sigma_x=\operatorname{diag}(2,1)\), \(\sigma^2=1\), filas \(b=(1,1)\) y \(a=(-2,5)\)):
+<ul>
+<li>Ganancia de \(a\) sin nada: \(\dfrac{\|\Sigma_x a\|^2}{1+a^\top\Sigma_x a}=\dfrac{41}{34}\approx 1{,}206\).</li>
+<li>Ganancia de \(a\) después de \(b\): \(\approx 1{,}269\).</li>
+</ul>
+La ganancia <em>sube</em> al añadir \(b\), así que no hay rendimiento decreciente. Esto invalida la garantía de greedy para la traza. El resultado se reproduce con código en el informe de estado.
+</div>
+
+<div class="proof">
+<b>Teorema 4 (Nemhauser, Wolsey y Fisher, 1978).</b> Si \(f\) es monótona, submodular y \(f(\varnothing)=0\), el algoritmo greedy que añade en cada paso el elemento de mayor ganancia cumple, con \(|S|=K\),
+\[ f(S_{\text{greedy}}) \;\ge\; \Big(1-\frac1e\Big)\, f(S^\star), \qquad S^\star=\arg\max_{|S|=K} f(S). \]
+<br><b>Idea de la demostración.</b> En el paso \(t\), el mejor elemento de \(S^\star\) tiene ganancia al menos \(\big(f(S^\star)-f(S_t)\big)/K\) por submodularidad. Así \(f(S_{t+1})-f(S_t)\ge (f(S^\star)-f(S_t))/K\). Resolviendo esta recurrencia se obtiene \(f(S^\star)-f(S_K)\le (1-1/K)^K\,f(S^\star)\le e^{-1}f(S^\star)\).
+</div>
+
+<div class="term"><b>Consecuencia para el proyecto:</b> la garantía \(1-1/e\) aplica a log det (si la función objetivo es esa). No aplica a la traza ni a F1–F3 hasta demostrar sus propiedades. No podemos afirmar optimalidad del greedy para nuestras formulaciones todavía.</div>
+</section>
+
+<!-- ===================== 7 ===================== -->
+<section id="geo">
+<h2>7. Geometría: Voronoi ponderado</h2>
+<div class="card">
+<p>Cada electrodo elegido \(s\in S\) “cubre” una región \(V_s\): los puntos del torso para los que \(s\) es el centro más cercano. Con distancia geodésica \(d_g\) sobre la superficie, y un peso \(\rho(i)\) por punto (densidad de importancia), la energía de cobertura es:</p>
+\[ G(S)=\sum_{s\in S}\ \sum_{i\in V_s}\rho(i)\,d_g(i,s)^2 \]
+<p>Minimizar \(G\) pone electrodos donde hay mucha importancia y reparte bien el espacio. Esto es el Lloyd geodésico ponderado (Shaffer et al., arXiv 2509.10363): un método iterativo que mueve cada centro al centroide ponderado de su región.</p>
+</div>
+<svg viewBox="0 0 640 220" role="img" aria-label="Celdas de Voronoi">
+  <rect x="10" y="10" width="620" height="200" fill="none" stroke="currentColor" opacity=".4"/>
+  <line x1="220" y1="10" x2="260" y2="210" stroke="currentColor" opacity=".5"/>
+  <line x1="420" y1="10" x2="380" y2="210" stroke="currentColor" opacity=".5"/>
+  <line x1="10" y1="110" x2="630" y2="110" stroke="currentColor" opacity=".3" stroke-dasharray="3 4"/>
+  <circle cx="110" cy="80" r="7" fill="var(--accent)"/><circle cx="320" cy="60" r="7" fill="var(--accent)"/><circle cx="520" cy="150" r="7" fill="var(--accent)"/>
+  <circle cx="330" cy="170" r="4" fill="var(--red)" opacity=".7"/><circle cx="200" cy="140" r="4" fill="var(--red)" opacity=".7"/>
+  <text x="20" y="30" fill="currentColor" font-size="13">puntos rojos: importancia alta (ρ mayor)</text>
+</svg>
+<p class="note">Ilustración de tres centros y sus regiones. Con pesos, las regiones de importancia alta se hacen más pequeñas.</p>
+
+<div class="term"><b>Hipótesis (no demostrada):</b> usar \(\rho_F(i)=a_i^\top(A^\top A+\lambda I)^{-1}a_i\) como peso. Esta densidad es la diagonal de la matriz de influencia de Tikhonov, así que tiene sentido físico. Falta comprobar si mejora la reconstrucción.</div>
+</section>
+
+<!-- ===================== 8 ===================== -->
+<section id="ia">
+<h2>8. Bases de IA que usa el proyecto</h2>
+
+<h3>8.1 Red neuronal y entrenamiento</h3>
+<div class="card">
+<p>Una red es una función \(f_\theta(x)\) con parámetros \(\theta\). Se entrena minimizando una pérdida \(\mathcal L(\theta)\) con descenso por gradiente:</p>
+\[ \theta_{t+1}=\theta_t-\eta\,\nabla_\theta \mathcal L(\theta_t) \]
+<p>\(\eta\) es la tasa de aprendizaje. El <b>sobreajuste</b> ocurre cuando la pérdida de entrenamiento baja mientras la de validación sube.</p>
+</div>
+
+<h3>8.2 Incertidumbre con Deep Ensembles</h3>
+<div class="card">
+<p>Entrenamos \(M\) redes con distinta inicialización. Cada una predice una media \(\mu_m(x)\) y una varianza \(\sigma_m^2(x)\). La predicción combinada es:</p>
+\[ \bar\mu(x)=\frac1M\sum_{m=1}^M\mu_m(x) \]
+\[ \operatorname{Var}_{\text{total}}(x)=\underbrace{\frac1M\sum_{m=1}^M\sigma_m^2(x)}_{\text{aleatoria (ruido)}}+\underbrace{\frac1M\sum_{m=1}^M\big(\mu_m(x)-\bar\mu(x)\big)^2}_{\text{epistémica (modelo)}} \]
+</div>
+<div class="proof">
+<b>Por qué suman.</b> Es la ley de la varianza total: \(\operatorname{Var}(Y)=\mathbb E[\operatorname{Var}(Y\mid m)]+\operatorname{Var}(\mathbb E[Y\mid m])\), con \(m\) el modelo elegido al azar del ensemble. La primera parte es el promedio de las varianzas (aleatoria). La segunda es la dispersión entre medias (epistémica).
+</div>
+
+<h3>8.3 Calibración</h3>
+<div class="card">
+<p>Una buena incertidumbre no es solo pequeña, debe <b>acertar</b>. Métricas:</p>
+<ul>
+<li><b>NLL</b> (log-verosimilitud negativa): \(\displaystyle \text{NLL}=\frac12\log(2\pi\sigma^2)+\frac{(y-\mu)^2}{2\sigma^2}\) para una gaussiana. Penaliza tanto errores grandes como confianza excesiva.</li>
+<li><b>Cobertura</b>: fracción de valores verdaderos dentro del intervalo \(\mu\pm z\sigma\). Con \(z=1{,}96\), debería estar cerca de 95 %.</li>
+</ul>
+<p class="note">Una menor varianza no implica menor error real. Por eso se mide NLL y cobertura además del RMSE.</p>
+</div>
+
+<h3>8.4 Operadores neuronales</h3>
+<div class="card">
+<p>Un <b>operador neuronal</b> aprende una aplicación entre funciones, no entre vectores fijos: entra una función (por ejemplo, la medición en el torso) y sale otra (el potencial en el corazón). El <b>FNO</b> lo hace en el dominio de Fourier; el <b>LNO</b> proyecta a un espacio latente más pequeño. En el proyecto, el LNO se entrena con observaciones variables: cada muestra puede tener electrodos distintos, indicados con una máscara.</p>
+</div>
+
+<h3>8.5 Vocabulario de IA</h3>
+<table>
+<tr><th>Término</th><th>Qué significa aquí</th></tr>
+<tr><td>Validación cruzada por sesión</td><td>separar los datos por experimento completo, no por muestras, para no mezclar información relacionada</td></tr>
+<tr><td>Fuga de datos</td><td>usar información de prueba al elegir hiperparámetros o al entrenar</td></tr>
+<tr><td>Baseline</td><td>método de referencia contra el que comparamos (aleatorio, Tikhonov, greedy, GA)</td></tr>
+<tr><td>Ablación</td><td>quitar un componente para ver cuánto aporta</td></tr>
+</table>
+</section>
+
+<!-- ===================== 9 ===================== -->
+<section id="f">
+<h2>9. Las tres formulaciones aprobadas</h2>
+<div class="card">
+<table>
+<tr><th>Formulación</th><th>Qué optimiza</th><th>Estado</th></tr>
+<tr><td><b>F1</b>: solo incertidumbre</td><td>varianza epistémica del ensemble sobre el epicardio, usando \(S\)</td><td><span class="flag y">PENDIENTE</span> el ensemble aún no existe</td></tr>
+<tr><td><b>F2</b>: solo geometría física</td><td>\(G(S)\) con pesos \(\rho_F\)</td><td><span class="flag y">HIPÓTESIS</span> falta medir su efecto</td></tr>
+<tr><td><b>F3</b>: incertidumbre + geometría</td><td>F1 + F2 con un peso \(\beta\) elegido sin datos de prueba</td><td><span class="flag y">PENDIENTE</span> depende de F1</td></tr>
+</table>
+<p class="note">El documento de formulación actual (<code>docs/formulacion_revisada.md</code>) define F1 con apalancamiento y F3 con traza. <span class="flag r">NO COINCIDE</span> con lo aprobado: hay que reescribirlo antes de avanzar.</p>
+</div>
+</section>
+
+<!-- ===================== 9b ===================== -->
+<section id="profundo">
+<h2>9b. Derivaciones de fondo: por qué las fórmulas son estas</h2>
+
+<div class="proof">
+<b>D1. La posterior es gaussiana y su covarianza no depende de \(y\).</b>
+<ol>
+<li>Prior: \(p(x)\propto \exp\!\big(-\tfrac12 x^\top\Sigma_x^{-1}x\big)\). Verosimilitud: \(p(y\mid x)\propto\exp\!\big(-\tfrac{1}{2\sigma^2}\|A_Sx-y\|^2\big)\).</li>
+<li>Producto: el exponente de la posterior es \(-\tfrac12\big[x^\top(\Sigma_x^{-1}+\sigma^{-2}A_S^\top A_S)x-2\sigma^{-2}y^\top A_Sx\big]+\text{cte}\).</li>
+<li>Completar el cuadrado: es \(-\tfrac12 (x-\mu)^\top I_S (x-\mu)\) con \(I_S=\Sigma_x^{-1}+\sigma^{-2}A_S^\top A_S\) y \(\mu=I_S^{-1}\sigma^{-2}A_S^\top y\).</li>
+<li>Conclusión: \(\Sigma_{\text{post}}(S)=I_S^{-1}\). La \(y\) solo aparece en la media \(\mu\). Por eso podemos comparar subconjuntos de electrodos <em>antes</em> de medir.</li>
+</ol>
+<div class="term"><b>Por qué importa:</b> si la covarianza dependiera de \(y\), la selección de electrodos necesitaría datos. Aquí no. Esta es la base de todo el criterio A/D.</div>
+</div>
+
+<div class="proof">
+<b>D2. Tikhonov es el estimador MAP con prior gaussiano.</b> Sea \(x\sim\mathcal N(0,\tau^2 I)\) y ruido \(\sigma^2\). El MAP maximiza la posterior, es decir, minimiza
+\[ \frac{1}{2\sigma^2}\|Ax-y\|^2+\frac{1}{2\tau^2}\|x\|^2. \]
+Multiplicando por \(2\sigma^2\): \(\|Ax-y\|^2+\dfrac{\sigma^2}{\tau^2}\|x\|^2\). Esto es Tikhonov con \(\lambda=\sigma^2/\tau^2\).
+<br><b>Lectura:</b> \(\lambda\) no es un capricho. Es la relación entre el ruido de medición y lo que esperamos del corazón. Si el prior es muy amplio (\(\tau\) grande), \(\lambda\) baja.
+</div>
+
+<div class="proof">
+<b>D3. La NLL gaussiana se minimiza con \(\sigma^2=(y-\mu)^2\).</b> Sea \(r=y-\mu\) y \(f(s)=\tfrac12\log s+\dfrac{r^2}{2s}\) con \(s=\sigma^2\). Entonces \(f'(s)=\dfrac{1}{2s}-\dfrac{r^2}{2s^2}\). Igualando a cero: \(s=r^2\). La derivada segunda es positiva, así que es un mínimo.
+<br><b>Consecuencia:</b> la NLL es una <em>regla de puntuación propia</em>: el valor óptimo de la varianza es el error real al cuadrado. Por eso una incertidumbre que “acierta” es la que minimiza NLL, y no la que es más pequeña.
+</div>
+
+<div class="proof">
+<b>D4. Qué asume la descomposición del ensemble.</b> En 8.2 la varianza epistémica es la dispersión entre medias de los \(M\) modelos. Es una <b>aproximación</b> de la incertidumbre epistémica: depende de cuántos modelos hay, de cómo se inicializan y de si todos caen en mínimos parecidos. No es una posterior bayesiana exacta.
+<br><b>Hipótesis a comprobar en el proyecto:</b> con \(M=5\) la estimación de la dispersión es ruidosa. Hay que medir su estabilidad al cambiar la semilla antes de usarla para elegir electrodos.
+</div>
+
+<div class="term"><b>Resumen de la cadena lógica:</b> prior gaussiano → posterior con covarianza independiente de \(y\) (D1) → criterio A/D para elegir \(S\) → Tikhonov como MAP (D2) → incertidumbre calibrada con NLL, que es óptima en la varianza real (D3) → ensemble como aproximación de epistémica (D4).</div>
+</section>
+
+<!-- ===================== 10 ===================== -->
+<section id="estado">
+<h2>10. Estado y qué revisar</h2>
+<p class="legend">
+<span class="flag r">Rojo</span> bloquea o contradice lo que asumíamos.
+<span class="flag y">Amarillo</span> incierto o pendiente de comprobar.
+<span class="flag b">Azul</span> verificado con evidencia o decisión tomada.
+</p>
+
+<table>
+<tr><th>Tema</th><th>Estado</th><th>Evidencia</th></tr>
+<tr><td>Utah-2002: BEM reproduce sus datos</td><td><span class="flag b">AZUL</span></td><td>corr. 0,994–0,996; control permutado cerca de 0</td></tr>
+<tr><td>Utah-2002: Tikhonov con λ por validación</td><td><span class="flag b">AZUL</span></td><td>23 pruebas pasan; error relativo de prueba 0,44–0,51</td></tr>
+<tr><td>Utah-2002: malla de λ y selección</td><td><span class="flag y">AMARILLO</span></td><td>el mejor λ en mi barrido es 3,2·10⁻⁴; el informe dice 10⁻⁴: verificar la malla usada</td></tr>
+<tr><td>Utah-10-03-02: correspondencia sock–torso</td><td><span class="flag r">ROJO</span></td><td>corr. 0,23–0,63; sin solución en literatura ni en registro del dataset</td></tr>
+<tr><td>Etiquetas de Runs.pdf</td><td><span class="flag r">ROJO</span></td><td>duplicados y un control en I4</td></tr>
+<tr><td>Unidades de los datos</td><td><span class="flag y">AMARILLO</span></td><td>no declaradas; no asumir mV ni mm</td></tr>
+<tr><td>Submodularidad de log det y greedy</td><td><span class="flag b">AZUL</span></td><td>demostrado; garantía 1 − 1/e aplica al log det</td></tr>
+<tr><td>Submodularidad de la traza</td><td><span class="flag b">AZUL</span></td><td>refutada con contraejemplo</td></tr>
+<tr><td>F1–F3 con definiciones aprobadas</td><td><span class="flag r">ROJO</span></td><td>documento actual no coincide</td></tr>
+<tr><td>Bibliografía (Fase 1)</td><td><span class="flag y">AMARILLO</span></td><td>tarea de Codex sin resultados; Deep Ensembles no leído en texto completo</td></tr>
+</table>
+</section>
+
+<p class="note" style="margin-top:40px">Documento de estudio generado a partir del proyecto. Las ecuaciones se presentan tal como se usan en el código y en el documento de formulación. Las demostraciones son las que aparecen en las secciones; las marcadas como hipótesis no están probadas.</p>
+</main>
+</body>
+</html>

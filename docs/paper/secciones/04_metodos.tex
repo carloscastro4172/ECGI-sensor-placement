@@ -1,0 +1,109 @@
+\section{Métodos}
+\label{sec:metodos}
+
+\subsection{Modelo directo y validación}
+
+Sea $A\in\mathbb R^{192\times599}$ la matriz de transferencia y, para cada instante, $y\in\mathbb R^{192}$ los potenciales del torso y $x\in\mathbb R^{599}$ los de la jaula. La validación directa compara $y$ con $Ax$ (Algoritmo~1).
+
+\begin{algoritmo}{1}{Validación directa de un run.}
+\label{alg:directo}
+\item Cargar $y$ (192 canales $\times$ $T$ frames) y $x$ (599 $\times$ $T$) del run.
+\item Calcular $\hat y=Ax$ y el escalar óptimo $\alpha=\langle\hat y,y\rangle/\langle\hat y,\hat y\rangle$.
+\item Para cada instante $t$, calcular la correlación espacial entre $y_{\cdot t}$ y $\hat y_{\cdot t}$ ignorando canales constantes; reportar su mediana.
+\item Reportar el error relativo $\norm{y-\hat y}/\norm{y}$ y el error con escala $\norm{y-\alpha\hat y}/\norm{y}$.
+\item Control: repetir el paso 3 con las columnas de $x$ permutadas con semilla fija $42$; reportar la mediana.
+\end{algoritmo}
+
+\subsection{Regularización de Tikhonov}
+
+Para una matriz de sensores $A_S$ (filas $S\subseteq\{1,\dots,192\}$) y un parámetro $\lambda>0$, el estimador es
+\begin{equation}
+  \hat x_\lambda=\arg\min_x \norm{A_Sx-y_S}^2+\lambda\norm{x}^2=(A_S^\T A_S+\lambda I)^{-1}A_S^\T y_S.
+  \label{eq:tikhonov-m}
+\end{equation}
+Calculamos $\hat x_\lambda$ con la descomposición en valores singulares $A_S=U\Sigma V^\T$, usando $\hat x_\lambda=V\,\mathrm{diag}\!\big(\sigma_j/(\sigma_j^2+\lambda)\big)U^\T y_S$. No invertimos las ecuaciones normales en la ruta de producción. La equivalencia numérica con las ecuaciones normales se verifica en pruebas, con una cota que depende del número de condición.
+
+\begin{algoritmo}{2}{Selección de $\lambda$ por validación interna.}
+\label{alg:lambda}
+\item Malla $\Lambda=\mathrm{logspace}(-10,1,67)$, fija para todos los métodos y valores de $K$.
+\item Para cada grupo de entrenamiento externo $v$, calcular el error relativo $\mathrm{RE}_v(\lambda)=\norm{\hat X_\lambda-X_v}/\norm{X_v}$ con $\hat X_\lambda$ obtenido de (\ref{eq:tikhonov-m}) y los datos del grupo $v$.
+\item Elegir $\lambda^\star=\arg\min_{\lambda\in\Lambda}\frac{1}{|\mathcal V|}\sum_{v\in\mathcal V}\mathrm{RE}_v(\lambda)$, donde $\mathcal V$ son los grupos de entrenamiento externos del pliegue. En caso de empate se toma el menor $\lambda$.
+\item Reportar si $\lambda^\star$ coincide con el extremo inferior de $\Lambda$.
+\end{algoritmo}
+
+\subsection{Criterios de selección de electrodos}
+
+El universo de selección son los 192 electrodos del torso. Los selectores solo reciben $A$, la distancia geodésica $D\in\mathbb R^{192\times192}$ entre electrodos sobre la malla cerrada del tanque, el número $K$ y una semilla. No reciben señales ni etiquetas de grupo. El parámetro $\lambda_0$ del criterio D-óptimo es la energía media por sensor, $\lambda_0=\norm{A}_F^2/192$; es un parámetro distinto de $\lambda$ y no se ajusta con datos.
+
+\begin{algoritmo}{3}{Selectores de electrodos. Mismo contrato: entrada $(A,D,K,\text{semilla})$, salida $S\subseteq\{1,\dots,192\}$ con $|S|=K$.}
+\label{alg:selectores}
+\item \textbf{Aleatorio.} Muestrear $K$ electrodos sin reemplazo con generador de semilla fija. Se usan 20 semillas (0--19) y se promedian sobre ellas.
+\item \textbf{Voronoi geométrico (k-centros).} Elegir como primer centro $c_1=\arg\min_i\sum_j D_{ij}$ (medoide global). Para $t=2,\dots,K$, elegir $c_t=\arg\max_i \min_{s<t}D_{i c_s}$ entre los no elegidos. Salida: $\{c_1,\dots,c_K\}$.
+\item \textbf{D-óptimo voraz.} Inicializar $M=\lambda_0 I$. Para $t=1,\dots,K$: calcular $g_i=\log(1+a_i^\T M^{-1}a_i)$ mediante factorización de Cholesky de $M$ (sin inversa explícita), excluir los ya elegidos, elegir $i_t=\arg\max g_i$ y actualizar $M\leftarrow M+a_{i_t}a_{i_t}^\T$. Este paso maximiza en cada iteración la ganancia marginal de $\log\det(\lambda_0 I+A_S^\T A_S)$.
+\item \textbf{Híbrido (Voronoi + D-óptimo por celda).} (a) Obtener los centros $c_1,\dots,c_K$ del paso 2 en orden de elección. (b) Asignar cada electrodo al centro más cercano en $D$; en empate, gana el centro elegido antes. Cada celda contiene a su centro, así que ninguna es vacía. (c) Para $t=1,\dots,K$, en ese orden, elegir de la celda de $c_t$ el electrodo de mayor ganancia $g_i$ dado $M$, que ya incluye los electrodos elegidos en celdas anteriores. Empate: índice menor. Resultado: exactamente un electrodo por celda.
+\end{algoritmo}
+
+\paragraph{Garantías.} Para el D-óptimo, la función de conjunto $f(S)=\log\det(\lambda_0 I+A_S^\T A_S)-\log\det(\lambda_0 I)$ es monótona y submodular (Proposición~\ref{prop:logdet}); el greedy cumple la cota $1-1/e$ de Nemhauser \cite{nemhauser} respecto al óptimo de cardinalidad $K$. La traza de la covarianza posterior no es submodular en general (Proposición~\ref{prop:traza}), así que no se aplica la misma garantía a ese criterio.
+
+\subsection{Protocolo de evaluación}
+
+Los runs se agrupan en cuatro grupos (Control, I1, I2, I3). La evaluación es leave-one-group-out externo: en cada pliegue, un grupo es prueba y los otros tres son entrenamiento externo. La selección de electrodos no depende de los grupos, así que es común a todos los pliegues.
+
+\begin{algoritmo}{4}{Evaluación de un pliegue externo $(\text{prueba}=g)$.}
+\label{alg:protocolo}
+\item Verificar por hash que el manifiesto de runs coincide con el dataset.
+\item Construir $S$ con el selector y $K$; calcular la factorización SVD de $A_S$ una vez.
+\item Elegir $\lambda^\star$ con el Algoritmo~2 usando solo los grupos de entrenamiento externos.
+\item Reconstruir $\hat X=\hat X_{\lambda^\star}(Y_S)$ para todos los runs del grupo $g$, sin reajustar nada.
+\item Calcular RMSE, correlación espacial mediana (CC) y error relativo (RE), por run y agregados.
+\item Pérdida de electrodos con $\lambda^\star$ fijo, para $p\in\{0{,}1;0{,}2\}$: \textbf{aleatoria}, quitando $\lfloor pK\rfloor$ electrodos de $S$ con semilla $12345$; \textbf{informativa}, quitando los $\lfloor pK\rfloor$ de mayor apalancamiento ridge $h_i=a_i^\T(A_S^\T A_S+\lambda_0I)^{-1}a_i$ dentro de $S$. Registrar el número efectivo de sensores y el RE posterior.
+\end{algoritmo}
+
+Las diferencias pareadas se calculan por pliegue y se reportan sin contrastes de significación, porque hay cuatro grupos del mismo corazón.
+
+\subsection{Red probabilística de 64 dimensiones}
+
+El modelo recibe por muestra las mediciones enmascaradas $\hat y_i=m_i\,y_i$ (con $m_i\in\{0,1\}$), la máscara $m$, las coordenadas $p_i\in\mathbb R^3$ de cada electrodo y la fracción $K/192$. Cada electrodo se codifica con un MLP compartido $6\to64\to64$ (SiLU). La representación agregada es $h=\frac{1}{\max(K,1)}\sum_i m_i\,\phi_i\in\mathbb R^{64}$, y un decodificador $65\to256\to256\to1198$ produce la media $\mu\in\mathbb R^{599}$ y $\ell_{\text{raw}}$. La log-varianza es $\ell=4\tanh(\ell_{\text{raw}}/4)$. Las pruebas unitarias verifican que los electrodos con $m_i=0$ no influyen en la salida (diferencia exactamente cero) y que la salida es invariante a permutaciones coherentes de valores, máscara y posiciones.
+
+\begin{algoritmo}{5}{Entrenamiento en dos fases con media congelada.}
+\label{alg:red}
+\item \textbf{Normalización.} Medias y desviaciones de $y$ y $x$ calculadas solo sobre los grupos de entrenamiento del ajuste; el grupo de prueba no participa.
+\item \textbf{Fase A (calentamiento, MSE).} Entrenar $\mu$ con error cuadrático medio sobre $\tilde x$, lote 32, tasa $10^{-3}$, máscaras aleatorias de $K\in\{16,32,64,96,192\}$ con semilla fija. Evaluar RMSE y CC en validación interna cada 250 pasos y elegir el número de pasos por mediana de las rotaciones de validación.
+\item \textbf{Fase B (varianza, NLL).} Congelar todos los parámetros de $\mu$ y de las capas compartidas. Entrenar solo la rama de log-varianza con la pérdida gaussiana $\frac12\ell_j+\frac{(\tilde x_j-\mu_j)^2}{2e^{\ell_j}}$, con $\mu$ desconectado del grafo, tasa $10^{-4}$ y parada temprana sobre NLL de validación.
+\item \textbf{Verificación.} Comparar el hash de los parámetros de $\mu$ antes y después de la fase B, y la diferencia máxima de $\mu$ sobre la validación; ambas deben ser cero.
+\end{algoritmo}
+
+\subsection{Baseline gaussiano y calibración}
+
+El baseline es lineal gaussiano. Con prior $x\sim\mathcal N(\mu_x,\Sigma_x+\delta I)$ y ruido $\varepsilon\sim\mathcal N(0,\sigma^2I)$ sobre las medidas $y_S=A_Sx+\varepsilon$, la posterior tiene media y covarianza
+\begin{align}
+  \mu_{\text{post}}&=\mu_x+(\Sigma_x+\delta I)A_S^\T\big(A_S(\Sigma_x+\delta I)A_S^\T+\sigma^2I\big)^{-1}(y_S-A_S\mu_x),\label{eq:post-mu}\\
+  \Sigma_{\text{post}}&=(\Sigma_x+\delta I)-(\Sigma_x+\delta I)A_S^\T\big(A_S(\Sigma_x+\delta I)A_S^\T+\sigma^2I\big)^{-1}A_S(\Sigma_x+\delta I).\label{eq:post-sigma}
+\end{align}
+Con $\Sigma_x=\tau^2I$ y $\mu_x=0$, la media (\ref{eq:post-mu}) coincide con (\ref{eq:tikhonov-m}) para $\lambda=\sigma^2/\tau^2$. Esta equivalencia está verificada en pruebas. $\mu_x$ y $\Sigma_x$ se estiman con los grupos de entrenamiento del pliegue; $\delta>0$ se garantiza la definición positiva de $\Sigma_x+\delta I$.
+
+\begin{algoritmo}{6}{Selección de $(\delta,\sigma^2)$ y calibración por factor de escala.}
+\label{alg:baseline}
+\item Rejilla $\delta\in\{10^{-3},10^{-2},10^{-1},0{,}3,1,3\}$ y $\sigma^2\in\{10^{-4},10^{-3},10^{-2},10^{-1}\}$.
+\item Para cada rotación de validación interna $v\in\{\text{Control},\text{I2},\text{I3}\}$, ajustar el prior con los otros dos grupos y predecir $v$; calcular la NLL gaussiana media.
+\item Elegir el par con menor NLL promedio sobre las rotaciones. Ningún dato de I1 interviene.
+\item \textbf{Factor de escala.} Estimar $s>0$ sobre los residuos fuera de muestra de las rotaciones, minimizando la NLL con $\sigma_{\text{cal}}=s\sigma$ en una rejilla $\mathrm{logspace}(-1,1,201)$. Congelar $s$ antes de cargar I1.
+\end{algoritmo}
+
+\subsection{Calibración conformal (piloto)}
+
+El piloto conformal separa los runs de cada grupo en dos conjuntos disjuntos por índice: selección (impares) y calibración (pares). Los cuantiles se calculan sobre residuos normalizados $r=|x-\mu|/\sigma$, con la corrección de muestra finita del nivel $\lceil(n+1)(1-\alpha)\rceil/n$, y el intervalo es $\mu\pm q\,\sigma$.
+
+\begin{algoritmo}{7}{Piloto de calibración conformal (estado parcial).}
+\label{alg:conformal}
+\item Dividir los runs de cada grupo de $\{\text{Control},\text{I2},\text{I3}\}$ en selección y calibración.
+\item Predecir los runs de calibración con un prior ajustado con los otros dos grupos completos. Ese prior incluye sus runs de selección (ver limitación).
+\item Calcular $q_{1-\alpha}$ para $1-\alpha\in\{0{,}50;0{,}90;0{,}95\}$ sobre los residuos normalizados de calibración.
+\item Evaluar en I1 con $\mu$ congelada, reportando cobertura, anchura e intervalo score.
+\end{algoritmo}
+
+\paragraph{Limitación de separación.} El prior de los grupos completos se construye con sus runs de selección. Por eso los cuantiles dependen indirectamente de esos runs, lo que incumple la separación exigida. Se documenta en el JSON como \texttt{cuantiles\_independientes\_de\_runs\_seleccion}$=$falso y en el resultado como parcial.
+
+\paragraph{Métricas probabilísticas.} Para intervalos $[l,u]$ y observación $x$ con nivel $\alpha$, el intervalo score es $\mathrm{IS}_\alpha=(u-l)+\frac{2}{\alpha}(l-x)\mathbf 1\{x<l\}+\frac{2}{\alpha}(x-u)\mathbf 1\{x>u\}$. La cobertura empírica es la fracción de observaciones dentro del intervalo. El PIT es $F_{\mu,\sigma}(x)$ y su distancia a la uniforme se mide con Kolmogorov--Smirnov.
+
+\paragraph{Recursos.} Los experimentos se ejecutaron en CPU con PyTorch 2.15.0. El entrenamiento de la red ocupó menos de 1,6 GiB de memoria pico y cada época tardó 1,6--2,3 s con 9--10 mil frames de entrenamiento.

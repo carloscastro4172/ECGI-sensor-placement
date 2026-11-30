@@ -1,0 +1,9 @@
+Rotación Control terminada
+Rotación I2 terminada
+Rotación I3 terminada
+I1 aleatorio evaluado
+I1 voronoi evaluado
+I1 dopt evaluado
+I1 hibrido evaluado
+Estado completado; tiempo 9.84s; memoria 0.920 GiB
+Estado corregido a parcial: los priors de grupos completos transmiten dependencia indirecta de runs de selección a los cuantiles. Prueba sintética: tests/test_conformal.py::test_prior_de_grupos_completos_transmite_cambios_de_seleccion.

@@ -1,0 +1,7 @@
+{
+ "n_cage": 599,
+ "n_tank": 192,
+ "lambda_star_control": 0.00015848931924611142,
+ "lambda_grid": "logspace(-6,1,36)",
+ "n_val_runs": 23
+}

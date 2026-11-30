@@ -1,0 +1,370 @@
+{
+  "version": 1,
+  "dataset": "Utah-2002-05-15",
+  "grupos": [
+    "Control",
+    "I1",
+    "I2",
+    "I3"
+  ],
+  "runs": [
+    {
+      "grupo": "Control",
+      "run": 3,
+      "torso": "Interventions/Control/Torso/rsm15may02-ts-0003.mat",
+      "cage": "Interventions/Control/Cage/rsm15may02-cage-0003.mat",
+      "sha256_torso": "dec072d116dfff1d83a4fc8c861ffb4e12d9ee0a71cb7cef6c4cb4299bc71e97",
+      "sha256_cage": "f6c2142fde4c6302dfa36550cf15dfd6e26676a1e0f46e4afadba0b658ed48d8"
+    },
+    {
+      "grupo": "Control",
+      "run": 4,
+      "torso": "Interventions/Control/Torso/rsm15may02-ts-0004.mat",
+      "cage": "Interventions/Control/Cage/rsm15may02-cage-0004.mat",
+      "sha256_torso": "c6ecb4f7f935b190f043be9e94b24e850bcab3cf12940cc02a72d1683e604f5e",
+      "sha256_cage": "b96f7d5cdad40e9d222a871c58ed773128f388a1ae0a30cd070a9b0a365f03c6"
+    },
+    {
+      "grupo": "Control",
+      "run": 5,
+      "torso": "Interventions/Control/Torso/rsm15may02-ts-0005.mat",
+      "cage": "Interventions/Control/Cage/rsm15may02-cage-0005.mat",
+      "sha256_torso": "482c8621080b8c1880227929682afd506f18fc791f11f40e3c28ecbc04b5edca",
+      "sha256_cage": "8ac0a42315cd8ab9c0d7824711f2308c82a028492afd2b01f78a428f416e26ef"
+    },
+    {
+      "grupo": "Control",
+      "run": 6,
+      "torso": "Interventions/Control/Torso/rsm15may02-ts-0006.mat",
+      "cage": "Interventions/Control/Cage/rsm15may02-cage-0006.mat",
+      "sha256_torso": "ffa6e1f8f5e30a425da3591e37c250e24f72116de34d7f914d5b9e25da47937f",
+      "sha256_cage": "28b032d351e8bbb1c8871efc86ad35b28d685944ff1a4c796c68a307b7a3290a"
+    },
+    {
+      "grupo": "Control",
+      "run": 7,
+      "torso": "Interventions/Control/Torso/rsm15may02-ts-0007.mat",
+      "cage": "Interventions/Control/Cage/rsm15may02-cage-0007.mat",
+      "sha256_torso": "5fdb71f2cdd7d9ff9244d2c54511b5d1652edd654d64818aa6745d07808ca9f5",
+      "sha256_cage": "c65edb35b8b29eb892ac30ce6b6226fea43030638a1cf9803684a2021c19a412"
+    },
+    {
+      "grupo": "Control",
+      "run": 8,
+      "torso": "Interventions/Control/Torso/rsm15may02-ts-0008.mat",
+      "cage": "Interventions/Control/Cage/rsm15may02-cage-0008.mat",
+      "sha256_torso": "3958a7bcfbad8ae6fecd0f6ed760469ea83bcdca76d3b8e48aa22b10dfd22de4",
+      "sha256_cage": "409cf15bf821cb22d44d04bb276bed9472eeb3955c8e2d23570f978d30565dcb"
+    },
+    {
+      "grupo": "I1",
+      "run": 9,
+      "torso": "Interventions/I1/Torso/rsm15may02-ts-0009.mat",
+      "cage": "Interventions/I1/Cage/rsm15may02-cage-0009.mat",
+      "sha256_torso": "356359132771228f469596e8fd117c759eb44848656ce39076e23d6281963470",
+      "sha256_cage": "86822e3518f2bcbf2179d8e20acb55587bd080e7448e22dc9da205548022aa4a"
+    },
+    {
+      "grupo": "I1",
+      "run": 10,
+      "torso": "Interventions/I1/Torso/rsm15may02-ts-0010.mat",
+      "cage": "Interventions/I1/Cage/rsm15may02-cage-0010.mat",
+      "sha256_torso": "5db549074036617c01edfa7f09b088554cbe40b3920cdd324ee99ebc36970c9a",
+      "sha256_cage": "d4d44834256778aeedcceaba29298d30c0b4d02918aebf2b88f31cbf48e7953c"
+    },
+    {
+      "grupo": "I1",
+      "run": 11,
+      "torso": "Interventions/I1/Torso/rsm15may02-ts-0011.mat",
+      "cage": "Interventions/I1/Cage/rsm15may02-cage-0011.mat",
+      "sha256_torso": "fce8eaae49541cad66449ea6aca4eaee41f08a512dd72a5b81516396cc874cfd",
+      "sha256_cage": "eb1ab0f93b7531fc0bffd507e89931eac269324684b50a285b0e5fffdc24c9b9"
+    },
+    {
+      "grupo": "I1",
+      "run": 12,
+      "torso": "Interventions/I1/Torso/rsm15may02-ts-0012.mat",
+      "cage": "Interventions/I1/Cage/rsm15may02-cage-0012.mat",
+      "sha256_torso": "22bd2b37cb0713321d280d0b64b168a2bb9d0056046292c5c7acf42744021bf0",
+      "sha256_cage": "2a984f4955b62082f1d2e9bf8f3bccc69cb934307d1ffec6a986f9e0c80499f3"
+    },
+    {
+      "grupo": "I1",
+      "run": 13,
+      "torso": "Interventions/I1/Torso/rsm15may02-ts-0013.mat",
+      "cage": "Interventions/I1/Cage/rsm15may02-cage-0013.mat",
+      "sha256_torso": "ca9d35b16ad9265d777c0be0836d1d27942f9a48d08032fca108d76dc7188162",
+      "sha256_cage": "09b7e2126723bf1697988850bac8dbdd4f38440627dec25d298f83a1377a0ddf"
+    },
+    {
+      "grupo": "I1",
+      "run": 14,
+      "torso": "Interventions/I1/Torso/rsm15may02-ts-0014.mat",
+      "cage": "Interventions/I1/Cage/rsm15may02-cage-0014.mat",
+      "sha256_torso": "97851224169ff0f9add2c3c0fa8744167ab4ece40b11ca98c06e76fcdf759c9b",
+      "sha256_cage": "a254894c6dc06e511c87a20ba95facc7bfe5976f1d4b019895398a508afc4401"
+    },
+    {
+      "grupo": "I1",
+      "run": 15,
+      "torso": "Interventions/I1/Torso/rsm15may02-ts-0015.mat",
+      "cage": "Interventions/I1/Cage/rsm15may02-cage-0015.mat",
+      "sha256_torso": "6832531542b32eaa8b3e6dc58d8e543dcb655f3a5bb8a9045f075cfacfe5b424",
+      "sha256_cage": "e3ac2436e1cebeab9b14ff8a9c3a7e7428ad9b934ad12b6c2989f4a2d73ede01"
+    },
+    {
+      "grupo": "I1",
+      "run": 16,
+      "torso": "Interventions/I1/Torso/rsm15may02-ts-0016.mat",
+      "cage": "Interventions/I1/Cage/rsm15may02-cage-0016.mat",
+      "sha256_torso": "70eb80f843da0bf9dbd1f93336580367ed2877b4b3d19ff2a69a8efdfda6fbdc",
+      "sha256_cage": "1810202142176330b893c01d2790d76c25a5e0d20c0217dcb9fbcb34c9b7a6b4"
+    },
+    {
+      "grupo": "I1",
+      "run": 17,
+      "torso": "Interventions/I1/Torso/rsm15may02-ts-0017.mat",
+      "cage": "Interventions/I1/Cage/rsm15may02-cage-0017.mat",
+      "sha256_torso": "7d4eaa0a6acb18f781a178552130c3687e65af8594ab405a87ccabcdb04c2414",
+      "sha256_cage": "b08380b37ec956bd26253b9188d48d5e816ad084b9e1acd39255335f447037b6"
+    },
+    {
+      "grupo": "I1",
+      "run": 18,
+      "torso": "Interventions/I1/Torso/rsm15may02-ts-0018.mat",
+      "cage": "Interventions/I1/Cage/rsm15may02-cage-0018.mat",
+      "sha256_torso": "25c615042a70fb2c72fbdc33f66c60a0776c410402c9f3aaffa8733eaf776e8a",
+      "sha256_cage": "413f58a6b675f71730001bb5bf3fb356b9755d96da0e0476f3cfea7821fcd60d"
+    },
+    {
+      "grupo": "I2",
+      "run": 19,
+      "torso": "Interventions/I2/Torso/rsm15may02-ts-0019.mat",
+      "cage": "Interventions/I2/Cage/rsm15may02-cage-0019.mat",
+      "sha256_torso": "b829e9132e65589439500f913886c8725ef766448a0c58fe16a413b6d2c9a1ea",
+      "sha256_cage": "2b4a44a924039c46cd6740bd0d5511f71fd6900cc72d628784f748e86bd6d7a7"
+    },
+    {
+      "grupo": "I2",
+      "run": 20,
+      "torso": "Interventions/I2/Torso/rsm15may02-ts-0020.mat",
+      "cage": "Interventions/I2/Cage/rsm15may02-cage-0020.mat",
+      "sha256_torso": "231b49b651e366cd6b76e939e7e6bfd019a30f94bf0ccb933f05a099ffc52f15",
+      "sha256_cage": "4214d94a743af4284993045cb545246ad4856d7a8ba48401631fb9dcbfd14fc2"
+    },
+    {
+      "grupo": "I2",
+      "run": 21,
+      "torso": "Interventions/I2/Torso/rsm15may02-ts-0021.mat",
+      "cage": "Interventions/I2/Cage/rsm15may02-cage-0021.mat",
+      "sha256_torso": "9eb7ce41d27d008a51bbc73c5052b91277228f073b28ac7b875cd546e01e61f9",
+      "sha256_cage": "15038d66829343c167d0c870abf5eba390ea56a026b5b8272e71463b39761bbb"
+    },
+    {
+      "grupo": "I2",
+      "run": 22,
+      "torso": "Interventions/I2/Torso/rsm15may02-ts-0022.mat",
+      "cage": "Interventions/I2/Cage/rsm15may02-cage-0022.mat",
+      "sha256_torso": "e5587884043208dc15e899b87209f70765bdd25389bbe9515d6ad3754358779f",
+      "sha256_cage": "e8d73b89e25bf202f0961264e5e637b0407103d9c12d7c1574f0d7f68824ec89"
+    },
+    {
+      "grupo": "I3",
+      "run": 27,
+      "torso": "Interventions/I3/Torso/rsm15may02-ts-0027.mat",
+      "cage": "Interventions/I3/Cage/rsm15may02-cage-0027.mat",
+      "sha256_torso": "7fa2f0acf2e1c224e87fe1d15d738229fc4f8d6f98d27f0189e898039bb40223",
+      "sha256_cage": "3c76a6b87eaf56db4d3d536ae153254785221288868b84a5103dab49318e3726"
+    },
+    {
+      "grupo": "I3",
+      "run": 28,
+      "torso": "Interventions/I3/Torso/rsm15may02-ts-0028.mat",
+      "cage": "Interventions/I3/Cage/rsm15may02-cage-0028.mat",
+      "sha256_torso": "52ba2253694104243e26e50e2e5fa9f997f0fd4e47c2bbdc9663a72446ed2e95",
+      "sha256_cage": "e2f19ad71944ff814681e1df4643f7bdf5e11e9035eeb3837e226858bd6cf519"
+    },
+    {
+      "grupo": "I3",
+      "run": 29,
+      "torso": "Interventions/I3/Torso/rsm15may02-ts-0029.mat",
+      "cage": "Interventions/I3/Cage/rsm15may02-cage-0029.mat",
+      "sha256_torso": "0095a13329cda319b5d2f778c9326d4d2a0522c6ced596d5030d674f89677684",
+      "sha256_cage": "62fffbb693069720e9347d4b5fc5c4fd038940cfba8d10f15a39730529cd4f24"
+    },
+    {
+      "grupo": "I3",
+      "run": 30,
+      "torso": "Interventions/I3/Torso/rsm15may02-ts-0030.mat",
+      "cage": "Interventions/I3/Cage/rsm15may02-cage-0030.mat",
+      "sha256_torso": "42dfcfcc584a596883702f4c52b7e7ed9f139c9a0adcdcc43b4017c2b502c75b",
+      "sha256_cage": "9615a0504bb2f2aeb7b7d8af90959a83944dcc328549b095c9fdeed3aa0c3b3f"
+    },
+    {
+      "grupo": "I3",
+      "run": 31,
+      "torso": "Interventions/I3/Torso/rsm15may02-ts-0031.mat",
+      "cage": "Interventions/I3/Cage/rsm15may02-cage-0031.mat",
+      "sha256_torso": "543e0a2680ffec8671231c2b71a28f9ac77937888b32a83f8752c7fb319174d6",
+      "sha256_cage": "dff64e6f95610f5cffdfe83dd3006fecf30fd1b1b3b49d6ece5ef34f833e44f7"
+    },
+    {
+      "grupo": "I3",
+      "run": 32,
+      "torso": "Interventions/I3/Torso/rsm15may02-ts-0032.mat",
+      "cage": "Interventions/I3/Cage/rsm15may02-cage-0032.mat",
+      "sha256_torso": "6412b00901b9193264802fddfcf7b30e97f2e4fed898e206aba23fadc2552f0f",
+      "sha256_cage": "150b784654af2e1e41a037a2b1d207af004a730ce6816087e96bebf6047f5def"
+    },
+    {
+      "grupo": "I3",
+      "run": 33,
+      "torso": "Interventions/I3/Torso/rsm15may02-ts-0033.mat",
+      "cage": "Interventions/I3/Cage/rsm15may02-cage-0033.mat",
+      "sha256_torso": "aae5f2547f99bf82084609e7e6b86d77b4f8011006ab898db85ddd0184c0e80d",
+      "sha256_cage": "336f083a5b5a77b2db9ca8ae3e97c44bcb3f727e4cfc6456396b65318bb33ca0"
+    },
+    {
+      "grupo": "I3",
+      "run": 34,
+      "torso": "Interventions/I3/Torso/rsm15may02-ts-0034.mat",
+      "cage": "Interventions/I3/Cage/rsm15may02-cage-0034.mat",
+      "sha256_torso": "cf04dbdccf2584acd461771bc769a849a859c68a35f3272dda7fda89aaa967b5",
+      "sha256_cage": "abee4472393e2a107aa097ada7be556fee69e344b1ab3a5ff55d816cb6ff14a5"
+    },
+    {
+      "grupo": "I3",
+      "run": 35,
+      "torso": "Interventions/I3/Torso/rsm15may02-ts-0035.mat",
+      "cage": "Interventions/I3/Cage/rsm15may02-cage-0035.mat",
+      "sha256_torso": "1223a2f4fd110ad544efd92f999bccfad3ecda050a3268bae12b3606a14f2327",
+      "sha256_cage": "0cdcf46d6114c7ad291d7163f944561eaa8d677e139cbecf57fc498ba9465648"
+    }
+  ],
+  "pliegues": {
+    "Control": {
+      "entrenamiento": [
+        "I1",
+        "I2",
+        "I3"
+      ],
+      "prueba": "Control",
+      "interno": {
+        "I1": {
+          "ajuste": [
+            "I2",
+            "I3"
+          ],
+          "validacion": "I1"
+        },
+        "I2": {
+          "ajuste": [
+            "I1",
+            "I3"
+          ],
+          "validacion": "I2"
+        },
+        "I3": {
+          "ajuste": [
+            "I1",
+            "I2"
+          ],
+          "validacion": "I3"
+        }
+      }
+    },
+    "I1": {
+      "entrenamiento": [
+        "Control",
+        "I2",
+        "I3"
+      ],
+      "prueba": "I1",
+      "interno": {
+        "Control": {
+          "ajuste": [
+            "I2",
+            "I3"
+          ],
+          "validacion": "Control"
+        },
+        "I2": {
+          "ajuste": [
+            "Control",
+            "I3"
+          ],
+          "validacion": "I2"
+        },
+        "I3": {
+          "ajuste": [
+            "Control",
+            "I2"
+          ],
+          "validacion": "I3"
+        }
+      }
+    },
+    "I2": {
+      "entrenamiento": [
+        "Control",
+        "I1",
+        "I3"
+      ],
+      "prueba": "I2",
+      "interno": {
+        "Control": {
+          "ajuste": [
+            "I1",
+            "I3"
+          ],
+          "validacion": "Control"
+        },
+        "I1": {
+          "ajuste": [
+            "Control",
+            "I3"
+          ],
+          "validacion": "I1"
+        },
+        "I3": {
+          "ajuste": [
+            "Control",
+            "I1"
+          ],
+          "validacion": "I3"
+        }
+      }
+    },
+    "I3": {
+      "entrenamiento": [
+        "Control",
+        "I1",
+        "I2"
+      ],
+      "prueba": "I3",
+      "interno": {
+        "Control": {
+          "ajuste": [
+            "I1",
+            "I2"
+          ],
+          "validacion": "Control"
+        },
+        "I1": {
+          "ajuste": [
+            "Control",
+            "I2"
+          ],
+          "validacion": "I1"
+        },
+        "I2": {
+          "ajuste": [
+            "Control",
+            "I1"
+          ],
+          "validacion": "I2"
+        }
+      }
+    }
+  }
+}

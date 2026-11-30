@@ -1,0 +1,33 @@
+\section{Detalles de implementación}
+\label{anexo:implementacion}
+
+\subsection*{B.1. Entorno y versiones}
+
+Los experimentos de la etapa 1 y los diagnósticos de la etapa 2 se ejecutaron en CPU, en una máquina con 16 núcleos lógicos y 14 GiB de memoria. Las versiones verificadas son: Python 3.12.15; NumPy 2.5.4; SciPy 1.18.1; h5py 3.16.0; matplotlib 3.10.9; pytest 9.2.0; PyTorch 2.15.0 (compilación CUDA usada en CPU); y bempp-cl 0.4.2 para el BEM independiente de la sección~\ref{sec:datos}. La ruta del dataset se pasa mediante la variable de entorno \texttt{UTAH2002\_DIR} y nunca se escribe en el código.
+
+\subsection*{B.2. Protocolo congelado y reproducibilidad}
+
+El manifiesto de runs (\texttt{tools/utah2002\_manifest.json}) registra la ruta y el SHA-256 de cada archivo de los 29 runs. El protocolo de la comparación completa (\texttt{docs/resultados/comparacion\_protocolo.json}) registra el SHA-256 del manifiesto, de los nueve archivos de código y de la malla de $\lambda$. Cada resultado guarda el hash de ese protocolo, de modo que un cambio en el código o en el manifiesto deja constancia. Las semillas son 0--19 para el aleatorio, 42 para la permutación de control, 12345 para la pérdida aleatoria y 987 para la máscara de validación.
+
+\subsection*{B.3. Tiempos y memoria}
+
+\begin{center}
+\small
+\begin{tabular}{lrr}
+\toprule
+Ejecución & Tiempo & Memoria pico \\
+\midrule
+Comparación completa (464 configuraciones, \texttt{correr\_comparacion}) & 1065 s & -- \\
+Piloto 1 de red (\texttt{correr\_etapa2\_piloto}) & 44,9 s & 1,52 GiB \\
+Diagnóstico 3 de red (\texttt{correr\_etapa2\_diagnostico3}) & 216 s & 0,98 GiB \\
+Diagnóstico 4 de red (\texttt{correr\_etapa2\_diagnostico4}) & 424 s & 1,17 GiB \\
+Piloto conformal (\texttt{correr\_conformal\_piloto}) & 9,8 s & 0,92 GiB \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Cada época de entrenamiento de la red tardó entre 1,6 y 2,3 s con unos 9\,700 frames de entrenamiento. Los límites de ejecución fijados en el protocolo fueron 4 GiB de memoria pico y 30 s por época; ninguna ejecución los superó. La selección voraz del D-óptimo tarda 0,19 s por configuración, la del híbrido 0,12 s y la reconstrucción de Tikhonov 0,012 s en promedio.
+
+\subsection*{B.4. Ejecución}
+
+Los scripts de cada experimento están en \texttt{tools/}: \texttt{correr\_comparacion.py} (etapa 1), \texttt{correr\_piloto2.py} (piloto de selección), \texttt{correr\_etapa2\_piloto.py} y \texttt{correr\_etapa2\_diagnostico3.py}/\texttt{correr\_etapa2\_diagnostico4.py} (red), y \texttt{correr\_conformal\_piloto.py} (calibración conformal). Las pruebas unitarias se ejecutan con \texttt{pytest} desde la raíz del proyecto. La red de 64 dimensiones usa un único hilo de PyTorch en el piloto 1; los diagnósticos posteriores no fijan esa opción y el número de hilos debe documentarse al reproducir.

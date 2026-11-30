@@ -1,0 +1,126 @@
+\section{Preliminares}
+\label{sec:preliminares}
+\subsection{Modelo matemático}
+\label{sec:modelo}
+
+\subsection{Dominio, incógnita y medición}
+
+Sea $\Omega\subset\mathbb R^3$ el volumen del torso que contiene al corazón. Denotamos por $\varphi:\Omega\to\mathbb R$ el potencial eléctrico y por $\sigma$ la conductividad. En el régimen cuasiestático, el potencial satisface
+\begin{equation}
+  \nabla\cdot\big(\sigma\,\nabla\varphi\big)=0 \quad \text{en } \Omega\setminus\Gamma_H,
+  \label{eq:laplace}
+\end{equation}
+con $\Gamma_H$ la superficie del corazón, sujeta a las condiciones de frontera correspondientes. Esta formulación es estándar en ECGI. Tate et al.\ describen la simulación directa de este tipo de experimentos con BEM en SCIRun y un torso homogéneo fuera del corazón (\cite{tate}, p.~3). El informe de 2002 y el ReadMe del dataset no documentan la conductividad ni las condiciones de frontera de la matriz medida; por eso verificamos su consistencia con un Laplace homogéneo independiente (sección~\ref{sec:datos}), sin afirmar que coincida con la conductividad real del torso.
+
+Sea $x\in\mathbb R^{599}$ el vector de potenciales epicárdicos registrados en el cage y $y\in\mathbb R^{192}$ el de potenciales en el tanque, en un mismo instante. Bajo la hipótesis de que la solución de \eqref{eq:laplace} es lineal en la frontera del corazón, existe un operador lineal discreto $A\in\mathbb R^{192\times 599}$ tal que
+\begin{equation}
+  y = A\,x + \varepsilon,\qquad \varepsilon\in\mathbb R^{192}.
+  \label{eq:directo}
+\end{equation}
+La matriz $A$ es la BEM medida del dataset, de dimensión $192\times 599$ según su documentación \cite{edgar}. Su entrada $A_{ij}$ es la contribución del nodo $j$ del cage al electrodo $i$ del tanque.
+
+\begin{supuesto}[modelo directo]\label{sup:directo}
+\begin{enumerate}
+  \item[(S1)] $A$ es conocida y fija; no contiene error de estimación.
+  \item[(S2)] El error $\varepsilon$ es gaussiano, centrado, con covarianza $\nu^2 I_{192}$, independiente de $x$.
+  \item[(S3)] La correspondencia de índices entre filas de $A$ y electrodos del tanque, y entre columnas de $A$ y electrodos del cage, es la que indica la documentación del dataset. \todo{verificar con la documentación y con la validación de la Sección~\ref{sec:resultados}}
+\end{enumerate}
+S1 y S2 son hipótesis de modelado; S3 se contrasta empíricamente.
+\end{supuesto}
+
+\subsection{Notación}
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Símbolo & Significado \\
+\midrule
+$\varphi$ & potencial eléctrico en $\Omega$ \\
+$\sigma$ & conductividad \\
+$x\in\mathbb R^{599}$ & potenciales epicárdicos (incógnita) \\
+$y\in\mathbb R^{192}$ & potenciales medidos en el torso \\
+$A\in\mathbb R^{192\times 599}$ & matriz de transferencia (BEM) \\
+$a_i^\T$ & fila $i$ de $A$ \\
+$\nu^2$ & varianza del error de medición \\
+$\Lambda$ & precisión a priori de $x$ (simétrica, definida positiva) \\
+$S\subseteq\{1,\dots,192\}$ & subconjunto de electrodos del torso \\
+$A_S$ & submatriz de filas de $A$ indexadas por $S$ \\
+$F_S$ & información de Fisher del subconjunto $S$: $F_S=\nu^{-2}A_S^\T A_S$ \\
+$P_S$ & precisión posterior: $P_S=\Lambda+F_S$ \\
+$C_S$ & covarianza posterior: $C_S=P_S^{-1}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Usamos $\nu$ para la varianza del ruido, porque $\sigma$ denota la conductividad. El símbolo $\lambda$ queda reservado para el parámetro de Tikhonov.
+
+\subsection{Estimador de Tikhonov}
+
+Para $\lambda>0$, el estimador de Tikhonov es
+\begin{equation}
+  \hat x_\lambda=\arg\min_{x}\ \norm{Ax-y}^2+\lambda\norm{x}^2=(A^\T A+\lambda I)^{-1}A^\T y.
+  \label{eq:tikhonov}
+\end{equation}
+
+\begin{proposicion}[estimador MAP y forma espectral]\label{prop:tikhonov}
+Sea $A=U\Sigma V^\T$ la descomposición en valores singulares, con valores $s_1,\dots,s_{192}>0$ (hipótesis, a verificar numéricamente sobre $A$).
+\begin{enumerate}
+  \item[(a)] Si $x\sim\mathcal N(0,\Lambda^{-1})$ con $\Lambda=(\lambda/\nu^2)I$ y el error cumple (S2), el estimador MAP de $x$ dado $y$ es $\hat x_\lambda$.
+  \item[(b)] $\hat x_\lambda=V\operatorname{diag}\!\big(s_j/(s_j^2+\lambda)\big)U^\T y$.
+\end{enumerate}
+\end{proposicion}
+\noindent La demostración está en el Anexo~\ref{anexo:demostraciones}.
+
+\noindent La Proposición~\ref{prop:tikhonov}(b) muestra que $\lambda$ filtra los modos singulares: los modos con $s_j^2\ll\lambda$ se atenúan. En (a), $\lambda$ equivale a la razón entre la varianza del error y la escala del prior.
+
+\subsection{Diseño de electrodos}
+
+Con el prior $x\sim\mathcal N(0,\Lambda^{-1})$ y el modelo (S2), la posterior de $x$ dado $y$ usando solo los electrodos $S$ es gaussiana. Su precisión es $P_S=\Lambda+F_S$ y su covarianza es $C_S$.
+
+\begin{proposicion}[covarianza posterior independiente de los datos]\label{prop:posterior}
+Bajo \eqref{eq:directo}, (S1)--(S2) y $x\sim\mathcal N(0,\Lambda^{-1})$, la posterior de $x$ dado $y_S=A_Sx+\varepsilon_S$ es
+\[
+x\mid y_S\sim\mathcal N\!\big(\mu_S(y_S),\,C_S\big),\qquad \mu_S(y_S)=\nu^{-2}\,C_S\,A_S^\T y_S,
+\]
+y $C_S$ no depende de $y_S$.
+\end{proposicion}
+
+Los criterios de diseño se definen sobre $C_S$. Para $K\in\{1,\dots,192\}$,
+\begin{align}
+  \text{Criterio A:}\quad & \min_{|S|=K}\ \operatorname{tr}C_S, \label{eq:critA}\\
+  \text{Criterio D:}\quad & \max_{|S|=K}\ \log\det P_S. \label{eq:critD}
+\end{align}
+Como $C_S=P_S^{-1}$, el criterio D equivale a minimizar $\log\det C_S$.
+
+Las propiedades siguientes distinguen los dos criterios. La función $f_D(S)=\log\det P_S$ es monótona y submodular; la función $f_A(S)=\operatorname{tr}\Sigma_0-\operatorname{tr}C_S$ no lo es en general, donde $\Sigma_0=\Lambda^{-1}$ es la covarianza a priori.
+
+\begin{teorema}[reducción de traza]\label{teo:traza}
+Sea $i\notin S$, $a=a_i$ y $d=\nu^2+a^\T C_S a$. Entonces
+\[
+\operatorname{tr}C_S-\operatorname{tr}C_{S\cup\{i\}}=\frac{\norm{C_S a}^2}{d}=\frac{a^\T C_S^2 a}{\nu^2+a^\T C_S a}\ \ge 0.
+\]
+\end{teorema}
+
+\begin{teorema}[ganancia del log det]\label{teo:logdet}
+Para $i\notin S$, $\log\det P_{S\cup\{i\}}-\log\det P_S=\log\!\big(1+\nu^{-2}a^\T C_S a\big)\ge 0$.
+\end{teorema}
+
+\begin{proposicion}[monotonía y submodularidad del log det]\label{prop:logdet}
+La función $f_D(S)=\log\det P_S$ es monótona y submodular sobre subconjuntos de $\{1,\dots,192\}$. Es decir, para $S\subseteq T$ e $i\notin T$,
+\[
+f_D(S\cup\{i\})-f_D(S)\ \ge\ f_D(T\cup\{i\})-f_D(T)\ \ge 0.
+\]
+\end{proposicion}
+
+\begin{proposicion}[la traza no es submodular en general]\label{prop:traza}
+En el ejemplo mínimo de dimensión dos (no el del dataset), con $\Lambda=\operatorname{diag}(1/2,1)$, $\nu=1$, $b=(1,1)^\T$ y $a=(-2,5)^\T$, la ganancia de $a$ aumenta al añadir $b$. En particular $f_A$ no es submodular.
+\end{proposicion}
+
+\noindent Las demostraciones de los Teoremas~\ref{teo:traza}--\ref{teo:logdet} y de las Proposiciones~\ref{prop:posterior}--\ref{prop:traza} están en el Anexo~\ref{anexo:demostraciones}.
+
+\begin{observacion}[consecuencia para el algoritmo voraz]\label{obs:greedy}
+Para una función monótona y submodular $f$ con $f(\varnothing)=0$ (normalizada, ver abajo), el algoritmo voraz que añade en cada paso el elemento de mayor ganancia satisface $f(S_{\mathrm{voraz}})\ge(1-1/e)\,f(S^\star)$ para $|S|=K$ \cite{nemhauser}. El teorema exige $f(\varnothing)=0$. Como $f_D(\varnothing)=\log\det\Lambda$ no es nulo en general, la cota se aplica a la versión normalizada $\tilde f_D(S)=f_D(S)-f_D(\varnothing)$, que es monótona y submodular por la Proposición~\ref{prop:logdet} porque la resta de una constante no cambia los incrementos. Así, la cota vale para el criterio D. Por la Proposición~\ref{prop:traza}, no se aplica al criterio A. \todo{la cota de Nemhauser et al.\ no está verificada en las fuentes disponibles; no se usa como resultado hasta verificarla}
+\end{observacion}
+
+\begin{teorema}[cota voraz de Nemhauser et al.]\label{teo:greedy}
+Sea $f$ una función de conjunto monótona, normalizada y submodular, y sea $S_K$ la solución voraz con $|S_K|=K$. Entonces $f(S_K)\geq(1-1/e)\max_{|S|=K}f(S)$ \cite{nemhauser}. Aplicado a $f(S)=\log\det(\lambda_0 I+A_S^\T A_S)-\log\det(\lambda_0 I)$, la hipótesis de monotonía y submodularidad se cumple por la Proposición~\ref{prop:logdet}; la aplicación concreta se revisa en el anexo~A.7. \todo{verificación formal pendiente en el anexo~A.7}
+\end{teorema}

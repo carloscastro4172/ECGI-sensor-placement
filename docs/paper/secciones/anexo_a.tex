@@ -1,0 +1,86 @@
+\section{Demostraciones}
+\label{anexo:demostraciones}
+
+\noindent\textbf{Estado.} Las demostraciones de este anexo están redactadas y los pasos que faltan están marcados. \todo{revisión pendiente por \texttt{proof-checker}; no deben usarse en el cuerpo del artículo hasta completar esa revisión}
+
+\subsection*{A.0. Supuestos generales}
+
+$\Lambda\in\mathbb R^{599\times599}$ es simétrica y definida positiva; $\nu^2>0$; $S\subseteq\{1,\dots,192\}$; $A_S=A[S,:]$; para $i\notin S$, $a=a_i\in\mathbb R^{599}$ y $C=C_S=P_S^{-1}$ con $P_S=\Lambda+\nu^{-2}A_S^\T A_S$. Como $\nu^{-2}A_S^\T A_S\succeq0$, la matriz $P_S$ es definida positiva e invertible, y $C_S$ también es simétrica y definida positiva.
+
+\subsection*{A.1. Demostración de la Proposición~\ref{prop:posterior}}
+
+Por Bayes, $p(x\mid y_S)\propto p(y_S\mid x)\,p(x)$. El exponente es
+\[
+-\tfrac12\Big[x^\T\big(\Lambda+\nu^{-2}A_S^\T A_S\big)x-2\nu^{-2}\,y_S^\T A_S x\Big]+\mathrm{cte}.
+\]
+Es una forma cuadrática en $x$ con matriz $P_S$ y término lineal $\nu^{-2}A_S^\T y_S$. Completando el cuadrado, $x\mid y_S\sim\mathcal N(\mu_S,P_S^{-1})$ con $\mu_S=P_S^{-1}\nu^{-2}A_S^\T y_S=\nu^{-2}C_SA_S^\T y_S$. La covarianza $C_S=P_S^{-1}$ depende solo de $\Lambda$, $\nu$ y $A_S$. $\square$
+
+\subsection*{A.2. Demostración de la Proposición~\ref{prop:tikhonov}}
+
+(a) Si $\Lambda=(\lambda/\nu^2)I$, el MAP minimiza el negativo del logaritmo de la posterior:
+\[
+\frac{1}{2\nu^2}\norm{Ax-y}^2+\frac{\lambda}{2\nu^2}\norm{x}^2.
+\]
+Multiplicando por $2\nu^2$ se obtiene $\norm{Ax-y}^2+\lambda\norm{x}^2$, cuyo minimizador es $\hat x_\lambda$ por la ecuación \eqref{eq:tikhonov}.
+
+(b) Sea $A=U\Sigma V^\T$ con $U\in\mathbb R^{192\times192}$, $\Sigma=\operatorname{diag}(s_1,\dots,s_{192})$, $V\in\mathbb R^{599\times192}$ con columnas ortonormales (forma económica). Entonces $A^\T A=V\Sigma^2V^\T$ y $A^\T y=V\Sigma U^\T y$. Por tanto
+\[
+(A^\T A+\lambda I)\,V=V(\Sigma^2+\lambda I),
+\]
+y, sobre el subespacio generado por $V$,
+\[
+(A^\T A+\lambda I)^{-1}A^\T y=V(\Sigma^2+\lambda I)^{-1}\Sigma\,U^\T y=V\operatorname{diag}\!\Big(\frac{s_j}{s_j^2+\lambda}\Big)U^\T y.
+\]
+El complemento ortogonal de $\operatorname{span}(V)$ está en el núcleo de $A$, y el término $A^\T y$ no tiene componente en él, así que la fórmula es la solución completa. Para $\lambda>0$, $s_j^2+\lambda>0$ y el cociente está bien definido. $\square$
+
+\subsection*{A.3. Demostración del Teorema~\ref{teo:traza} (reducción de traza)}
+
+Como $P_{S\cup\{i\}}=P_S+\nu^{-2}aa^\T$, aplicamos Sherman--Morrison con $M=P_S$ y $u=\nu^{-1}a$. Como $u^\T M^{-1}u=\nu^{-2}a^\T C a$,
+\[
+C_{S\cup\{i\}}=C-\frac{\nu^{-2}\,C aa^\T C}{1+\nu^{-2}a^\T C a}=C-\frac{C aa^\T C}{\nu^2+a^\T C a}.
+\]
+Restando trazas y usando la ciclicidad, $\operatorname{tr}(Caa^\T C)=a^\T C^2 a=\norm{Ca}^2$, por simetría de $C$. El denominador es positivo, así que el cociente es no negativo. $\square$
+
+\subsection*{A.4. Demostración del Teorema~\ref{teo:logdet} (ganancia del log det)}
+
+Lema del determinante: $\det(M+uv^\T)=\det M\,(1+v^\T M^{-1}u)$. Con $M=P_S$, $u=v=\nu^{-1}a$ y $M^{-1}=C$:
+\[
+\det P_{S\cup\{i\}}=\det P_S\,(1+\nu^{-2}a^\T C a).
+\]
+Tomando logaritmos se obtiene el resultado. El argumento del logaritmo es mayor o igual que 1. $\square$
+
+\subsection*{A.5. Demostración de la Proposición~\ref{prop:logdet} (monotonía y submodularidad)}
+
+\emph{Monotonía.} Si $S\subseteq T$, $P_T-P_S=\nu^{-2}\sum_{i\in T\setminus S}a_ia_i^\T\succeq0$. Como $\log\det$ es creciente en el orden de Loewner, $f_D(S)\le f_D(T)$.
+
+\emph{Orden de las inversas.} Si $P_T\succeq P_S\succ0$, entonces $C_T\preceq C_S$. En efecto, $M:=P_S^{-1/2}P_TP_S^{-1/2}\succeq I$, así que $M^{-1}\preceq I$. Como $M^{-1}=P_S^{1/2}C_TP_S^{1/2}$, obtenemos $C_T\preceq C_S$ (congruencia con $P_S^{-1/2}$).
+
+\emph{Incrementos decrecientes.} Por el Teorema~\ref{teo:logdet}, la ganancia de $i$ es $g_S(i)=\log(1+\nu^{-2}a_i^\T C_Sa_i)$. Si $S\subseteq T$, $C_T\preceq C_S$ implica $a_i^\T C_Ta_i\le a_i^\T C_Sa_i$. Como $\log(1+\cdot)$ es creciente, $g_T(i)\le g_S(i)$, que es la desigualdad de submodularidad. $\square$
+
+\subsection*{A.6. Demostración de la Proposición~\ref{prop:traza} (no submodularidad de la traza)}
+
+Ejemplo mínimo en $\mathbb R^2$: $\Lambda=\operatorname{diag}(1/2,1)$, $\nu=1$, $b=(1,1)^\T$, $a=(-2,5)^\T$. La función $f_A(S)=\operatorname{tr}\Lambda^{-1}-\operatorname{tr}C_S$.
+
+\emph{Ganancia sin elementos previos.} $C_\varnothing=\Lambda^{-1}=\operatorname{diag}(2,1)$, $C_\varnothing a=(-4,5)^\T$, $\norm{C_\varnothing a}^2=41$ y $a^\T C_\varnothing a=33$. Por el Teorema~\ref{teo:traza}, la ganancia es $\dfrac{41}{1+33}=\dfrac{41}{34}$.
+
+\emph{Ganancia tras añadir $b$.} $P_{\{b\}}=\Lambda+bb^\T=\begin{pmatrix}3/2&1\\1&2\end{pmatrix}$, con determinante $2$. Luego $C_{\{b\}}=\begin{pmatrix}1&-1/2\\-1/2&3/4\end{pmatrix}$. Entonces $C_{\{b\}}a=(-9/2,\,19/4)^\T$, $\norm{C_{\{b\}}a}^2=685/16$ y $a^\T C_{\{b\}}a=135/4$. La ganancia es
+\[
+\frac{685/16}{1+135/4}=\frac{137}{108}.
+\]
+Como $\dfrac{137}{108}\approx1{,}269>\dfrac{41}{34}\approx1{,}206$, la ganancia de $a$ aumenta al añadir $b$. Esto contradice la desigualdad de submodularidad $f_A(\{b,a\})-f_A(\{b\})\le f_A(\{a\})-f_A(\varnothing)$. $\square$
+
+\noindent Las cifras de este ejemplo se comprobaron numéricamente. \todo{incluir el script de comprobación en el repositorio, junto con su salida}
+
+\subsection*{A.7. Cota voraz (Teorema~\ref{teo:greedy})}
+
+Sea $\tilde f=f_D-f_D(\varnothing)$, que es monótona y submodular con $\tilde f(\varnothing)=0$ (Proposición~\ref{prop:logdet}). El argumento de Nemhauser, Wolsey y Fisher, para $|S|=K$, es el siguiente.
+\begin{enumerate}
+  \item En el paso $t$, sea $S_t$ el conjunto voraz y $S^\star$ el óptimo. Por submodularidad, $\sum_{i\in S^\star\setminus S_t}\big(\tilde f(S_t\cup\{i\})-\tilde f(S_t)\big)\ge\tilde f(S^\star)-\tilde f(S_t)$ \todo{paso a verificar: desigualdad de submodularidad aplicada a $S_t\cup S^\star$}.
+  \item Como $|S^\star\setminus S_t|\le K$, existe $i$ con ganancia $\ge(\tilde f(S^\star)-\tilde f(S_t))/K$. El voraz elige una ganancia al menos igual, así que $\tilde f(S_{t+1})-\tilde f(S_t)\ge(\tilde f(S^\star)-\tilde f(S_t))/K$.
+  \item Con $\Delta_t=\tilde f(S^\star)-\tilde f(S_t)$, $\Delta_{t+1}\le(1-1/K)\Delta_t$ y $\Delta_K\le(1-1/K)^K\tilde f(S^\star)\le e^{-1}\tilde f(S^\star)$. \todo{verificar esta recurrencia y la acotación contra la fuente original}
+\end{enumerate}
+\todo{la demostración queda pendiente de revisión; la cota no se usa como resultado mientras no esté verificada en la fuente}
+
+\subsection*{A.8. Consecuencia para el criterio D y para el criterio A}
+
+Por la Proposición~\ref{prop:logdet} y, una vez verificado, el Teorema~\ref{teo:greedy} aplicado a $\tilde f_D$, el criterio D admite la cota voraz. Por la Proposición~\ref{prop:traza}, el criterio A no admite esa garantía en general. Ninguna de estas afirmaciones dice algo sobre el rendimiento del voraz en los datos de Utah-2002, que no se ha medido.

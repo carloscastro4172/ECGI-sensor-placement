@@ -1,0 +1,198 @@
+\section{Resultados}
+\label{sec:resultados}
+
+Todos los valores proceden de los JSON de \texttt{docs/resultados/}. Las cifras de la etapa 1 son medias y desviaciones entre los cuatro pliegues externos; con cuatro grupos no hacemos inferencia estadística.
+
+\subsection{Validación directa de los 29 runs}
+
+La validación directa de la matriz medida se aplicó a los 29 runs del manifiesto (algoritmo~1).
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Validación directa $y\approx Ax$ por grupo. Correlación espacial mediana por instante (CC) y error relativo (RE).}
+\label{tab:directo}
+\begin{tabular}{lrrrr}
+\toprule
+Grupo & Runs & CC media & CC mín.--máx. & RE mín.--máx. \\
+\midrule
+Control & 6 & 0{,}9936 & 0{,}9836--0{,}9971 & 0{,}094--0{,}126 \\
+I1 & 10 & 0{,}9937 & 0{,}9918--0{,}9959 & 0{,}111--0{,}146 \\
+I2 & 4 & 0{,}9957 & 0{,}9945--0{,}9969 & 0{,}115--0{,}126 \\
+I3 & 9 & 0{,}9942 & 0{,}9850--0{,}9969 & 0{,}086--0{,}118 \\
+\midrule
+Todos & 29 & 0{,}9941 & 0{,}9836--0{,}9971 & 0{,}086--0{,}146 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El control con columnas de $x$ permutadas tiene correlación entre $-0{,}050$ y $0{,}387$. El máximo de $0{,}387$ corresponde al run 8 de Control; el siguiente valor más alto es $0{,}286$. Por tanto, la correlación alta no es un artefacto de la escala de los datos, pero el margen frente al control es menor que el que sugería una versión anterior de este documento.
+
+\subsection{Matriz independiente frente a la matriz medida}
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Matriz independiente (bempp-cl) frente a la matriz medida de SCIRun, y métricas de datos en los cuatro runs de referencia.}
+\label{tab:bem}
+\begin{tabular}{lcc}
+\toprule
+Comparación & SCIRun medida & Independiente \\
+\midrule
+Error relativo de Frobenius & \multicolumn{2}{c}{$0{,}110$} \\
+Correlación mediana por fila & \multicolumn{2}{c}{$0{,}990$} \\
+Máx.\ $|A_{ij}-A^{\text{SR}}_{ij}|$ (máx.\ $|A|=0{,}0456$) & \multicolumn{2}{c}{$0{,}0070$} \\
+Suma de filas & $1$ exacta & $0{,}998$--$1{,}001$ \\
+\midrule
+CC de Control/3, I1/9, I2/19, I3/27 & $0{,}9944$; $0{,}9952$; $0{,}9952$; $0{,}9966$ & $0{,}9945$; $0{,}9952$; $0{,}9951$; $0{,}9967$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Las métricas de datos coinciden hasta la cuarta cifra decimal. La matriz cerrada de SCIRun no se usa: su dimensión (771$\times$594) no coincide con el README y no preserva constantes (sección~\ref{sec:datos}).
+
+\subsection{Selección de electrodos y baseline de Tikhonov}
+
+La tabla~\ref{tab:comparacion} resume el error relativo y la correlación de la reconstrucción de Tikhonov con cada criterio. El baseline con todos los electrodos ($K=192$) tiene $\mathrm{RE}=0{,}452$ y $\mathrm{CC}=0{,}860$.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Error relativo (media y desviación entre 4 pliegues) y correlación mediana por criterio y $K$. Aleatorio: media sobre 20 semillas.}
+\label{tab:comparacion}
+\begin{tabular}{lcccc}
+\toprule
+Método & $K=16$ & $K=32$ & $K=64$ & $K=96$ \\
+\midrule
+\multicolumn{5}{l}{\emph{Error relativo (RE)}} \\
+Aleatorio & $0{,}605\,(0{,}038)$ & $0{,}529\,(0{,}038)$ & $0{,}479\,(0{,}033)$ & $0{,}465\,(0{,}033)$ \\
+Voronoi & $0{,}570\,(0{,}030)$ & $0{,}506\,(0{,}038)$ & $0{,}470\,(0{,}035)$ & $0{,}462\,(0{,}029)$ \\
+D-óptimo & $0{,}665\,(0{,}027)$ & $0{,}538\,(0{,}030)$ & $0{,}463\,(0{,}034)$ & $\mathbf{0{,}452}\,(0{,}030)$ \\
+Híbrido & $0{,}583\,(0{,}049)$ & $\mathbf{0{,}487}\,(0{,}035)$ & $\mathbf{0{,}458}\,(0{,}037)$ & $0{,}460\,(0{,}029)$ \\
+\midrule
+\multicolumn{5}{l}{\emph{Correlación mediana (CC)}} \\
+Aleatorio & $0{,}709$ & $0{,}795$ & $0{,}835$ & $0{,}849$ \\
+Voronoi & $0{,}746$ & $0{,}806$ & $0{,}847$ & $0{,}851$ \\
+D-óptimo & $0{,}715$ & $0{,}806$ & $0{,}846$ & $0{,}853$ \\
+Híbrido & $0{,}770$ & $0{,}826$ & $0{,}851$ & $0{,}855$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Con $K=192$ el baseline es $0{,}452$ (desviación $0{,}027$). Los mejores valores por columna están en negrita. Las diferencias entre criterios son pequeñas frente a la variación entre pliegues para $K\geq 64$.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{../resultados/figuras/rendimiento_vs_K.png}
+\caption{Error relativo, correlación y RMSE frente a $K$ por criterio. La línea discontinua es el baseline con 192 electrodos. Las bandas son una desviación estándar entre pliegues.}
+\label{fig:rendimiento}
+\end{figure}
+
+\paragraph{Diferencias pareadas.} En $K=16$, Voronoi tiene menor RE que el D-óptimo en los cuatro pliegues (diferencia media $-0{,}095$). En $K=32$, Voronoi también gana en los cuatro pliegues frente al D-óptimo ($-0{,}032$), mientras que el híbrido gana a Voronoi en tres de cuatro pliegues ($-0{,}018$). En $K=64$ y $K=96$ el orden se invierte ligeramente y las diferencias son del orden de $0{,}01$. El baseline completo supera a Voronoi y al D-óptimo en los cuatro pliegues para $K\leq 64$.
+
+\paragraph{Pérdida de electrodos.} La tabla~\ref{tab:perdidas} muestra el incremento de RE tras perder el 20\,\% de los electrodos seleccionados, con $\lambda^\star$ fijo.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Incremento medio de RE tras perder el 20\,\% de los electrodos seleccionados (aleatoria / informativa).}
+\label{tab:perdidas}
+\begin{tabular}{lcccc}
+\toprule
+Método & $K=16$ & $K=32$ & $K=64$ & $K=96$ \\
+\midrule
+Aleatorio & $0{,}022$ / $0{,}049$ & $0{,}013$ / $0{,}049$ & $0{,}009$ / $0{,}042$ & $0{,}005$ / $0{,}031$ \\
+Voronoi & $0{,}087$ / $0{,}023$ & $0{,}042$ / $0{,}046$ & $0{,}000$ / $0{,}025$ & $0{,}000$ / $0{,}028$ \\
+D-óptimo & $0{,}008$ / $0{,}008$ & $0{,}008$ / $0{,}003$ & $0{,}001$ / $0{,}003$ & $0{,}005$ / $0{,}004$ \\
+Híbrido & $0{,}040$ / $0{,}013$ & $0{,}018$ / $0{,}018$ & $0{,}017$ / $0{,}015$ & $0{,}001$ / $0{,}018$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Con $K=16$ los sensores efectivos pasan de 16 a 13 con pérdida del 20\,\%; con $K=32$, de 32 a 26; con $K=192$, de 192 a 154. El D-óptimo es el más estable en pérdida aleatoria y en pérdida informativa para $K\leq 32$.
+
+\paragraph{Costo computacional.} La selección tarda $0{,}19$ s con el D-óptimo y $0{,}12$ s con el híbrido; el aleatorio y Voronoi son prácticamente instantáneos. La reconstrucción de Tikhonov tarda $0{,}012$ s por configuración. La comparación completa (464 configuraciones) se ejecutó en 1065 s en CPU.
+
+\paragraph{Caso D-óptimo, $K=16$.} Las cuatro configuraciones de este caso tienen $\lambda^\star=10^{-10}$, el extremo de la malla. Con $\lambda\in[10^{-10},10^{-6}]$ el error es idéntico al de la pseudoinversa, así que el extremo refleja un empate y no falta de regularización. La inestabilidad numérica no es el origen: la matriz $A_S$ tiene número de condición aproximado de 10.
+
+\subsection{Red probabilística: diagnósticos}
+
+La tabla~\ref{tab:diagnosticos} resume las cuatro pruebas de la red de 64 dimensiones y su resultado. Todas usan $K=32$ y el grupo I1 como prueba externa cuando se evalúa.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Diagnósticos de la red probabilística. Criterios y resultados según los JSON de \texttt{docs/resultados/}.}
+\label{tab:diagnosticos}
+\begin{tabular}{p{2.6cm}p{5.2cm}p{5.2cm}}
+\toprule
+Diagnóstico & Qué se probó & Resultado \\
+\midrule
+Piloto 1 & Entrenamiento NLL directo; baseline con $\delta=0{,}01$ y $\sigma^2=10^{-2}$ & RE de la red $0{,}77$--$0{,}88$ frente a $0{,}45$--$0{,}51$ del baseline; cobertura del baseline de $0{,}79$, $0{,}955$ y $0{,}968$ (sobrecobertura) \\
+Diagnóstico 2 & Prueba de sobreajuste en 300 pasos sobre 256 frames & No superada: RMSE $0{,}77$, CC $0{,}84$; varianza máxima de $1{,}09$ a $20{,}6$ mientras la media no mejora \\
+Diagnóstico 3 & Calentamiento MSE de 3000 pasos; fase NLL con tasa $10^{-4}$; $\delta$ ampliada & Calentamiento superado: CC $0{,}953$, RMSE $0{,}231$. La fase NLL empeora la validación de Control (NLL de $2{,}0$ a $4{,}5$) y satura $\ell$ en 16--27\,\% de nodos \\
+Diagnóstico 4 & Media congelada (hash igual, $\mu$ idéntica) y fase de varianza & Sin cambio de media. I1: RMSE $0{,}35$--$0{,}42$, cobertura al 90\,\% de $0{,}97$--$0{,}98$ y anchura de $2{,}2$, peor calibración que el baseline \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La conclusión de los diagnósticos es que la representación de 64 dimensiones limita la precisión de la media y que la fase NLL no mejora la validación. Ninguno de estos cambios es un defecto de implementación: las invariancias de la máscara se verificaron exactamente (diferencia cero).
+
+\subsection{Baseline gaussiano y calibración}
+
+Con $\delta=0{,}1$ y $\sigma^2=10^{-3}$ (elegidos por NLL de validación interna), el baseline sobrecubre en I1: cobertura de $0{,}91$, $0{,}985$ y $0{,}99$ al 50, 90 y 95\,\% (nominal $0{,}50$, $0{,}90$, $0{,}95$), con anchura al 90\,\% de $1{,}06$. Ampliar la rejilla de $\delta$ hasta $3$ no cambia el óptimo: la NLL empeora para $\delta\geq 0{,}3$.
+
+La calibración con factor de escala $s=0{,}933$, estimado solo con predicciones fuera de muestra de validación interna y congelado antes de cargar I1, mejora poco: la NLL pasa de $-0{,}24$ a $-0{,}29$, la cobertura al 50\,\% baja de $0{,}91$ a $0{,}90$ y la anchura de $1{,}07$ a $1{,}00$. La sobrecobertura es de forma, no de escala.
+
+\paragraph{Calibración conformal (resultado parcial).} La tabla~\ref{tab:conformal} compara la cobertura, la anchura y el intervalo score de I1 con $K=32$, con el gaussiano original, el factor de escala y el conformal. Los rangos corresponden a los cuatro métodos de selección.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Calibración en I1, $K=32$. Rangos entre los cuatro métodos. Resultado parcial: los cuantiles dependen indirectamente de runs de selección (ver texto).}
+\label{tab:conformal}
+\begin{tabular}{llccc}
+\toprule
+Nominal & Método & Cobertura & Anchura & IS \\
+\midrule
+50\,\% & Gaussiano & $0{,}90$--$0{,}92$ & $0{,}43$--$0{,}44$ & $0{,}59$--$0{,}63$ \\
+ & Factor de escala & $0{,}89$--$0{,}91$ & $0{,}40$--$0{,}41$ & $0{,}57$--$0{,}61$ \\
+ & Conformal & $0{,}54$--$0{,}56$ & $0{,}12$ & $0{,}59$--$0{,}67$ \\
+\midrule
+90\,\% & Gaussiano & $0{,}98$--$0{,}99$ & $1{,}06$--$1{,}07$ & $1{,}15$--$1{,}18$ \\
+ & Factor de escala & $0{,}98$ & $0{,}99$--$1{,}00$ & $1{,}09$--$1{,}13$ \\
+ & Conformal & $0{,}97$ & $0{,}78$ & $0{,}92$--$0{,}97$ \\
+\midrule
+95\,\% & Gaussiano & $0{,}99$ & $1{,}26$--$1{,}27$ & $1{,}39$--$1{,}44$ \\
+ & Factor de escala & $0{,}99$ & $1{,}17$--$1{,}19$ & $1{,}32$--$1{,}38$ \\
+ & Conformal & $0{,}99$ & $1{,}20$--$1{,}21$ & $1{,}34$--$1{,}40$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Al 90\,\% el conformal estrecha los intervalos y mejora el intervalo score en los cuatro métodos. Al 50\,\% reduce la sobrecobertura, pero su intervalo score es mixto. Al 95\,\% no mejora. La media no cambia tras calibrar: RMSE, CC y RE son idénticos por run.
+
+\paragraph{Advertencias.} Los 11,8 millones de scores proceden de 10 runs con frames correlacionados, así que el número efectivo de muestras es mucho menor y no hay garantía conformal estricta sobre I1. Además, el prior de calibración usa los runs de selección, lo que incumple la separación exigida; por eso este resultado se presenta como parcial y debe corregirse antes de tomarlo como definitivo.
+
+\subsection{Figuras de la red}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.95\linewidth]{../resultados/figuras/etapa2_diagnostico3_curvas.png}
+\caption{Diagnóstico 3: RMSE, CC y NLL frente al paso de calentamiento MSE (líneas inferiores) y frente a la época de la fase NLL (eje superior), por rotación de validación interna.}
+\label{fig:curvas}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.95\linewidth]{../resultados/figuras/etapa2_diagnostico3_baseline.png}
+\caption{Diagnóstico 3: cobertura del baseline al 90\,\% frente a $\delta$ y $\sigma^2$ en validación interna.}
+\label{fig:baseline-cob}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.95\linewidth]{../resultados/figuras/posiciones_K32.png}
+\caption{Posiciones de los 192 electrodos del tanque (gris) y los seleccionados con $K=32$ por cada criterio (rojo), semilla 0.}
+\label{fig:posiciones}
+\end{figure}

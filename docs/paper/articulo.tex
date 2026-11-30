@@ -1,0 +1,110 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---------- Tipografía: Latin Modern ----------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-noindentfirst,es-nosectiondot]{babel}
+\usepackage{microtype}
+
+% ---------- Matemática ----------
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{bm}
+
+% ---------- Figuras, tablas, enlaces, color, listas ----------
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[labelfont=bf,font=small,labelsep=period]{caption}
+\usepackage[hidelinks]{hyperref}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{enumitem}
+\onehalfspacing
+
+% ---------- Teoremas ----------
+\theoremstyle{plain}
+\newtheorem{proposicion}{Proposición}[section]
+\newtheorem{teorema}[proposicion]{Teorema}
+\newtheorem{lema}[proposicion]{Lema}
+\theoremstyle{remark}
+\newtheorem{observacion}[proposicion]{Observación}
+\theoremstyle{definition}
+\newtheorem{definicion}[proposicion]{Definición}
+\newtheorem{supuesto}[proposicion]{Supuesto}
+
+% ---------- Algoritmos (sin paquete externo: caja numerada) ----------
+\newenvironment{algoritmo}[2]{%
+  \par\medskip\noindent\begin{minipage}{\linewidth}%
+  \noindent\rule{\linewidth}{0.4pt}\par\smallskip
+  \noindent\textbf{Algoritmo #1.} #2\par\smallskip
+  \begin{enumerate}[leftmargin=2.2em,label=\arabic*.,itemsep=0.1em,topsep=0.2em]%
+}{%
+  \end{enumerate}\noindent\rule{\linewidth}{0.4pt}%
+  \end{minipage}\par\medskip
+}
+
+% ---------- Notación fija ----------
+\newcommand{\T}{\mathsf{T}}
+\newcommand{\norm}[1]{\lVert #1 \rVert}
+\newcommand{\todo}[1]{\textcolor{red}{[\textbf{PENDIENTE:} #1]}}
+\newcommand{\pendiente}[1]{\par\medskip\noindent\fbox{\parbox{0.92\linewidth}{\textbf{Sección pendiente.} #1}}\par\medskip}
+
+% ---------- Metadatos ----------
+\title{Validación de un modelo directo BEM y evaluación de la selección de electrodos para ECGI en el dataset Utah-2002}
+\author{\todo{autores y afiliaciones pendientes; decidir revista y estilo de autoría}}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+% =====================================================================
+\begin{abstract}
+La imagen electrocardiográfica (ECGI) estima los potenciales epicárdicos a partir de registros en el torso. Es un problema inverso mal condicionado que exige un modelo directo fiable y regularización explícita. Usamos 29 registros crudos del experimento Utah-2002 (6 de control, 10 de la intervención I1, 4 de I2 y 9 de I3) para comprobar la matriz de transferencia medida, $A\in\mathbb R^{192\times 599}$. Su correlación espacial mediana por instante queda entre $0{,}984$ y $0{,}997$ y el error relativo entre $0{,}086$ y $0{,}146$; con canales permutados, la correlación de control llega hasta $0{,}387$. Recalculamos la matriz con un BEM de Laplace independiente: la diferencia de Frobenius es $0{,}110$ y reproduce las mismas métricas de datos. Sobre esa matriz comparamos cuatro criterios de selección de electrodos (aleatorio, Voronoi geométrico, D-optimalidad voraz e híbrido) con $K\in\{16,32,64,96,192\}$ y evaluación leave-one-group-out sobre cuatro grupos. Con $K=32$ el híbrido obtiene el menor error relativo ($0{,}487$), frente a $0{,}452$ con todos los electrodos. Añadimos un estudio de redes probabilísticas y de calibración que, en su estado actual, no mejora al baseline gaussiano y que documentamos con detalle. La calibración conformal del baseline separa los runs de selección y de calibración; su independencia se verifica con los hiperparámetros congelados.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} ECGI; problema inverso; Tikhonov; selección de electrodos; diseño de experimentos; redes neuronales probabilísticas; calibración conformal; Utah-2002.
+
+\medskip
+\tableofcontents
+
+% =====================================================================
+\input{secciones/01_introduccion}
+\input{secciones/02_preliminares}
+\input{secciones/02b_trabajos_relacionados}
+\input{secciones/03_metodo}
+\input{secciones/04_experimentos}
+\input{secciones/05_discusion_conclusiones}
+
+\input{secciones/declaraciones}
+
+% =====================================================================
+\section*{Referencias}
+\addcontentsline{toc}{section}{Referencias}
+\begin{thebibliography}{99}
+\bibitem{hansen} P.~C. Hansen. \emph{Discrete Inverse Problems: Insight and Algorithms}. SIAM. \todo{no verificada en las fuentes disponibles: edición y año}
+\bibitem{mayorca} D.~Mayorca-Torres, A.~J.~León-Salas, D.~H.~Peluffo-Ordóñez. Systematic Review of Computational Techniques, Dataset Utilization, and Feature Extraction in Electrocardiographic Imaging. Documento en \texttt{Papers/}. Uso verificado en p.~28 (57\,\% de los estudios usan repositorios públicos; Utah--Macleod citado en aprox.\ 18\,\%). \todo{referencia bibliográfica completa: revista y año}
+\bibitem{verardo} G.~Verardo et al. Reducing the number of leads for ECG Imaging with Graph Neural Networks and meaningful latent space. STACOM @ MICCAI 2024. Documento en \texttt{Papers/ecgi-miccai-stacom24.pdf}. Uso verificado en p.~1 (reducción de 260 a unos 120 electrodos sin aumentar el error).
+\bibitem{adcock} B.~Adcock, N.~Huang. How many measurements are enough? Bayesian recovery in inverse problems with general distributions. NeurIPS 2025. Documento en \texttt{Papers/}. Uso verificado en p.~3 (escalado $O(k\log k)$ de $m$ con la dimensión latente $k$).
+\bibitem{physense} Y.~Ma et al. PhySense: Sensor Placement Optimization for Accurate Physics Sensing. NeurIPS 2025. Documento en \texttt{Papers/}. Uso verificado en p.~3 (métodos deterministas sin incertidumbre) y p.~7 (entrenamiento con 10--100 sensores y máscara de tierra como entrada).
+\bibitem{lno} T.~Wang, C.~Wang. Latent Neural Operator for Solving Forward and Inverse PDE Problems. NeurIPS 2024. Documento en \texttt{Papers/}. Uso verificado en p.~10 (ninguna prior sobre el espacio latente).
+\bibitem{dinozaur} A.~Matveev et al. Light-Weight Diffusion Multiplier and Uncertainty Quantification for Fourier Neural Operators. NeurIPS 2025. Documento en \texttt{Papers/}. Uso verificado en p.~3 (los ensembles requieren cómputo adicional y calibración cuidadosa).
+\bibitem{shaffer} Shaffer et al. Physics-informed sensor coverage through structure preserving machine learning. arXiv:2509.10363. \todo{fuente web; lectura hecha por Codex, falta verificación directa del texto}
+\bibitem{alexanderian} A.~Alexanderian. Optimal experimental design for infinite-dimensional Bayesian inverse problems: a review. \emph{Inverse Problems}, 2021. \todo{texto completo no revisado}
+\bibitem{krause} A.~Krause, A.~Singh, C.~Guestrin. Near-optimal sensor placements in Gaussian processes. \emph{JMLR} 9, 2008. \todo{confirmar la forma log det del objetivo y los supuestos en el texto completo}
+\bibitem{nemhauser} G.~L. Nemhauser, L.~A. Wolsey, M.~L. Fisher. An analysis of approximations for maximizing submodular set functions. \emph{Math.\ Programming} 14, 1978. \todo{no verificada en las fuentes disponibles}
+\bibitem{bear} Bear et al. The Impact of Torso Signal Processing on Noninvasive Electrocardiographic Imaging Reconstructions. \emph{IEEE TBME}, 2020. DOI 10.1109/TBME.2020.3003465. \todo{lectura hecha por Codex; citar solo para el procedimiento de registro y BEM}
+\bibitem{edgar} G.~Aras et al. Experimental Data and Geometric Analysis Repository---EDGAR. \emph{J.~Electrocardiol.} 48, 2015. DOI 10.1016/j.jelectrocard.2015.08.008. Uso verificado en p.~5 (registro por traslación, escala y rotación).
+\bibitem{tate} J.~Tate et al. Reducing Error in ECG Forward Simulations With Improved Source Sampling. \emph{Front.~Physiol.} 9, 2018. DOI 10.3389/fphys.2018.01304. Uso verificado en p.~3 (BEM en SCIRun, torso homogéneo; cage de 600 electrodos y tanque de 192).
+\bibitem{lakshminarayanan} B.~Lakshminarayanan, A.~Pritzel, C.~Blundell. Simple and Scalable Predictive Uncertainty Estimation using Deep Ensembles. NeurIPS 2017. \todo{no incluido en el corpus verificado: leer el texto antes de citar cualquier propiedad}
+\bibitem{mackay} D.~J.~C. MacKay. \emph{Information Theory, Inference, and Learning Algorithms}. Cambridge University Press, 2003. \todo{referencia genérica de incertidumbre; verificar edición}
+\bibitem{vovk} V.~Vovk, A.~Gammerman, G.~Shafer. \emph{Algorithmic Learning in a Random World}. Springer, 2005. \todo{referencia de calibración conformal; verificar edición y capítulo}
+\end{thebibliography}
+
+% =====================================================================
+\appendix
+\input{secciones/anexo_a}
+\input{secciones/anexo_b_implementacion}
+
+\end{document}
