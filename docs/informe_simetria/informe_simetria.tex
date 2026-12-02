@@ -16,6 +16,7 @@
 \usepackage{float}
 
 \input{cifras_simetria.tex}
+\input{cifras_grupos.tex}
 
 % Etiquetas de evidencia (convención del proyecto)
 \newcommand{\ev}{\textbf{\textcolor[HTML]{0072B2}{[Evidencia]}}}
@@ -32,7 +33,7 @@
 
 \begin{abstract}
 \noindent
-Se analiza la geometría de los electrodos elegidos por NSGA-II (192 candidatos del tanque Utah-2002) en el individuo de menor RE de entrenamiento de cada corrida: 20 individuos con 2 objetivos y 20 con 3 objetivos (5 semillas $\times$ 4 pliegues). Cada índice se compara con un nulo de subconjuntos aleatorios del mismo $K$ sobre los mismos 192 electrodos. Los individuos \emph{no} comparten los mismos electrodos entre semillas, pero sí una forma: dos lóbulos laterales, aproximadamente opuestos, a la altura del corazón, con un armónico circular de orden 2 por encima del nulo en \cifnMdos{} de 20 individuos de 2 objetivos. La simetría especular respecto al plano propio del layout es moderada y no concluyente, y el conjunto muestra además un desbalance hacia un lado. No se encontró un plano de simetría claro.
+Se analiza la geometría de los electrodos elegidos por NSGA-II (192 candidatos del tanque Utah-2002) en el individuo de menor RE de entrenamiento de cada corrida: 20 individuos con 2 objetivos y 20 con 3 objetivos (5 semillas $\times$ 4 pliegues). Cada índice se compara con un nulo de subconjuntos aleatorios del mismo $K$ sobre los mismos 192 electrodos. Los individuos \emph{no} comparten los mismos electrodos entre semillas, pero sí una forma: dos lóbulos laterales, aproximadamente opuestos, a la altura del corazón, con un armónico circular de orden 2 por encima del nulo en \cifnMdos{} de 20 individuos de 2 objetivos. La simetría especular respecto al plano propio del layout es moderada y no concluyente, y el conjunto muestra además un desbalance hacia un lado. No se encontró un plano de simetría claro. Los individuos con RE casi igual (mesetas del frente) comparten un \emph{núcleo} estable, que concentra esa forma y el desbalance, más una capa de electrodos flexibles, más cercanos al núcleo que al azar y sin esa estructura.
 \end{abstract}
 
 \section{Datos y selección}
@@ -96,16 +97,52 @@ Se analiza la geometría de los electrodos elegidos por NSGA-II (192 candidatos 
 \end{table}
 \ev{} Los individuos tienen menos electrodos en el lado $+$normal del plano del layout que el nulo (percentil bajo 5 en \cifnLado{} de 20) y dejan un hueco en azimut mayor que el nulo (\cifnHueco{} de 20 por encima del percentil 95). \interp{} La selección está desplazada hacia un lado: la simetría izquierda/derecha no es completa aunque haya dos lóbulos.
 
+\section{Mesetas: individuos con RE casi igual}
+No hay empates exactos de RE, pero el frente tiene tramos casi planos donde individuos de $K$ distinto tienen el mismo RE. Se definió un \emph{grupo} como una ventana de RE de entrenamiento de ancho $0.001$ (la resolución que muestra el visor 3D) que parte del menor RE libre; se conservan los grupos de al menos 3 individuos. La ventana evita encadenar toda la meseta en un único grupo. Hay \gGruposDos{} grupos en 2 objetivos (en \gRunsDos{} de 20 corridas) y \gGruposTres{} en 3 objetivos; el tamaño medio es \gTamDos{} y \gTamTres{} individuos, con una diferencia media de $K$ de \gSpanDos{} y \gSpanTres{} electrodos. La tabla~\ref{tabtol} muestra que las cifras principales cambian poco con el ancho de la ventana.
+
+\begin{table}[H]\centering\small
+\caption{Robustez frente al ancho de la ventana de RE. Contención consecutiva: fracción del individuo de menor $K$ contenida en el siguiente (por $K$) dentro del grupo; Jaccard: media entre todos los pares del grupo.}\label{tabtol}
+\input{tabla_grupos_tol.tex}
+\end{table}
+
+\subsection{Una escalera casi anidada}
+\begin{figure}[H]\centering\fig{f8_matriz_hof}{}
+\caption{Cada fila es un individuo del hall of fame (2 objetivos, semilla 0, prueba Control) ordenado por $K$; cada columna es un electrodo, ordenados por frecuencia de uso en este frente. Azul: elegido. A la izquierda, el color marca los grupos de RE casi igual; a la derecha, el RE de cada fila.}\label{f8}
+\end{figure}
+\ev{} La figura~\ref{f8} muestra una escalera: los electrodos más usados están en todos los individuos y cada individuo de $K$ mayor añade electrodos a los anteriores. Dentro de un grupo, el individuo de menor $K$ está contenido en el siguiente en promedio en \gContDos{} (2 objetivos) y \gContTres{} (3 objetivos), pero solo \gPerfDos{}\,\% y \gPerfTres{}\,\% de los grupos son cadenas perfectamente anidadas. \interp{} Las mesetas son cadenas \emph{casi} anidadas: se añaden electrodos con pocos intercambios.
+
+\subsection{Meseta frente a pendiente}
+\begin{figure}[H]\centering\fig{f9_meseta_pendiente}{}
+\caption{Contención y Jaccard entre pares de individuos de la misma meseta (línea continua) y entre pares de la pendiente del frente, con $\Delta\mathrm{RE}>0.01$ (línea discontinua), según la diferencia de $K$. Solo pares con $K\ge10$; cada punto es la media de las corridas que tienen ambos tipos de par.}\label{f9}
+\end{figure}
+\ev{} Con una diferencia de $K$ de 1 a 3, la contención en la meseta es \gCmADos{} frente a \gCpADos{} en la pendiente y el Jaccard \gJmADos{} frente a \gJpADos{} (2 objetivos); la meseta es mayor en \gRcADos{} corridas para la contención y en \gRjADos{} para el Jaccard. En 3 objetivos es \gCmATres{} frente a \gCpATres{} y \gJmATres{} frente a \gJpATres{}, en \gRcATres{} y \gRjATres{} corridas. Con diferencias de $K$ mayores el patrón se mantiene (figura~\ref{f9}). \interp{} Que el RE no cambie va acompañado de más anidamiento que cuando el RE sí cambia.
+
+\emph{Limitación de este contraste:} las mesetas ocurren a $K$ altos y la pendiente a $K$ bajos, y el mismo cambio de $K$ pesa menos en un conjunto grande. Se intentó comparar solo pares con $K\ge30$, pero hubo datos en una sola corrida, así que no se pudo separar el efecto del RE del efecto del nivel de $K$.
+
+\subsection{Núcleo y electrodos flexibles}
+\begin{figure}[H]\centering\fig{f10_nucleo_flexibles}{}
+\caption{Izquierda: una meseta de ejemplo; el núcleo (en todos los individuos del grupo), los flexibles (en algunos) y los ausentes. Centro y derecha: frecuencia con que cada electrodo es parte del núcleo de la meseta principal, en las 20 corridas de cada variante.}\label{f10}
+\end{figure}
+\begin{figure}[H]\centering\fig{f11_geometria_grupos}{}
+\caption{Izquierda: percentil medio (sobre corridas) de cada índice, para el núcleo (círculo lleno) y los flexibles (hueco), frente a subconjuntos aleatorios del mismo tamaño; banda gris: 5--95\,\%. Derecha: distancia media de los flexibles al núcleo frente a la de electrodos al azar; cada punto es una corrida.}\label{f11}
+\end{figure}
+\ev{} El núcleo tiene en promedio \gNucleoDos{} electrodos y la capa flexible \gFlexDos{} (2 objetivos; \gNucleoTres{} y \gFlexTres{} en 3 objetivos). El núcleo concentra la estructura de las secciones anteriores (figura~\ref{f11}, 2 objetivos): simetría especular con plano libre en el percentil \gSagNDos{} (flexibles: \gSagFDos), rotación de $180^\circ$ en \gRotNDos{} (\gRotFDos), armónico $m=2$ en \gMdosNDos{} (\gMdosFDos), distancia al corazón por debajo de todo el nulo (percentil \gDistNDos{}; flexibles \gDistFDos) y el desbalance hacia un lado, con fracción en el lado $+$normal en el percentil \gLadoNDos{} (flexibles: \gLadoFDos, es decir, equilibrados). En 3 objetivos los valores son similares. Los flexibles quedan a \gNNobsDos{} mm del núcleo, frente a \gNNnulDos{} mm para electrodos al azar, en \gNNrunsDos{} de \gNNnDos{} corridas (3 objetivos: \gNNobsTres{} frente a \gNNnulTres{} mm, \gNNrunsTres{} de \gNNnTres{}).
+
+\ev{} Entre corridas, los núcleos de la meseta principal (unos \gNucMedDos{} electrodos) tienen un Jaccard de \gJmisDos{} cuando son del mismo pliegue y \gJotroDos{} cuando son de otro, frente a $\approx\gJrandDos$ esperado para dos subconjuntos aleatorios de ese tamaño. \interp{} Los núcleos coinciden bastante entre semillas y pliegues, con poca dependencia del pliegue, y los mapas del centro de la figura~\ref{f10} repiten los dos lóbulos de la sección anterior. \interp{} La meseta sería un núcleo estable más una capa de electrodos redundantes, cercanos al núcleo y sin simetría ni sesgo propios; mover esa capa cambia poco el RE.
+
+\hip{} Si la capa flexible es redundante, quitarla no debería subir el RE de forma notable y permitiría fijar un $K$ menor con el mismo núcleo. No se evaluó.
+
 \section{Limitaciones}
 \begin{itemize}[itemsep=0.2em]
 \item Una sola geometría (Utah-2002); falta repetir con Utah-10-03-02.
 \item El layout de 192 electrodos no es simétrico respecto a $z\to-z$ ni a la inversión puntual; esos índices no se interpretan.
 \item Los índices del nulo aleatorio son sensibles al agrupamiento de los electrodos. El test de giros lo controla solo para el espejo sagital; la rotación de $180^\circ$ y $m=2$ no tienen un nulo equivalente.
 \item Los individuos de 3 objetivos son aproximados.
+\item Los grupos de una misma corrida comparten individuos; las comparaciones entre meseta y pendiente usan la corrida como unidad. El ancho de la ventana (0.001) es una elección; la tabla~\ref{tabtol} muestra su efecto.
 \item La dirección anterior/izquierda no se verificó: los azimuts están en el marco propio.
 \end{itemize}
 
 \section{Conclusión}
-\ev{} Los individuos de menor RE comparten una forma (dos lóbulos laterales a la altura del corazón, cerca del corazón, con $m=2$ destacado) aunque no compartan electrodos. \interp{} Hay simetría de orden 2 aproximada y simetría especular parcial y desplazada hacia un lado, no una simetría especular limpia. \hip{} Para fijarlo: repetir con otra geometría, comparar con las posiciones del método híbrido y construir un nulo para la rotación de $180^\circ$ que controle el agrupamiento.
+\ev{} Los individuos de menor RE comparten una forma (dos lóbulos laterales a la altura del corazón, cerca del corazón, con $m=2$ destacado) aunque no compartan electrodos. \interp{} Hay simetría de orden 2 aproximada y simetría especular parcial y desplazada hacia un lado, no una simetría especular limpia. \ev{} Los individuos de RE casi igual forman cadenas casi anidadas con un núcleo común (la forma de dos lóbulos y el desbalance) y una capa flexible cercana al núcleo. \hip{} Para fijarlo: repetir con otra geometría, comparar con las posiciones del método híbrido y construir un nulo para la rotación de $180^\circ$ que controle el agrupamiento.
 
 \end{document}
