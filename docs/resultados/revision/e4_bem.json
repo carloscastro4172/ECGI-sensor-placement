@@ -1,0 +1,91 @@
+{
+  "bempp_cl_version": "0.4.2",
+  "sha256": {
+    "script": "eab201be6aad08277975fdaccc83c2e7f9ea3fea054887532825f4d275b3f6c6",
+    "cage": "38683b54025109e9a184d0a98a90b85a5c3ee6c7137f45407a7bcaac0a182b04",
+    "tank": "8c887b875caef8f5f0bba6e137509e96d7632447bb0fdc180cbc50471d28dcea",
+    "medida": "c49f975180af1b385b8ee8e13b027f66483e2e7f005a606c4ef4b18a9095d28d"
+  },
+  "formulacion": "capa simple P1 Galerkin, normales salientes, salto interior +I/2 + K', sin normalización",
+  "esferas": [
+    {
+      "nodes": 162,
+      "faces": 320,
+      "error_l0": 0.000516081687687242,
+      "error_l1": 0.0017914420183829,
+      "referencia": {
+        "l0": 0.00052,
+        "l1": 0.0018
+      },
+      "pasa": true
+    },
+    {
+      "nodes": 642,
+      "faces": 1280,
+      "error_l0": 0.00014989522037600622,
+      "error_l1": 0.00042351814239736707,
+      "referencia": {
+        "l0": 0.00015,
+        "l1": 0.00042
+      },
+      "pasa": true
+    },
+    {
+      "nodes": 2562,
+      "faces": 5120,
+      "error_l0": 3.968575373503036e-05,
+      "error_l1": 9.894248758827689e-05,
+      "referencia": {
+        "l0": 4e-05,
+        "l1": 9.9e-05
+      },
+      "pasa": true
+    }
+  ],
+  "mallas": {
+    "cage": {
+      "nodos": 599,
+      "caras": 1194
+    },
+    "tanque": {
+      "nodos": 771,
+      "caras": 1538
+    },
+    "electrodos": 192,
+    "distancia_maxima": 0.0
+  },
+  "metricas": {
+    "frobenius_relativo": 0.11044726458737752,
+    "pearson_mediana_filas": 0.9896407822255459,
+    "max_diferencia": 0.007012371303974824,
+    "max_medida": 0.045641555782551635,
+    "sumas_filas_medida": [
+      0.999999999999999,
+      1.0000000000000007
+    ],
+    "sumas_filas_independiente": [
+      0.9983325340596716,
+      1.001196279440843
+    ]
+  },
+  "runs": {
+    "Control/3": {
+      "medida": 0.9943792500622068,
+      "independiente": 0.994546766758504
+    },
+    "I1/9": {
+      "medida": 0.9952315209730167,
+      "independiente": 0.9951674659524264
+    },
+    "I2/19": {
+      "medida": 0.995205248071567,
+      "independiente": 0.9951011534723434
+    },
+    "I3/27": {
+      "medida": 0.9966144526074497,
+      "independiente": 0.9966516454556249
+    }
+  },
+  "estado": "completado",
+  "tiempo_segundos": 39.759301015990786
+}
