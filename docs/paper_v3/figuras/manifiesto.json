@@ -1,0 +1,88 @@
+{
+  "F2_geosel": {
+    "script": "tools/figuras_geosel_v3.py",
+    "fuentes_sha256": {
+      "Dataset/Utah-2002-05-15/Meshes/tank_771_closed.mat": "8c887b875caef8f5f0bba6e137509e96d7632447bb0fdc180cbc50471d28dcea",
+      "Dataset/Utah-2002-05-15/Meshes/tank_192.mat": "d42990d7766889e41bf1a6077a21348bc11dab45e55c9957cafbcd7dd516e661",
+      "Dataset/Utah-2002-05-15/Meshes/cage.mat": "38683b54025109e9a184d0a98a90b85a5c3ee6c7137f45407a7bcaac0a182b04",
+      "Dataset/Utah-2002-05-15/Forward_Transforms/BEM_forward_transformation_measured_surface.mat": "c49f975180af1b385b8ee8e13b027f66483e2e7f005a606c4ef4b18a9095d28d",
+      "docs/resultados/comparacion_completa.json": "3129f3b54541f3b56105fed82282c6d549092fe51cdf3a03023fc40479564029"
+    },
+    "parametros_y_cifras": {
+      "K": 32,
+      "semilla": 0,
+      "regla_celda": "mayor número de candidatos; empate por menor índice de centro",
+      "celda": 5,
+      "centro": 7,
+      "candidatos": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        18,
+        19,
+        20,
+        186,
+        187,
+        188
+      ],
+      "elegido": 4,
+      "ganancia_elegida": 0.6202760603450967,
+      "indices_hibrido": [
+        4,
+        15,
+        21,
+        24,
+        38,
+        41,
+        51,
+        57,
+        60,
+        61,
+        65,
+        73,
+        80,
+        88,
+        96,
+        98,
+        108,
+        114,
+        118,
+        120,
+        122,
+        125,
+        141,
+        144,
+        147,
+        151,
+        163,
+        166,
+        168,
+        180,
+        183,
+        190
+      ],
+      "lambda0": 0.004560992210938755
+    }
+  },
+  "F6_calibracion_compacta": {
+    "script": "tools/figuras_geosel_v3.py",
+    "fuentes_sha256": {
+      "docs/resultados/revision/e3_calibracion.json": "ffd9491ad23a1b21d32dad362c034e8aa4b18548bdcf6c23da68dbaab2491d21"
+    },
+    "parametros_y_cifras": {
+      "grupo": "I1",
+      "K": 32,
+      "semilla": 0,
+      "niveles": [
+        50,
+        90,
+        95
+      ],
+      "estimador": "media_runs",
+      "intervalos": "IC95 bootstrap por run"
+    }
+  }
+}

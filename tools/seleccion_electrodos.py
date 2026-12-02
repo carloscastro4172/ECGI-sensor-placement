@@ -71,6 +71,20 @@ def voronoi(A, K, D, seed=None, **_):
     return np.sort(_centros_farthest_point(np.asarray(D, float), K))
 
 
+def asignacion_voronoi(D, K):
+    """Celdas de Voronoi geodésicas: centros en orden de elección y dueño de cada electrodo.
+
+    Devuelve (centros, dueno): centros es la lista c_1..c_K (orden de elección) y
+    dueno[i] = t indica que el electrodo i pertenece a la celda de centros[t].
+    Desempate: centro elegido antes (np.argmin toma el primer mínimo).
+    """
+    D = np.asarray(D, float)
+    _validar(D.shape[0], K)
+    centros = _centros_farthest_point(D, K)
+    dueno = np.argmin(D[:, centros], axis=1)
+    return centros, dueno
+
+
 def _ganancias_dopt(M, A_candidatos):
     """log(1 + a^T M^{-1} a) para cada fila, usando Cholesky (sin inversa explícita)."""
     L = cholesky(M, lower=True)
@@ -145,13 +159,10 @@ def hibrido(A, K, D, seed=None, lambda0=1.0, **_):
     _validar(n, K)
     if lambda0 <= 0:
         raise ValueError('lambda0 debe ser positivo')
-    centros = _centros_farthest_point(D, K)
+    centros, dueno = asignacion_voronoi(D, K)
     sub = D[np.ix_(centros, centros)] + np.where(np.eye(K, dtype=bool), np.inf, 0.0)
     if np.any(sub == 0):
         raise ValueError('centros duplicados (distancia cero entre electrodos distintos)')
-    # celda: centro más cercano; en empate gana el centro elegido antes (orden de `centros`)
-    dist_centros = D[:, centros]
-    dueno = np.argmin(dist_centros, axis=1)  # np.argmin toma el primer mínimo = centro más antiguo
     M = lambda0 * np.eye(m)
     elegidos = []
     for t, c in enumerate(centros):
