@@ -21,7 +21,9 @@ Estado: **registrado antes de observar resultados**. Extensión posterior al pro
 
     λ_com(f) = argmin_{λ ∈ lambda_malla}  (1/3) Σ_{g ∈ T_f}  RE_g(λ),
 
-donde RE_g(λ) es el RE medio por instante del grupo g, reconstruyendo con el arreglo completo (K = 192) y λ. Solo se usan los grupos de T_f. El grupo de prueba f no interviene en ningún paso.
+donde RE_g(λ) = ‖X̂_g(λ) − X_g‖_F / ‖X_g‖_F es el error relativo de Frobenius sobre la matriz completa del grupo g (todos sus instantes), con X̂_g reconstruida con el arreglo completo (K = 192) y λ. Es exactamente la regla de `tools/utah2002_protocolo.py::elegir_lambda_grupos` aplicada al arreglo completo. Solo se usan los grupos de T_f. El grupo de prueba f no interviene en ningún paso.
+
+**Erratum (registrado antes de observar resultados de A).** La versión inicial de este protocolo definía RE_g como «RE medio por instante». Eso no coincide con la regla congelada del protocolo original; la definición correcta es la de Frobenius sobre el grupo, como arriba. La métrica de comparación (RE de Frobenius por grupo de prueba y CC mediana por instante) no cambia.
 
 Se aplica λ_com(f) a todas las selecciones del pliegue f (todos los métodos, K y semillas).
 
