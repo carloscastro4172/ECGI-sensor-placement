@@ -1,0 +1,111 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-noindentfirst,es-nosectiondot,es-tabla]{babel}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[labelfont=bf,font=small,labelsep=period]{caption}
+\usepackage[hidelinks]{hyperref}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{enumitem}
+\usepackage{float}
+
+\input{cifras_simetria.tex}
+
+% Etiquetas de evidencia (convención del proyecto)
+\newcommand{\ev}{\textbf{\textcolor[HTML]{0072B2}{[Evidencia]}}}
+\newcommand{\interp}{\textbf{\textcolor[HTML]{9a6a00}{[Interpretación]}}}
+\newcommand{\hip}{\textbf{\textcolor[HTML]{D55E00}{[Hipótesis]}}}
+\newcommand{\fig}[2]{\includegraphics[width=\linewidth]{figuras/#1.pdf}}
+
+\title{Geometría de los individuos de menor RE del hall of fame:\\ ¿hay simetría en la selección de electrodos?}
+\author{Proyecto ECGI-sensor-placement --- NSGA-II sobre Utah-2002}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Se analiza la geometría de los electrodos elegidos por NSGA-II (192 candidatos del tanque Utah-2002) en el individuo de menor RE de entrenamiento de cada corrida: 20 individuos con 2 objetivos y 20 con 3 objetivos (5 semillas $\times$ 4 pliegues). Cada índice se compara con un nulo de subconjuntos aleatorios del mismo $K$ sobre los mismos 192 electrodos. Los individuos \emph{no} comparten los mismos electrodos entre semillas, pero sí una forma: dos lóbulos laterales, aproximadamente opuestos, a la altura del corazón, con un armónico circular de orden 2 por encima del nulo en \cifnMdos{} de 20 individuos de 2 objetivos. La simetría especular respecto al plano propio del layout es moderada y no concluyente, y el conjunto muestra además un desbalance hacia un lado. No se encontró un plano de simetría claro.
+\end{abstract}
+
+\section{Datos y selección}
+\begin{itemize}[itemsep=0.2em]
+\item Corridas NSGA-II guardadas en \texttt{docs/resultados/nsga2\_historia/} (variantes \texttt{2obj}: RE y $K$; \texttt{3obj}: RE, RE con pérdida de electrodos y $K$). Cuatro pliegues (prueba: Control, I1, I2, I3) y cinco semillas.
+\item De cada corrida se toma el individuo con \textbf{menor RE de entrenamiento} (rango \cifREmin--\cifREmax). Su $K$ va de \cifKmin{} a \cifKmaxDos{} en 2 objetivos y de \cifKminTres{} a \cifKmax{} en 3 objetivos.
+\item \ev{} En 2 objetivos el hall of fame coincide con los no dominados de la población final, y el de menor RE está en ese conjunto. \interp{} En 3 objetivos el hall of fame completo no se guardó (NSGA-II descartó por crowding individuos del frente), así que esos 20 individuos son \emph{aproximados}: el de menor RE de la población final.
+\item Geometría: \texttt{tank\_192.mat} (192 electrodos) y \texttt{cage.mat} (599 nodos). Los valores de este informe se generan con \texttt{tools/analisis\_simetria\_hof.py} y \texttt{tools/figuras\_simetria.py}.
+\end{itemize}
+
+\section{Método}
+\paragraph{Marco de referencia.} El origen es el centroide de la jaula epicárdica y el eje $z$ su eje largo (PCA). El azimut $\theta$ se mide en el plano perpendicular; $\theta=0$ apunta a $+e_1$. No se verificó cuál dirección es anterior o izquierda, así que todo se expresa en este marco propio.
+
+\paragraph{Emparejamiento.} Para cada transformación (espejo respecto a un plano que contiene $z$ con normal a ángulo $\varphi$, espejo $z\to-z$, inversión puntual y rotación de $180^\circ$) la pareja de un electrodo es el vecino más cercano de su imagen entre los 192. La distancia a esa pareja mide cuánto cumple el propio layout la simetría (residuo medio: plano de $\varphi=\cifPhiLayout^\circ$, \cifResSag{} mm; rotación de $180^\circ$, \cifResRot{} mm; $z\to-z$, \cifResTrans{} mm; puntual, \cifResPunt{} mm). Los índices cuyo layout se aparta demasiado ($>25$ mm) se marcan con $\dagger$ y no se interpretan.
+
+\paragraph{Índices.} (i) Fracción de electrodos del individuo cuya imagen también está en el individuo, para cada transformación; (ii) amplitud del armónico circular $m=1..4$, $|\langle e^{im\theta}\rangle|$; (iii) descriptores: distancia media al corazón, desplazamiento del centroide, fracción en un lado del plano y mayor hueco en azimut.
+
+\paragraph{Nulos.} (a) 2000 subconjuntos aleatorios del mismo $K$ (percentil observado frente a ellos), que descuentan la asimetría propia del layout. (b) Para el plano espejo, el mismo individuo girado un ángulo aleatorio alrededor de $z$ (500 giros), que conserva su forma y su agrupamiento y solo cambia su orientación respecto al plano; $p$ es la fracción de giros igual o más simétricos. \interp{} El nulo (b) es el más exigente, porque el nulo (a) puede dar índices altos a conjuntos simplemente agrupados.
+
+\section{Resultados}
+
+\subsection{Los electrodos forman dos lóbulos laterales}
+\begin{figure}[H]\centering\fig{f1_consenso}{}
+\caption{Frecuencia con que cada electrodo aparece en los 20 individuos, sobre el cilindro desenrollado (azimut y altura). Gris: nunca elegido. Línea negra: eje del armónico $m=2$ (\cifEjeDosDos$^\circ$ en 2 objetivos, \cifEjeDosTres$^\circ$ en 3). Línea discontinua: plano espejo del layout ($\theta=\pm90^\circ$).}\label{f1}
+\end{figure}
+\ev{} La figura~\ref{f1} muestra, en ambas variantes, dos bandas oscuras (electrodos casi siempre elegidos) a cada lado del azimut, entre $z\approx-60$ y $z\approx+60$ mm, y casi ningún electrodo elegido en las filas inferiores. El patrón de 2 y 3 objetivos es muy parecido. Los descriptores confirman que los individuos están más cerca del corazón y con el centroide más centrado que \emph{todos} los 2000 subconjuntos aleatorios (percentil 0 en los 20 individuos de 2 objetivos).
+
+\begin{figure}[H]\centering\fig{f2_rosa}{}
+\caption{Tasa de selección por sector de $30^\circ$ de azimut (elegidos entre disponibles, media de 20 individuos). Banda gris: 5--95\,\% del nulo aleatorio con los mismos $K$. Los pétalos fuera de la banda marcan sectores sobre- o sub-representados; $0^\circ$ apunta a $+e_1$.}\label{f2}
+\end{figure}
+\ev{} En la figura~\ref{f2} los pétalos más largos, por encima del nulo, quedan en direcciones laterales opuestas (alrededor de $135^\circ$ y $225^\circ$ y hacia $90^\circ$), y otros sectores quedan dentro o por debajo de la banda. Se normaliza por electrodos disponibles, así que la forma no viene de la densidad del layout.
+
+\subsection{Simetría de orden 2 y espectro armónico}
+\begin{figure}[H]\centering\includegraphics[width=0.72\linewidth]{figuras/f5_armonicos.pdf}
+\caption{Amplitud del armónico circular de cada individuo (20 por variante) frente al nulo aleatorio con $K$ igual a la mediana. En 3 objetivos algunos $K$ son mayores, por lo que su nulo propio queda algo más abajo; la tabla~\ref{tab} usa el percentil con el $K$ de cada individuo.}\label{f5}
+\end{figure}
+\ev{} El armónico $m=2$ supera el percentil 95 del nulo en \cifnMdos{} de 20 individuos de 2 objetivos; $m=1$ solo en \cifnMuno{}, $m=3$ en ninguno y $m=4$ en \cifnMcuatro{} (figura~\ref{f5}, tabla~\ref{tab}). \interp{} Un solo agrupamiento de electrodos elevaría también $m=1$; que $m=2$ destaque y $m=1$ no, apunta a dos concentraciones opuestas, no a una. \hip{} Dos lóbulos opuestos concuerdan con un campo dipolar visto desde el torso; no se ha puesto a prueba.
+
+\subsection{Simetría especular: moderada, sin plano claro}
+\begin{figure}[H]\centering\fig{f3_espejo}{}
+\caption{Consenso (izquierda), su imagen especular (centro) y su diferencia (derecha, divergente centrada en 0; gris: electrodos sin pareja válida o nunca elegidos). Arriba: plano del layout ($\varphi=0^\circ$). Abajo: mejor plano entre los que el layout cumple.}\label{f3}
+\end{figure}
+\begin{figure}[H]\centering\fig{f4_correlacion}{}
+\caption{(a, b) Frecuencia de cada electrodo frente a la de su imagen (con un jitter de $\pm0.012$ solo visual): espejo respecto al plano del layout y rotación de $180^\circ$; diagonal = simetría perfecta. (c) Correlación $r$ en función del ángulo $\varphi$ del plano. Círculos huecos: planos que el layout cumple poco (menos de 75\,\% de electrodos con pareja a $\le25$ mm).}\label{f4}
+\end{figure}
+\ev{} Entre el consenso y su imagen especular respecto al plano del layout la correlación es $r=\cifrLayout$ ($n=189$ pares); con la rotación de $180^\circ$ es $r=\cifrRotCiento$. Solo cuatro planos ($\varphi=0^\circ, 5^\circ, 90^\circ, 170^\circ$) tienen al menos 75\,\% de electrodos con pareja; el mejor, $\varphi=\cifPhiEstrella^\circ$, da $r=\cifrPhiEstrella$. El pico aislado de $r$ cerca de $50^\circ$ (figura~\ref{f4}c) descansa en poco más de la mitad de los electrodos y no se interpreta. \interp{} La imagen especular reproduce el consenso solo en parte (figura~\ref{f3}, columna derecha: hay zonas claramente positivas y negativas), y ningún plano destaca.
+
+\subsection{Frente al nulo estricto (giros)}
+\begin{figure}[H]\centering\fig{f6_giros}{}
+\caption{Izquierda: distancia chamfer al espejo de un individuo representativo girado 2000 veces al azar; la línea azul es el valor observado. Derecha: $p$ empírica de los 20 individuos por variante (línea discontinua: 0.05).}\label{f6}
+\end{figure}
+\ev{} Respecto al plano del layout, solo \cifpRotDos{} de 20 individuos de 2 objetivos y \cifpRotTres{} de 20 de 3 objetivos tienen $p<0.05$ (figura~\ref{f6}). Cuando se deja libre el plano de cada individuo, \cifnSagMax{} de 20 superan el percentil 95 del nulo aleatorio, pero ese índice es el más expuesto al agrupamiento y se deja como referencia.
+
+\subsection{Vista de conjunto}
+\begin{figure}[H]\centering\fig{f7_percentiles}{}
+\caption{Percentil de cada índice de cada individuo frente a su nulo aleatorio (banda gris: 5--95\,\%). Círculo: 2 objetivos; cuadrado: 3 objetivos; gris con $\dagger$: layout poco simétrico para esa transformación.}\label{f7}
+\end{figure}
+\begin{table}[H]\centering\small
+\caption{Resumen por índice. Observado: media de los 20 individuos de 2 objetivos. Percentil: medio frente al nulo aleatorio. $n_{<5}/n_{>95}$: individuos de 2 objetivos por debajo del percentil 5 y por encima del 95. $\dagger$: el layout cumple poco esa simetría.}\label{tab}
+\input{tabla_resumen.tex}
+\end{table}
+\ev{} Los individuos tienen menos electrodos en el lado $+$normal del plano del layout que el nulo (percentil bajo 5 en \cifnLado{} de 20) y dejan un hueco en azimut mayor que el nulo (\cifnHueco{} de 20 por encima del percentil 95). \interp{} La selección está desplazada hacia un lado: la simetría izquierda/derecha no es completa aunque haya dos lóbulos.
+
+\section{Limitaciones}
+\begin{itemize}[itemsep=0.2em]
+\item Una sola geometría (Utah-2002); falta repetir con Utah-10-03-02.
+\item El layout de 192 electrodos no es simétrico respecto a $z\to-z$ ni a la inversión puntual; esos índices no se interpretan.
+\item Los índices del nulo aleatorio son sensibles al agrupamiento de los electrodos. El test de giros lo controla solo para el espejo sagital; la rotación de $180^\circ$ y $m=2$ no tienen un nulo equivalente.
+\item Los individuos de 3 objetivos son aproximados.
+\item La dirección anterior/izquierda no se verificó: los azimuts están en el marco propio.
+\end{itemize}
+
+\section{Conclusión}
+\ev{} Los individuos de menor RE comparten una forma (dos lóbulos laterales a la altura del corazón, cerca del corazón, con $m=2$ destacado) aunque no compartan electrodos. \interp{} Hay simetría de orden 2 aproximada y simetría especular parcial y desplazada hacia un lado, no una simetría especular limpia. \hip{} Para fijarlo: repetir con otra geometría, comparar con las posiciones del método híbrido y construir un nulo para la rotación de $180^\circ$ que controle el agrupamiento.
+
+\end{document}
