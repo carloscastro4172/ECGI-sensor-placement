@@ -99,9 +99,9 @@ def figuras(resumen, selecciones, root):
     fig.savefig(destino / 'rendimiento_vs_K.png', dpi=150)
     plt.close(fig)
     pts = np.asarray(load_geometria(root)['tank_192']['pts'], float).T
-    fig = plt.figure(figsize=(16, 4))
+    fig = plt.figure(figsize=(10, 9))
     for i, metodo in enumerate(P.METODOS, 1):
-        ax = fig.add_subplot(1, 4, i, projection='3d')
+        ax = fig.add_subplot(2, 2, i, projection='3d')
         s = selecciones[metodo, 32, 0][0]
         ax.scatter(*pts.T, s=5, color='lightgray')
         ax.scatter(*pts[s].T, s=14, color='tab:red')

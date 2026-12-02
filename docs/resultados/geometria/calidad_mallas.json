@@ -1,0 +1,18 @@
+{
+  "torso": {
+    "metrica": "gamma (gmsh)",
+    "minimo": 0.18782423431518253,
+    "media": 0.8320042053421618,
+    "triangulos": 1538,
+    "nodos": 771,
+    "calculado_con": "gmsh 4.15.2"
+  },
+  "jaula": {
+    "metrica": "gamma (gmsh)",
+    "minimo": 0.1389152378034624,
+    "media": 0.8315647196499667,
+    "triangulos": 1194,
+    "nodos": 599,
+    "calculado_con": "gmsh 4.15.2"
+  }
+}

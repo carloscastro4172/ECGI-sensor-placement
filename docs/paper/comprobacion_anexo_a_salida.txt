@@ -1,0 +1,4 @@
+ganancia de a sobre el vacío: 1.205882 = 41/34 = 1.205882; a^T C a = 33.000000 = 33
+ganancia de a tras añadir b:  1.268519 = 137/108 = 1.268519; a^T C_b a = 32.750000 = 131/4 = 32.750000
+violación de submodularidad (ganancia tras b mayor que sobre el vacío): True
+OK

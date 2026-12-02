@@ -8,9 +8,9 @@ Sea $A\in\mathbb R^{192\times599}$ la matriz de transferencia y, para cada insta
 \begin{algoritmo}{1}{Validación directa de un run.}
 \label{alg:directo}
 \item Cargar $y$ (192 canales $\times$ $T$ frames) y $x$ (599 $\times$ $T$) del run.
-\item Calcular $\hat y=Ax$ y el escalar óptimo $\alpha=\langle\hat y,y\rangle/\langle\hat y,\hat y\rangle$.
+\item Calcular $\hat y=Ax$ y el escalar óptimo $\beta=\langle\hat y,y\rangle/\langle\hat y,\hat y\rangle$.
 \item Para cada instante $t$, calcular la correlación espacial entre $y_{\cdot t}$ y $\hat y_{\cdot t}$ ignorando canales constantes; reportar su mediana.
-\item Reportar el error relativo $\norm{y-\hat y}/\norm{y}$ y el error con escala $\norm{y-\alpha\hat y}/\norm{y}$.
+\item Reportar el error relativo $\norm{y-\hat y}/\norm{y}$ y el error con escala $\norm{y-\beta\hat y}/\norm{y}$.
 \item Control: repetir el paso 3 con las columnas de $x$ permutadas con semilla fija $42$; reportar la mediana.
 \end{algoritmo}
 
@@ -25,34 +25,61 @@ Calculamos $\hat x_\lambda$ con la descomposición en valores singulares $A_S=U\
 
 \begin{algoritmo}{2}{Selección de $\lambda$ por validación interna.}
 \label{alg:lambda}
-\item Malla $\Lambda=\mathrm{logspace}(-10,1,67)$, fija para todos los métodos y valores de $K$.
+\item Malla $\mathcal L=\mathrm{logspace}(-10,1,67)$, fija para todos los métodos y valores de $K$.
 \item Para cada grupo de entrenamiento externo $v$, calcular el error relativo $\mathrm{RE}_v(\lambda)=\norm{\hat X_\lambda-X_v}/\norm{X_v}$ con $\hat X_\lambda$ obtenido de (\ref{eq:tikhonov-m}) y los datos del grupo $v$.
-\item Elegir $\lambda^\star=\arg\min_{\lambda\in\Lambda}\frac{1}{|\mathcal V|}\sum_{v\in\mathcal V}\mathrm{RE}_v(\lambda)$, donde $\mathcal V$ son los grupos de entrenamiento externos del pliegue. En caso de empate se toma el menor $\lambda$.
-\item Reportar si $\lambda^\star$ coincide con el extremo inferior de $\Lambda$.
+\item Elegir $\lambda^\star=\arg\min_{\lambda\in\mathcal L}\frac{1}{|\mathcal V|}\sum_{v\in\mathcal V}\mathrm{RE}_v(\lambda)$, donde $\mathcal V$ son los grupos de entrenamiento externos del pliegue. En caso de empate se toma el menor $\lambda$.
+\item Reportar si $\lambda^\star$ coincide con el extremo inferior de $\mathcal L$.
 \end{algoritmo}
 
 \subsection{Criterios de selección de electrodos}
 
-El universo de selección son los 192 electrodos del torso. Los selectores solo reciben $A$, la distancia geodésica $D\in\mathbb R^{192\times192}$ entre electrodos sobre la malla cerrada del tanque, el número $K$ y una semilla. No reciben señales ni etiquetas de grupo. El parámetro $\lambda_0$ del criterio D-óptimo es la energía media por sensor, $\lambda_0=\norm{A}_F^2/192$; es un parámetro distinto de $\lambda$ y no se ajusta con datos.
+El universo de selección son los 192 electrodos del torso. Los selectores sin datos reciben $A$, la distancia geodésica $D\in\mathbb R^{192\times192}$ entre electrodos sobre la malla cerrada del tanque, el número $K$ y una semilla; no reciben señales ni etiquetas de grupo. NSGA-II recibe además señales de los grupos de entrenamiento externo, nunca del grupo de prueba. El parámetro $\lambda_0$ del criterio D-óptimo es la energía media por sensor, $\lambda_0=\norm{A}_F^2/192$; es un parámetro distinto de $\lambda$ y no se ajusta con datos.
 
 \begin{algoritmo}{3}{Selectores de electrodos. Mismo contrato: entrada $(A,D,K,\text{semilla})$, salida $S\subseteq\{1,\dots,192\}$ con $|S|=K$.}
 \label{alg:selectores}
 \item \textbf{Aleatorio.} Muestrear $K$ electrodos sin reemplazo con generador de semilla fija. Se usan 20 semillas (0--19) y se promedian sobre ellas.
-\item \textbf{Voronoi geométrico (k-centros).} Elegir como primer centro $c_1=\arg\min_i\sum_j D_{ij}$ (medoide global). Para $t=2,\dots,K$, elegir $c_t=\arg\max_i \min_{s<t}D_{i c_s}$ entre los no elegidos. Salida: $\{c_1,\dots,c_K\}$.
-\item \textbf{D-óptimo voraz.} Inicializar $M=\lambda_0 I$. Para $t=1,\dots,K$: calcular $g_i=\log(1+a_i^\T M^{-1}a_i)$ mediante factorización de Cholesky de $M$ (sin inversa explícita), excluir los ya elegidos, elegir $i_t=\arg\max g_i$ y actualizar $M\leftarrow M+a_{i_t}a_{i_t}^\T$. Este paso maximiza en cada iteración la ganancia marginal de $\log\det(\lambda_0 I+A_S^\T A_S)$.
-\item \textbf{Híbrido (Voronoi + D-óptimo por celda).} (a) Obtener los centros $c_1,\dots,c_K$ del paso 2 en orden de elección. (b) Asignar cada electrodo al centro más cercano en $D$; en empate, gana el centro elegido antes. Cada celda contiene a su centro, así que ninguna es vacía. (c) Para $t=1,\dots,K$, en ese orden, elegir de la celda de $c_t$ el electrodo de mayor ganancia $g_i$ dado $M$, que ya incluye los electrodos elegidos en celdas anteriores. Empate: índice menor. Resultado: exactamente un electrodo por celda.
+\item \textbf{Voronoi geométrico (k-centros).} Elegir como primer centro $c_1=\arg\min_i\sum_j D_{ij}$ (medoide global). Para $t=2,\dots,K$, elegir $c_t=\arg\max_i \min_{\ell<t}D_{i c_\ell}$ entre los no elegidos. Salida: $\{c_1,\dots,c_K\}$.
+\item \textbf{D-óptimo voraz.} Inicializar $G=\lambda_0 I$. Para $t=1,\dots,K$: calcular $g_i=\log(1+a_i^\T G^{-1}a_i)$ mediante factorización de Cholesky de $G$ (sin inversa explícita), excluir los ya elegidos, elegir $i_t=\arg\max g_i$ y actualizar $G\leftarrow G+a_{i_t}a_{i_t}^\T$. Este paso maximiza en cada iteración la ganancia marginal de $\log\det(\lambda_0 I+A_S^\T A_S)$.
+\item \textbf{Híbrido (Voronoi + D-óptimo por celda).} (a) Obtener los centros $c_1,\dots,c_K$ del paso 2 en orden de elección. (b) Asignar cada electrodo al centro más cercano en $D$; en empate, gana el centro elegido antes. Cada celda contiene a su centro, así que ninguna es vacía. (c) Para $t=1,\dots,K$, en ese orden, elegir de la celda de $c_t$ el electrodo de mayor ganancia $g_i$ dado $G$, que ya incluye los electrodos elegidos en celdas anteriores. Empate: índice menor. Resultado: exactamente un electrodo por celda.
 \end{algoritmo}
 
-\paragraph{Garantías.} Para el D-óptimo, la función de conjunto $f(S)=\log\det(\lambda_0 I+A_S^\T A_S)-\log\det(\lambda_0 I)$ es monótona y submodular (Proposición~\ref{prop:logdet}); el greedy cumple la cota $1-1/e$ de Nemhauser \cite{nemhauser} respecto al óptimo de cardinalidad $K$. La traza de la covarianza posterior no es submodular en general (Proposición~\ref{prop:traza}), así que no se aplica la misma garantía a ese criterio.
+\noindent\textbf{Garantías.} Para el D-óptimo, la función de conjunto $f(S)=\log\det(\lambda_0 I+A_S^\T A_S)-\log\det(\lambda_0 I)$ es monótona y submodular (Proposición~\ref{prop:logdet}); el greedy cumple la cota $1-1/e$ de Nemhauser \cite{nemhauser} respecto al óptimo de cardinalidad $K$. La traza de la covarianza posterior no es submodular en general (Proposición~\ref{prop:traza}), así que no se aplica la misma garantía a ese criterio.
+
+\subsection{Selección con datos de entrenamiento (NSGA-II)}
+
+NSGA-II \cite{deb} representa cada subconjunto mediante un genoma binario de 192 bits y minimiza el RE medio de entrenamiento y el número de electrodos. Para cada candidato, $\lambda$ se elige con los grupos de entrenamiento. La población de 100 individuos incluye las soluciones de Voronoi, D-óptimo e híbrido para $K=16,32,64,96$; se ejecutan 300 generaciones con semillas 0--4. En cada pliegue se selecciona, para un presupuesto fijado $K$, el individuo del frente con menor RE de entrenamiento entre los que usan como máximo $K$ electrodos. La variante de tres objetivos añade como tercer objetivo el RE de entrenamiento bajo pérdida aleatoria del 20\,\% (cinco patrones de pérdida fijos), con $\lambda$ fijado para el conjunto intacto. En prueba se usan 20 patrones de pérdida aleatoria nuevos y la pérdida informativa.
+
+Para estudiar la densidad de sensores, una variante de Tikhonov minimiza $\lVert W^{1/2}(A_Sx-y_S)\rVert^2+\lambda\lVert x\rVert^2$. Los pesos, calculados sin señales y normalizados a media uno, usan el área de Voronoi geodésica o el cuadrado de la distancia media a los cuatro vecinos más próximos del subconjunto. $\lambda$ se elige con entrenamiento.
+
+\subsection{Validación geométrica de los subconjuntos}
+\label{sec:geometria}
+
+Este análisis mide la geometría de los subconjuntos sobre la malla cerrada del torso, con 771 nodos $v$ y 1538 triángulos. No usa datos de prueba ni reentrena ningún modelo. Las distancias $d(v,s)$ son geodésicas, medidas sobre las aristas de la malla y expresadas en milímetros, donde $s$ es un electrodo del subconjunto $S$ seleccionado.
+
+Las métricas primarias son:
+\begin{itemize}[itemsep=0.2em]
+  \item \textbf{Cobertura media:} $\bar d(S)=\frac{1}{771}\sum_{v}\min_{s\in S}d(v,s)$.
+  \item \textbf{Fill distance:} $\max_{v}\min_{s\in S}d(v,s)$, la mayor distancia de un nodo del torso a su electrodo más cercano.
+  \item \textbf{Distancia de forma:} $\lVert \hat C_S-\hat C_{\mathrm{all}}\rVert_F$, donde $\hat C_S$ es la covarianza 3D de las posiciones de $S$ dividida por su traza, $\hat C_{\mathrm{all}}$ la misma cantidad para los 192 electrodos y $\lVert\cdot\rVert_F$ la norma de Frobenius. Mide si $S$ reparte los electrodos con la forma del conjunto completo.
+\end{itemize}
+La cobertura a radio $r$ es la fracción de nodos con $\min_{s\in S}d(v,s)\le r$, con $r$ igual al 10\,\% del diámetro geodésico del torso. Las métricas secundarias son la separación mínima entre electrodos, la distancia media al vecino más cercano, el coeficiente de variación de las áreas de las celdas de Voronoi geodésicas, la fidelidad de distancias (distancia de Wasserstein-1 entre las distancias entre pares de $S$ y las de los 192 electrodos, dividida por la media de estas últimas) y el volumen relativo de la envolvente convexa.
+
+El análisis comprende 129 unidades: 20 subconjuntos aleatorios (semillas 0--19), 20 de NSGA-II (5 semillas $\times$ 4 pliegues de prueba) y Voronoi, D-óptimo e híbrido, deterministas y con una unidad cada uno. Se evalúan $K\in\{16,32,64\}$. Los intervalos son bootstrap al 95\,\% con 10\,000 remuestreos sobre las unidades. Las unidades de NSGA-II comparten semilla o pliegue, así que los intervalos son indicativos y no se usan p-valores.
+
+Antes de calcular resultados se verifican cinco controles: (i) caso trivial, con fill distance nula si $S$ son los 771 nodos y distancia de forma nula si $S$ son los 192 electrodos; (ii) invariancia de todas las métricas a la permutación de las etiquetas de los electrodos; (iii) reproducibilidad de las selecciones de Voronoi, D-óptimo, híbrido y NSGA-II; (iv) control negativo, con $S$ formado por los 32 electrodos más cercanos, por distancia geodésica, al electrodo de índice 0 del tanque, que debe puntuar peor que el aleatorio; (v) control positivo, Voronoi geodésico, que debe tener menor fill distance que el aleatorio.
+
+La regla de decisión se fija antes de los resultados. Para $K=32$, NSGA-II es \emph{no comparable} con el híbrido si el límite inferior del IC95 de la razón NSGA-II/híbrido supera $1{,}10$ en alguna de las tres métricas primarias. Es \emph{comparable} si los tres intervalos caen dentro de $[0{,}90;1{,}10]$, e \emph{indeterminado} en cualquier otro caso. La misma regla se aplica a seis variantes de sensibilidad: radio del 5, 10 y 15\,\%, con distancia geodésica o euclídea.
+
+\noindent\textbf{Enmienda.} El primer control exigía que los métodos quedaran dentro del rango aleatorio. Falló con el híbrido, cuyo vecino medio ($61{,}0$ mm) queda fuera del rango aleatorio de $40{,}7$ a $56{,}7$ mm. Ese criterio no mide validez, porque un selector que reparte mejor debe quedar fuera del rango; por eso se sustituyó por los controles (iv) y (v). El cambio se hizo después de observar el fallo, y el registro completo está en \texttt{docs/plans/validacion\_geometria.md}.
 
 \subsection{Protocolo de evaluación}
 
-Los runs se agrupan en cuatro grupos (Control, I1, I2, I3). La evaluación es leave-one-group-out externo: en cada pliegue, un grupo es prueba y los otros tres son entrenamiento externo. La selección de electrodos no depende de los grupos, así que es común a todos los pliegues.
+Los runs se agrupan en cuatro grupos (Control, I1, I2, I3). La evaluación es leave-one-group-out externo: en cada pliegue, un grupo es prueba y los otros tres son entrenamiento externo. La selección sin datos es común a todos los pliegues; NSGA-II se ajusta por separado con los grupos de entrenamiento de cada pliegue.
 
 \begin{algoritmo}{4}{Evaluación de un pliegue externo $(\text{prueba}=g)$.}
 \label{alg:protocolo}
 \item Verificar por hash que el manifiesto de runs coincide con el dataset.
-\item Construir $S$ con el selector y $K$; calcular la factorización SVD de $A_S$ una vez.
+\item Construir $S$ con el selector y $K$ (con entrenamiento externo para NSGA-II); calcular la factorización SVD de $A_S$ una vez.
 \item Elegir $\lambda^\star$ con el Algoritmo~2 usando solo los grupos de entrenamiento externos.
 \item Reconstruir $\hat X=\hat X_{\lambda^\star}(Y_S)$ para todos los runs del grupo $g$, sin reajustar nada.
 \item Calcular RMSE, correlación espacial mediana (CC) y error relativo (RE), por run y agregados.
@@ -63,7 +90,7 @@ Las diferencias pareadas se calculan por pliegue y se reportan sin contrastes de
 
 \subsection{Red probabilística de 64 dimensiones}
 
-El modelo recibe por muestra las mediciones enmascaradas $\hat y_i=m_i\,y_i$ (con $m_i\in\{0,1\}$), la máscara $m$, las coordenadas $p_i\in\mathbb R^3$ de cada electrodo y la fracción $K/192$. Cada electrodo se codifica con un MLP compartido $6\to64\to64$ (SiLU). La representación agregada es $h=\frac{1}{\max(K,1)}\sum_i m_i\,\phi_i\in\mathbb R^{64}$, y un decodificador $65\to256\to256\to1198$ produce la media $\mu\in\mathbb R^{599}$ y $\ell_{\text{raw}}$. La log-varianza es $\ell=4\tanh(\ell_{\text{raw}}/4)$. Las pruebas unitarias verifican que los electrodos con $m_i=0$ no influyen en la salida (diferencia exactamente cero) y que la salida es invariante a permutaciones coherentes de valores, máscara y posiciones.
+El modelo recibe por muestra las mediciones enmascaradas $\hat y_i=m_i\,y_i$ (con $m_i\in\{0,1\}$), la máscara $m$, las coordenadas $p_i\in\mathbb R^3$ de cada electrodo y la fracción $K/192$. Cada electrodo se codifica con un MLP compartido $6\to64\to64$ (SiLU). La representación agregada es $g=\frac{1}{\max(K,1)}\sum_i m_i\,\phi_i\in\mathbb R^{64}$, y un decodificador $65\to256\to256\to1198$ produce la media $\mu\in\mathbb R^{599}$ y $\ell_{\text{raw}}$. La log-varianza es $\ell=4\tanh(\ell_{\text{raw}}/4)$. Las pruebas unitarias verifican que los electrodos con $m_i=0$ no influyen en la salida (diferencia exactamente cero) y que la salida es invariante a permutaciones coherentes de valores, máscara y posiciones.
 
 \begin{algoritmo}{5}{Entrenamiento en dos fases con media congelada.}
 \label{alg:red}
@@ -75,19 +102,19 @@ El modelo recibe por muestra las mediciones enmascaradas $\hat y_i=m_i\,y_i$ (co
 
 \subsection{Baseline gaussiano y calibración}
 
-El baseline es lineal gaussiano. Con prior $x\sim\mathcal N(\mu_x,\Sigma_x+\delta I)$ y ruido $\varepsilon\sim\mathcal N(0,\sigma^2I)$ sobre las medidas $y_S=A_Sx+\varepsilon$, la posterior tiene media y covarianza
+El baseline es lineal gaussiano. Con prior $x\sim\mathcal N(\mu_x,\Sigma_x+\delta I)$ y ruido $\varepsilon\sim\mathcal N(0,\nu^2I)$ sobre las medidas $y_S=A_Sx+\varepsilon$, la posterior tiene media y covarianza
 \begin{align}
-  \mu_{\text{post}}&=\mu_x+(\Sigma_x+\delta I)A_S^\T\big(A_S(\Sigma_x+\delta I)A_S^\T+\sigma^2I\big)^{-1}(y_S-A_S\mu_x),\label{eq:post-mu}\\
-  \Sigma_{\text{post}}&=(\Sigma_x+\delta I)-(\Sigma_x+\delta I)A_S^\T\big(A_S(\Sigma_x+\delta I)A_S^\T+\sigma^2I\big)^{-1}A_S(\Sigma_x+\delta I).\label{eq:post-sigma}
+  \mu_{\text{post}}&=\mu_x+(\Sigma_x+\delta I)A_S^\T\big(A_S(\Sigma_x+\delta I)A_S^\T+\nu^2I\big)^{-1}(y_S-A_S\mu_x),\label{eq:post-mu}\\
+  \Sigma_{\text{post}}&=(\Sigma_x+\delta I)-(\Sigma_x+\delta I)A_S^\T\big(A_S(\Sigma_x+\delta I)A_S^\T+\nu^2I\big)^{-1}A_S(\Sigma_x+\delta I).\label{eq:post-sigma}
 \end{align}
-Con $\Sigma_x=\tau^2I$ y $\mu_x=0$, la media (\ref{eq:post-mu}) coincide con (\ref{eq:tikhonov-m}) para $\lambda=\sigma^2/\tau^2$. Esta equivalencia está verificada en pruebas. $\mu_x$ y $\Sigma_x$ se estiman con los grupos de entrenamiento del pliegue; $\delta>0$ se garantiza la definición positiva de $\Sigma_x+\delta I$.
+Con $\Sigma_x=\tau^2I$, $\mu_x=0$ y $\delta=0$, la media (\ref{eq:post-mu}) coincide con (\ref{eq:tikhonov-m}) para $\lambda=\nu^2/\tau^2$. Esta equivalencia está verificada en pruebas. $\mu_x$ y $\Sigma_x$ se estiman con los grupos de entrenamiento del pliegue; $\delta>0$ se garantiza la definición positiva de $\Sigma_x+\delta I$.
 
-\begin{algoritmo}{6}{Selección de $(\delta,\sigma^2)$ y calibración por factor de escala.}
+\begin{algoritmo}{6}{Selección de $(\delta,\nu^2)$ y calibración por factor de escala.}
 \label{alg:baseline}
-\item Rejilla $\delta\in\{10^{-3},10^{-2},10^{-1},0{,}3,1,3\}$ y $\sigma^2\in\{10^{-4},10^{-3},10^{-2},10^{-1}\}$.
+\item Rejilla $\delta\in\{10^{-3},10^{-2},10^{-1},0{,}3,1,3\}$ y $\nu^2\in\{10^{-4},10^{-3},10^{-2},10^{-1}\}$.
 \item Para cada rotación de validación interna $v\in\{\text{Control},\text{I2},\text{I3}\}$, ajustar el prior con los otros dos grupos y predecir $v$; calcular la NLL gaussiana media.
 \item Elegir el par con menor NLL promedio sobre las rotaciones. Ningún dato de I1 interviene.
-\item \textbf{Factor de escala.} Estimar $s>0$ sobre los residuos fuera de muestra de las rotaciones, minimizando la NLL con $\sigma_{\text{cal}}=s\sigma$ en una rejilla $\mathrm{logspace}(-1,1,201)$. Congelar $s$ antes de cargar I1.
+\item \textbf{Factor de escala.} Estimar $\gamma>0$ sobre los residuos fuera de muestra de las rotaciones, minimizando la NLL con $\sigma_{\text{cal}}=\gamma\sigma$ en una rejilla $\mathrm{logspace}(-1,1,201)$. Congelar $\gamma$ antes de cargar I1.
 \end{algoritmo}
 
 \subsection{Calibración conformal (piloto)}
@@ -102,8 +129,8 @@ El piloto conformal separa los runs de cada grupo en dos conjuntos disjuntos por
 \item Evaluar en I1 con $\mu$ congelada, reportando cobertura, anchura e intervalo score.
 \end{algoritmo}
 
-\paragraph{Limitación de separación.} El prior de los grupos completos se construye con sus runs de selección. Por eso los cuantiles dependen indirectamente de esos runs, lo que incumple la separación exigida. Se documenta en el JSON como \texttt{cuantiles\_independientes\_de\_runs\_seleccion}$=$falso y en el resultado como parcial.
+\noindent\textbf{Limitación de separación.} El prior de los grupos completos se construye con sus runs de selección. Por eso los cuantiles dependen indirectamente de esos runs, lo que incumple la separación exigida. Se documenta en el JSON como \texttt{cuantiles\_independientes\_de\_runs\_seleccion}$=$falso y en el resultado como parcial.
 
-\paragraph{Métricas probabilísticas.} Para intervalos $[l,u]$ y observación $x$ con nivel $\alpha$, el intervalo score es $\mathrm{IS}_\alpha=(u-l)+\frac{2}{\alpha}(l-x)\mathbf 1\{x<l\}+\frac{2}{\alpha}(x-u)\mathbf 1\{x>u\}$. La cobertura empírica es la fracción de observaciones dentro del intervalo. El PIT es $F_{\mu,\sigma}(x)$ y su distancia a la uniforme se mide con Kolmogorov--Smirnov.
+\noindent\textbf{Métricas probabilísticas.} Para intervalos $[l,u]$ y observación $z$ con nivel $\alpha$, el intervalo score es $\mathrm{IS}_\alpha=(u-l)+\frac{2}{\alpha}(l-z)\mathbf 1\{z<l\}+\frac{2}{\alpha}(z-u)\mathbf 1\{z>u\}$. La cobertura empírica es la fracción de observaciones dentro del intervalo. El PIT es $F_{\mu,\sigma}(z)$ y su distancia a la uniforme se mide con Kolmogorov--Smirnov.
 
-\paragraph{Recursos.} Los experimentos se ejecutaron en CPU con PyTorch 2.15.0. El entrenamiento de la red ocupó menos de 1,6 GiB de memoria pico y cada época tardó 1,6--2,3 s con 9--10 mil frames de entrenamiento.
+\noindent\textbf{Recursos.} Los experimentos se ejecutaron en CPU con PyTorch 2.15.0. El entrenamiento de la red ocupó menos de 1,6 GiB de memoria pico y cada época tardó 1,6--2,3 s con 9--10 mil frames de entrenamiento.

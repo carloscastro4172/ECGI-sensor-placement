@@ -1,9 +1,10 @@
+\sloppy
 \section{Detalles de implementación}
 \label{anexo:implementacion}
 
 \subsection*{B.1. Entorno y versiones}
 
-Los experimentos de la etapa 1 y los diagnósticos de la etapa 2 se ejecutaron en CPU, en una máquina con 16 núcleos lógicos y 14 GiB de memoria. Las versiones verificadas son: Python 3.12.15; NumPy 2.5.4; SciPy 1.18.1; h5py 3.16.0; matplotlib 3.10.9; pytest 9.2.0; PyTorch 2.15.0 (compilación CUDA usada en CPU); y bempp-cl 0.4.2 para el BEM independiente de la sección~\ref{sec:datos}. La ruta del dataset se pasa mediante la variable de entorno \texttt{UTAH2002\_DIR} y nunca se escribe en el código.
+Los experimentos de la etapa 1 y los diagnósticos de la etapa 2 se ejecutaron en CPU, en una máquina con 16 núcleos lógicos y 14 GiB de memoria. Las versiones verificadas son: Python 3.12.15; NumPy 2.5.4; SciPy 1.18.1; h5py 3.16.0; matplotlib 3.10.9; pytest 9.2.0; PyTorch 2.15.0 (compilación CUDA usada en CPU); y bempp-cl 0.4.2 para el BEM independiente de la sección~\ref{sec:datos}. La ruta del dataset se pasa mediante la variable de entorno \texttt{UTAH2002\_DIR} y nunca se escribe en el código. El análisis geométrico de la sección~\ref{sec:resultados-geometria} y sus controles se ejecutaron con Python 3.14.10 en el entorno \texttt{uv} del proyecto; la lista anterior de versiones corresponde a las etapas 1 y 2.
 
 \subsection*{B.2. Protocolo congelado y reproducibilidad}
 

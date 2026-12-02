@@ -1,11 +1,11 @@
-\section{Experimentos}
+\section{Experimentos y resultados}
 \label{sec:experimentos}
 \subsection{Datos, geometría y matrices de transferencia}
 \label{sec:datos}
 
 \subsubsection{Registros}
 
-Usamos el experimento Utah-2002 (15 de mayo de 2002), un corazón canino aislado y perfundido colocado en una jaula de 600 electrodos dentro de un tanque con forma de torso instrumentado con 192 electrodos superficiales \cite{tate}. El informe de la sesión (\texttt{Docs/report.pdf}, p.~1) describe la adquisición en un sistema de 1024 canales, con el tanque ocupando un subconjunto de 192 canales y la jaula el resto. El dataset contiene 29 runs crudos, agrupados así:
+Usamos el experimento Utah-2002 (15 de mayo de 2002), un corazón canino aislado y perfundido colocado en una jaula de 599 electrodos (la descripción de \cite{tate} dice 600) dentro de un tanque con forma de torso instrumentado con 192 electrodos superficiales \cite{tate}. El informe de la sesión (\texttt{Docs/report.pdf}, p.~1) describe la adquisición en un sistema de 1024 canales, con el tanque ocupando un subconjunto de 192 canales y la jaula el resto. El dataset contiene 29 runs crudos, agrupados así:
 
 \begin{center}
 \small
@@ -25,7 +25,7 @@ Cada run tiene un campo \texttt{ts.potvals} de forma leads$\times$frames; el tor
 
 \subsubsection{Geometría}
 
-Las mallas son \texttt{cage.mat} (599 nodos, 1194 caras, superficie cerrada con $\chi=2$ y sin nodos duplicados), \texttt{tank\_771\_closed.mat} (771 nodos, 1538 caras, cerrada, $\chi=2$) y \texttt{tank\_192.mat} (192 nodos, 352 caras, superficie abierta con 32 aristas de borde). Los 192 electrodos del tanque coinciden exactamente con nodos de la malla cerrada (distancia máxima cero, sin repetidos). Las coordenadas digitalizadas del informe están en milímetros (\texttt{Docs/report.pdf}, p.~6); las cajas de las mallas miden $100\times101\times159$ mm para la jaula y $360\times217\times401$ mm para el tanque, consistentes con los $10\times10\times15$ cm y $36\times22\times40$ cm descritos en \cite{tate}. Esta consistencia dimensional sugiere unidades de milímetros; no la damos por verificada en sentido estricto.
+Las mallas son \texttt{cage.mat} (599 nodos, 1194 caras, superficie cerrada con $\chi=2$ y sin nodos duplicados), \texttt{tank\_771\_closed.mat} (771 nodos, 1538 caras, cerrada, $\chi=2$) y \texttt{tank\_192.mat} (192 nodos, 352 caras, superficie abierta con 32 aristas de borde). Los 192 electrodos del tanque coinciden exactamente con nodos de la malla cerrada (distancia máxima cero, sin repetidos). Las coordenadas digitalizadas del informe están en milímetros (\texttt{Docs/report.pdf}, p.~6); las cajas de las mallas miden $100\times101\times159$ mm para la jaula y $360\times217\times401$ mm para el tanque, del mismo orden que los $10\times10\times15$ cm y $36\times22\times40$ cm descritos en \cite{tate}; la altura de la jaula es un 6\,\% mayor. Esta consistencia dimensional sugiere unidades de milímetros; no la damos por verificada en sentido estricto.
 
 \subsubsection{Matrices de transferencia}
 
@@ -66,7 +66,7 @@ Las matrices y señales de Utah-10-03-02 no están en disco en esta versión del
 \subsection{Resultados}
 \label{sec:resultados}
 
-Todos los valores proceden de los JSON de \texttt{docs/resultados/}. Las cifras de la etapa 1 son medias y desviaciones entre los cuatro pliegues externos; con cuatro grupos no hacemos inferencia estadística.
+Todos los valores proceden de los JSON de \texttt{docs/resultados/}. Las cifras de la etapa 1 son medias y desviaciones entre los cuatro pliegues externos; con cuatro grupos no calculamos p-valores ni pruebas de hipótesis. Los intervalos bootstrap de la geometría (sección~\ref{sec:resultados-geometria}) se calculan sobre unidades no independientes y describen la variabilidad observada; no son contrastes.
 
 \subsection{Validación directa de los 29 runs}
 
@@ -123,7 +123,7 @@ La tabla~\ref{tab:comparacion} resume el error relativo y la correlación de la 
 \begin{table}[ht]
 \centering
 \small
-\caption{Error relativo (media y desviación entre 4 pliegues) y correlación mediana por criterio y $K$. Aleatorio: media sobre 20 semillas.}
+\caption{Error relativo (media y desviación poblacional entre 4 pliegues) y correlación mediana por criterio y $K$. Aleatorio: media sobre 20 semillas.}
 \label{tab:comparacion}
 \begin{tabular}{lcccc}
 \toprule
@@ -131,7 +131,7 @@ Método & $K=16$ & $K=32$ & $K=64$ & $K=96$ \\
 \midrule
 \multicolumn{5}{l}{\emph{Error relativo (RE)}} \\
 Aleatorio & $0{,}605\,(0{,}038)$ & $0{,}529\,(0{,}038)$ & $0{,}479\,(0{,}033)$ & $0{,}465\,(0{,}033)$ \\
-Voronoi & $0{,}570\,(0{,}030)$ & $0{,}506\,(0{,}038)$ & $0{,}470\,(0{,}035)$ & $0{,}462\,(0{,}029)$ \\
+Voronoi & $\mathbf{0{,}570}\,(0{,}030)$ & $0{,}506\,(0{,}038)$ & $0{,}470\,(0{,}035)$ & $0{,}462\,(0{,}029)$ \\
 D-óptimo & $0{,}665\,(0{,}027)$ & $0{,}538\,(0{,}030)$ & $0{,}463\,(0{,}034)$ & $\mathbf{0{,}452}\,(0{,}030)$ \\
 Híbrido & $0{,}583\,(0{,}049)$ & $\mathbf{0{,}487}\,(0{,}035)$ & $\mathbf{0{,}458}\,(0{,}037)$ & $0{,}460\,(0{,}029)$ \\
 \midrule
@@ -153,9 +153,11 @@ Con $K=192$ el baseline es $0{,}452$ (desviación $0{,}027$). Los mejores valore
 \label{fig:rendimiento}
 \end{figure}
 
-\paragraph{Diferencias pareadas.} En $K=16$, Voronoi tiene menor RE que el D-óptimo en los cuatro pliegues (diferencia media $-0{,}095$). En $K=32$, Voronoi también gana en los cuatro pliegues frente al D-óptimo ($-0{,}032$), mientras que el híbrido gana a Voronoi en tres de cuatro pliegues ($-0{,}018$). En $K=64$ y $K=96$ el orden se invierte ligeramente y las diferencias son del orden de $0{,}01$. El baseline completo supera a Voronoi y al D-óptimo en los cuatro pliegues para $K\leq 64$.
+\noindent\textbf{Diferencias pareadas.} En $K=16$, Voronoi tiene menor RE que el D-óptimo en los cuatro pliegues (diferencia media $-0{,}095$). En $K=32$, Voronoi también gana en los cuatro pliegues frente al D-óptimo ($-0{,}032$), mientras que el híbrido gana a Voronoi en los cuatro pliegues ($-0{,}019$). En $K=64$ y $K=96$ el orden se invierte ligeramente y las diferencias son del orden de $0{,}01$. El baseline completo supera a Voronoi y al D-óptimo en los cuatro pliegues para $K\leq 64$.
 
-\paragraph{Pérdida de electrodos.} La tabla~\ref{tab:perdidas} muestra el incremento de RE tras perder el 20\,\% de los electrodos seleccionados, con $\lambda^\star$ fijo.
+Frente al aleatorio, el híbrido con $K=32$ tiene menor RE en los cuatro pliegues (diferencia $-0{,}042$). Pero el híbrido con $K=32$ no mejora al aleatorio con $K=64$ ($\mathrm{RE}=0{,}479$): la diferencia pareada es $+0{,}008$, con tres pliegues ligeramente peores (entre $0{,}002$ y $0{,}017$) y uno prácticamente empatado. El resultado de $K=32$ equivale, por tanto, a un error comparable con el de la mitad de electrodos del aleatorio, no a un error menor. Frente a los 192 electrodos, el híbrido con $K=32$ es peor en los cuatro pliegues ($+0{,}035$, es decir, un incremento de 8\,\% en RE con seis veces menos electrodos).
+
+\noindent\textbf{Pérdida de electrodos.} La tabla~\ref{tab:perdidas} muestra el incremento de RE tras perder el 20\,\% de los electrodos seleccionados, con $\lambda^\star$ fijo.
 
 \begin{table}[ht]
 \centering
@@ -174,11 +176,80 @@ Híbrido & $0{,}040$ / $0{,}013$ & $0{,}018$ / $0{,}018$ & $0{,}017$ / $0{,}015$
 \end{tabular}
 \end{table}
 
-Con $K=16$ los sensores efectivos pasan de 16 a 13 con pérdida del 20\,\%; con $K=32$, de 32 a 26; con $K=192$, de 192 a 154. El D-óptimo es el más estable en pérdida aleatoria y en pérdida informativa para $K\leq 32$.
+Con $K=16$ los sensores efectivos pasan de 16 a 13 con pérdida del 20\,\%; con $K=32$, de 32 a 26; con $K=192$, de 192 a 154. El D-óptimo es el más estable en pérdida aleatoria y en pérdida informativa para $K\leq 32$. Con $K=32$, el híbrido queda en $\mathrm{RE}=0{,}504$ tras perder el 20\,\% de sus electrodos, frente a $0{,}578$ del aleatorio con pérdida informativa; la diferencia pareada es $-0{,}074$ a favor del híbrido, en los cuatro pliegues. El D-óptimo, con $K=16$, mantiene un RE alto ($0{,}672$ tras la pérdida) aunque casi no empeora.
 
-\paragraph{Costo computacional.} La selección tarda $0{,}19$ s con el D-óptimo y $0{,}12$ s con el híbrido; el aleatorio y Voronoi son prácticamente instantáneos. La reconstrucción de Tikhonov tarda $0{,}012$ s por configuración. La comparación completa (464 configuraciones) se ejecutó en 1065 s en CPU.
+\noindent\textbf{Costo computacional.} La selección tarda $0{,}19$ s con el D-óptimo y $0{,}12$ s con el híbrido; el aleatorio y Voronoi son prácticamente instantáneos. La reconstrucción de Tikhonov tarda $0{,}012$ s por configuración. La comparación completa (464 configuraciones) se ejecutó en 1065 s en CPU.
 
-\paragraph{Caso D-óptimo, $K=16$.} Las cuatro configuraciones de este caso tienen $\lambda^\star=10^{-10}$, el extremo de la malla. Con $\lambda\in[10^{-10},10^{-6}]$ el error es idéntico al de la pseudoinversa, así que el extremo refleja un empate y no falta de regularización. La inestabilidad numérica no es el origen: la matriz $A_S$ tiene número de condición aproximado de 10.
+\noindent\textbf{Caso D-óptimo, $K=16$.} Las cuatro configuraciones de este caso tienen $\lambda^\star=10^{-10}$, el extremo de la malla. Con $\lambda\in[10^{-10},10^{-6}]$ el error es idéntico al de la pseudoinversa, así que el extremo refleja un empate y no falta de regularización. La inestabilidad numérica no es el origen: la matriz $A_S$ tiene número de condición aproximado de 10.
+
+\subsection{NSGA-II con datos de entrenamiento}
+\label{sec:resultados-nsga2}
+
+Con presupuestos fijados de $K=16,32,64$, la variante de dos objetivos se evaluó con cinco semillas (0--4). Para la semilla 0, el RE medio de prueba es $0{,}480$, $0{,}445$ y $0{,}434$, frente a $0{,}583$, $0{,}487$ y $0{,}458$ del híbrido, respectivamente (\texttt{canales\_limpios.json}). Con la semilla 0, NSGA-II obtiene menor RE en los cuatro pliegues para cada presupuesto; para $K=64$, el individuo elegido por entrenamiento usa entre 55 y 63 electrodos según el pliegue, así que el presupuesto no se agota. Entre las cinco semillas, los rangos de la media entre pliegues son $0{,}480$--$0{,}500$, $0{,}445$--$0{,}451$ y $0{,}434$--$0{,}437$, respectivamente (\texttt{nsga2\_hipervolumen.json}). El frente de dos objetivos de la semilla 0 termina entre $K=55$ y $K=63$, sin solución de $K=96$ (\texttt{nsga2\_piloto.json}); la figura~\ref{fig:frente-nsga} lo describe sin utilizar prueba para elegir $K$.
+
+El hipervolumen final de entrenamiento, con objetivos normalizados (RE y $K/192$) y referencia $1{,}1$ por eje, tiene mediana (Q1--Q3) $0{,}720$ ($0{,}712$--$0{,}727$) para dos objetivos y $0{,}467$ ($0{,}458$--$0{,}477$) para tres. Sobre las cinco semillas y cuatro pliegues, la mediana por generación alcanza el 99\,\% de su valor final en las generaciones 79 y 148, respectivamente (\texttt{nsga2\_hipervolumen.json}). Los hipervolúmenes de distinta dimensión no son comparables.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{../resultados/figuras/pre_frente_2obj.pdf}
+\caption{Frente de entrenamiento de NSGA-II con dos objetivos (línea) y RE de prueba de sus individuos (puntos), por pliegue de prueba y con semilla 0. Cuadrados y rombos: RE de prueba del híbrido y de Voronoi con $K=16$, $32$, $64$ y $96$. La línea discontinua es el RE con los 192 electrodos. El frente muestra el compromiso entre error y número de electrodos; no elige $K$ con el grupo de prueba.}
+\label{fig:frente-nsga}
+\end{figure}
+
+\subsection{Controles de ponderación y canales malos}
+
+Para el híbrido, el RE medio de prueba de Tikhonov plano, ponderado por área y por vecinos es, respectivamente, $0{,}583/0{,}584/0{,}584$ con $K=16$; $0{,}487/0{,}490/0{,}489$ con $K=32$; $0{,}458/0{,}465/0{,}463$ con $K=64$; $0{,}460/0{,}471/0{,}461$ con $K=96$; y $0{,}452/0{,}466/0{,}453$ con $K=192$ (\texttt{tikhonov\_ponderado.json}). Estos pesos geométricos no reducen el RE medio frente al plano en los casos evaluados.
+
+Con la regla MAD de umbral 3, aplicada a residuos del modelo directo y correlaciones con vecinos usando solo entrenamiento, el control de canales malos da RE medio $0{,}452$ para el conjunto completo y $0{,}446$ tras excluir canales malos; para el híbrido con presupuesto $K=32$, los valores son $0{,}487$ y $0{,}488$ (\texttt{canales\_limpios.json}).
+
+\subsection{Robustez con tres objetivos}
+
+En el frente de tres objetivos de la semilla 0, los individuos con exactamente $K=32$ dan RE medio de prueba $0{,}449$ intactos, $0{,}464$ con pérdida aleatoria y $0{,}470$ con pérdida informativa del 20\,\% (\texttt{nsga2\_robusto.json}). Se mantiene el $\lambda$ elegido con el conjunto intacto. Con la misma semilla, la variante de dos objetivos da $0{,}445$ intacto, $0{,}465$ con pérdida aleatoria y $0{,}461$ con pérdida informativa (\texttt{nsga2\_robusto.json}), así que el tercer objetivo no mejora el error medio. Estos resultados describen la respuesta a las pérdidas y no comparan la robustez frente al híbrido.
+
+\subsection{Geometría de los subconjuntos}
+\label{sec:resultados-geometria}
+
+NSGA-II gana en error relativo a presupuesto fijo; la pregunta es si esa ventaja se paga con una cobertura deficiente del torso. Esta subsección responde con métricas que no usan el grupo de prueba. La tabla~\ref{tab:geometria} resume $K=32$. Para el aleatorio y NSGA-II se da la media con IC95; Voronoi, D-óptimo e híbrido tienen una unidad cada uno.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Geometría de los subconjuntos con $K=32$ sobre la malla del torso. Cobertura media y fill distance en milímetros (distancia geodésica); distancia de forma adimensional. Entre corchetes, IC95.}
+\label{tab:geometria}
+\begin{tabular}{lccc}
+\toprule
+Método & Cobertura media & Fill distance & Distancia de forma \\
+\midrule
+Aleatorio (20) & $75{,}1$ [$73{,}5$; $76{,}7$] & $229{,}0$ [$224{,}6$; $233{,}6$] & $0{,}138$ [$0{,}112$; $0{,}166$] \\
+Voronoi & $64{,}3$ & $216{,}6$ & $0{,}127$ \\
+D-óptimo & $108{,}7$ & $322{,}5$ & $0{,}298$ \\
+Híbrido & $73{,}4$ & $243{,}2$ & $0{,}085$ \\
+NSGA-II (20) & $93{,}1$ [$91{,}1$; $95{,}3$] & $280{,}7$ [$274{,}9$; $286{,}4$] & $0{,}221$ [$0{,}208$; $0{,}233$] \\
+\midrule
+Razón NSGA-II/híbrido & $1{,}27$ [$1{,}24$; $1{,}30$] & $1{,}15$ [$1{,}13$; $1{,}18$] & $2{,}60$ [$2{,}46$; $2{,}75$] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La regla de decisión da \emph{no comparable} para $K=32$, porque los tres límites inferiores superan $1{,}10$. El resultado se mantiene en las seis variantes de sensibilidad. Con $K=16$ las razones son $1{,}27$ en cobertura media, $1{,}23$ en fill distance y $2{,}38$ en distancia de forma; con $K=64$, $1{,}33$, $1{,}18$ y $4{,}49$.
+
+La cobertura a radio $r$ es $0{,}410$ para NSGA-II, frente a $0{,}547$ del híbrido, $0{,}619$ de Voronoi y $0{,}490$ del aleatorio (razón NSGA-II/híbrido $0{,}75$ [$0{,}73$; $0{,}77$]).
+
+Los controles de validez pasan. El caso trivial da fill distance nula con los 771 nodos y distancia de forma nula con los 192 electrodos. Las métricas son invariantes a la permutación de etiquetas, con diferencia máxima de $10^{-16}$, y las selecciones se reproducen. El control negativo tiene distancia media de $187{,}9$ mm, frente a $75{,}1$ mm del aleatorio, y cobertura a radio $r$ de $0{,}187$, frente a $0{,}490$. El control positivo, Voronoi, tiene fill distance de $216{,}6$ mm, por debajo de los $229{,}0$ mm del aleatorio.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{../resultados/geometria/validacion/F5_distribuciones.pdf}
+\caption{Unidades individuales (puntos) y media con IC95 (barra negra) para $K=32$. La banda gris es el rango de 20 semillas aleatorias. NSGA-II queda por encima del rango en cobertura media y, salvo una unidad, en fill distance; en distancia de forma sus unidades caen en la parte alta del rango. El híbrido queda dentro del rango en las tres métricas.}
+\label{fig:geometria}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{../resultados/geometria/F3_nsga2_frente_a_todos.png}
+\caption{Selectores sin datos (fila superior: aleatorio con semilla 0, Voronoi, D-óptimo e híbrido) frente a NSGA-II por pliegue de prueba (fila inferior), con $K=32$. Malla del torso renderizada con gmsh: el color indica la celda de Voronoi geodésica de cada electrodo y los puntos negros son los electrodos seleccionados. Los selectores sin datos no dependen del pliegue. NSGA-II concentra sus electrodos en la mitad de mayor coordenada $z$ del tanque (suponiendo que $z$ es vertical), como muestran sus cuatro paneles.}
+\label{fig:nsga-posiciones}
+\end{figure}
 
 \subsection{Red probabilística: diagnósticos}
 
@@ -193,7 +264,7 @@ La tabla~\ref{tab:diagnosticos} resume las cuatro pruebas de la red de 64 dimens
 \toprule
 Diagnóstico & Qué se probó & Resultado \\
 \midrule
-Piloto 1 & Entrenamiento NLL directo; baseline con $\delta=0{,}01$ y $\sigma^2=10^{-2}$ & RE de la red $0{,}77$--$0{,}88$ frente a $0{,}45$--$0{,}51$ del baseline; cobertura del baseline de $0{,}79$, $0{,}955$ y $0{,}968$ (sobrecobertura) \\
+Piloto 1 & Entrenamiento NLL directo; baseline con $\delta=0{,}01$ y $\nu^2=10^{-2}$ & RE de la red $0{,}77$--$0{,}88$ frente a $0{,}45$--$0{,}51$ del baseline; cobertura del baseline de $0{,}79$, $0{,}955$ y $0{,}968$ (sobrecobertura) \\
 Diagnóstico 2 & Prueba de sobreajuste en 300 pasos sobre 256 frames & No superada: RMSE $0{,}77$, CC $0{,}84$; varianza máxima de $1{,}09$ a $20{,}6$ mientras la media no mejora \\
 Diagnóstico 3 & Calentamiento MSE de 3000 pasos; fase NLL con tasa $10^{-4}$; $\delta$ ampliada & Calentamiento superado: CC $0{,}953$, RMSE $0{,}231$. La fase NLL empeora la validación de Control (NLL de $2{,}0$ a $4{,}5$) y satura $\ell$ en 16--27\,\% de nodos \\
 Diagnóstico 4 & Media congelada (hash igual, $\mu$ idéntica) y fase de varianza & Sin cambio de media. I1: RMSE $0{,}35$--$0{,}42$, cobertura al 90\,\% de $0{,}97$--$0{,}98$ y anchura de $2{,}2$, peor calibración que el baseline \\
@@ -205,11 +276,11 @@ La conclusión de los diagnósticos es que la representación de 64 dimensiones 
 
 \subsection{Baseline gaussiano y calibración}
 
-Con $\delta=0{,}1$ y $\sigma^2=10^{-3}$ (elegidos por NLL de validación interna), el baseline sobrecubre en I1: cobertura de $0{,}91$, $0{,}985$ y $0{,}99$ al 50, 90 y 95\,\% (nominal $0{,}50$, $0{,}90$, $0{,}95$), con anchura al 90\,\% de $1{,}06$. Ampliar la rejilla de $\delta$ hasta $3$ no cambia el óptimo: la NLL empeora para $\delta\geq 0{,}3$.
+Con $\delta=0{,}1$ y $\nu^2=10^{-3}$ (elegidos por NLL de validación interna), el baseline sobrecubre en I1: cobertura de $0{,}91$, $0{,}985$ y $0{,}99$ al 50, 90 y 95\,\% (nominal $0{,}50$, $0{,}90$, $0{,}95$), con anchura al 90\,\% de $1{,}06$. Ampliar la rejilla de $\delta$ hasta $3$ no cambia el óptimo: la NLL empeora para $\delta\geq 0{,}3$.
 
-La calibración con factor de escala $s=0{,}933$, estimado solo con predicciones fuera de muestra de validación interna y congelado antes de cargar I1, mejora poco: la NLL pasa de $-0{,}24$ a $-0{,}29$, la cobertura al 50\,\% baja de $0{,}91$ a $0{,}90$ y la anchura de $1{,}07$ a $1{,}00$. La sobrecobertura es de forma, no de escala.
+La calibración con factor de escala $\gamma=0{,}933$, estimado solo con predicciones fuera de muestra de validación interna y congelado antes de cargar I1, mejora poco: la NLL pasa de $-0{,}24$ a $-0{,}29$, la cobertura al 50\,\% baja de $0{,}91$ a $0{,}90$ y la anchura de $1{,}07$ a $1{,}00$. La sobrecobertura es de forma, no de escala.
 
-\paragraph{Calibración conformal.} La tabla~\ref{tab:conformal} compara la cobertura, la anchura y el intervalo score de I1 con $K=32$, con el gaussiano original, el factor de escala y el conformal. Los rangos corresponden a los cuatro métodos de selección.
+\noindent\textbf{Calibración conformal.} La tabla~\ref{tab:conformal} compara la cobertura, la anchura y el intervalo score de I1 con $K=32$, con el gaussiano original, el factor de escala y el conformal. Los rangos corresponden a los cuatro métodos de selección.
 
 \begin{table}[ht]
 \centering
@@ -235,9 +306,9 @@ Nominal & Método & Cobertura & Anchura & IS \\
 \end{tabular}
 \end{table}
 
-Al 90\,\% el conformal estrecha los intervalos y mejora el intervalo score en los cuatro métodos. Al 50\,\% reduce la sobrecobertura, pero su intervalo score es mixto. Al 95\,\% no mejora. La media no cambia tras calibrar: RMSE, CC y RE son idénticos por run.
+Al 90\,\% el conformal estrecha los intervalos y mejora el intervalo score en los cuatro métodos. Al 50\,\% reduce la sobrecobertura, pero su intervalo score es mixto. Al 95\,\% apenas cambia (anchura $1{,}21$--$1{,}22$ frente a $1{,}26$--$1{,}27$). La media no cambia tras calibrar: RMSE, CC y RE son idénticos por run.
 
-\paragraph{Advertencias.} Los 11,8 millones de scores proceden de 10 runs con frames correlacionados, así que el número efectivo de muestras es mucho menor y no hay garantía conformal estricta sobre I1. La independencia de los cuantiles respecto a los runs de selección se verifica con los hiperparámetros congelados; la re-selección de $(\delta,\sigma^2)$ puede cambiarlos.
+\noindent\textbf{Advertencias.} Los 11,8 millones de scores proceden de 10 runs con frames correlacionados, así que el número efectivo de muestras es mucho menor y no hay garantía conformal estricta sobre I1. La independencia de los cuantiles respecto a los runs de selección se verifica con los hiperparámetros congelados; la re-selección de $(\delta,\nu^2)$ puede cambiarlos.
 
 \subsection{Figuras de la red}
 
@@ -251,13 +322,13 @@ Al 90\,\% el conformal estrecha los intervalos y mejora el intervalo score en lo
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.95\linewidth]{../resultados/figuras/etapa2_diagnostico3_baseline.png}
-\caption{Cobertura nominal del 90\,\% del baseline en validación interna, en función de $\sigma^2$ (eje horizontal, escala logarítmica) para cada $\delta$. La línea discontinua marca la cobertura nominal. El par elegido por NLL ($\delta=0{,}1$, $\sigma^2=10^{-3}$) queda por encima de la nominal: el baseline sobrecubre incluso en el óptimo de verosimilitud.}
+\caption{Cobertura nominal del 90\,\% del baseline en validación interna, en función de $\nu^2$ (eje horizontal, escala logarítmica) para cada $\delta$. La línea discontinua marca la cobertura nominal. El par elegido por NLL ($\delta=0{,}1$, $\nu^2=10^{-3}$) queda por encima de la nominal: el baseline sobrecubre incluso en el óptimo de verosimilitud.}
 \label{fig:baseline-cob}
 \end{figure}
 
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.95\linewidth]{../resultados/figuras/posiciones_K32.png}
-\caption{Posiciones de los 192 electrodos del tanque (gris) y de los 32 seleccionados por cada criterio (rojo), con semilla 0. De izquierda a derecha: aleatorio, Voronoi geométrico, D-óptimo e híbrido. El D-óptimo tiende a concentrar sus electrodos en la región superior del tanque, mientras que el híbrido reparte los suyos por celdas geométricas.}
+\caption{Posiciones de los 192 electrodos del tanque (gris) y de los 32 seleccionados por cada criterio (rojo), con semilla 0. De izquierda a derecha: aleatorio, Voronoi geométrico, D-óptimo e híbrido. El D-óptimo tiende a concentrar sus electrodos en la mitad de mayor coordenada $z$ del tanque (suponiendo $z$ vertical), mientras que el híbrido reparte los suyos por celdas geométricas.}
 \label{fig:posiciones}
 \end{figure}

@@ -1,0 +1,92 @@
+{
+  "caso_trivial": {
+    "pasa": true,
+    "fill_771_mm": 0.0,
+    "forma_192": 0.0,
+    "fill_192_mm": 206.22473171486934,
+    "fill_192_dijkstra_independiente_mm": 206.22473171486934
+  },
+  "invariancia_etiqueta": {
+    "pasa": true,
+    "diferencias_absolutas": {
+      "cobertura_media": 0.0,
+      "fill_distance": 0.0,
+      "separacion_minima": 0.0,
+      "vecino_medio": 0.0,
+      "cv_voronoi": 0.0,
+      "fidelidad_distancias": 0.0,
+      "volumen_relativo": 0.0,
+      "distancia_forma": 1.5265566588595902e-16,
+      "cobertura_radio": 0.0
+    },
+    "semilla": 2026
+  },
+  "reproducibilidad": {
+    "pasa": true,
+    "deterministas_k32": {
+      "voronoi": true,
+      "dopt": true,
+      "hibrido": true
+    },
+    "nsga2_12_selecciones": true,
+    "diferencia_maxima_re": 2.7755575615628914e-16,
+    "lambda0": 0.004560992210938755
+  },
+  "negativo_agrupado": {
+    "pasa": true,
+    "distancia_media_agrupado_mm": 187.94903461167578,
+    "distancia_media_aleatorio_mm": 75.07002823832377,
+    "cobertura_radio_agrupado": 0.1867704280155642,
+    "cobertura_radio_aleatorio": 0.4898832684824903,
+    "radio_mm": 60.902389161256046
+  },
+  "positivo_voronoi": {
+    "pasa": true,
+    "fill_voronoi_mm": 216.60997685208386,
+    "fill_aleatorio_mm": 229.0289097757487
+  },
+  "control_original_sustituido": {
+    "pasa": false,
+    "detalle": "vecino medio híbrido K=32 fuera del rango aleatorio; Dijkstra independiente confirmó la métrica",
+    "hibrido_mm": 60.99495132697258,
+    "aleatorio_min_mm": 40.664157858145764,
+    "aleatorio_max_mm": 56.66858594651566
+  },
+  "diametro_geodesico_mm": 609.0238916125604,
+  "sensibilidad": {
+    "decision_principal": "no comparable",
+    "se_mantiene": true,
+    "alternativas": [
+      {
+        "distancia": "geodesica",
+        "radio_fraccion": 0.05,
+        "decision": "no comparable"
+      },
+      {
+        "distancia": "geodesica",
+        "radio_fraccion": 0.1,
+        "decision": "no comparable"
+      },
+      {
+        "distancia": "geodesica",
+        "radio_fraccion": 0.15,
+        "decision": "no comparable"
+      },
+      {
+        "distancia": "euclidea",
+        "radio_fraccion": 0.05,
+        "decision": "no comparable"
+      },
+      {
+        "distancia": "euclidea",
+        "radio_fraccion": 0.1,
+        "decision": "no comparable"
+      },
+      {
+        "distancia": "euclidea",
+        "radio_fraccion": 0.15,
+        "decision": "no comparable"
+      }
+    ]
+  }
+}

@@ -1,33 +1,98 @@
 \section{Discusión}
 \label{sec:discusion}
 
-\paragraph{Lo que sostienen los datos.} La matriz medida de Utah-2002 es consistente con un Laplace homogéneo entre la jaula y el tanque cerrado: un BEM independiente la reproduce con error de Frobenius $0{,}110$ y las mismas métricas de datos. Esa coincidencia reduce el riesgo de que la matriz sea un artefacto de un solo software, pero no demuestra que la conductividad real del torso sea homogénea ni que las condiciones de frontera del experimento sean las supuestas.
+\subsection{Respuesta a la pregunta de investigación}
+\label{sec:respuesta}
 
-Para la selección de electrodos, el resultado principal es que, con $K\geq 64$, los criterios difieren poco entre sí y se acercan al baseline completo. Con $K=32$, el híbrido es el mejor criterio en error relativo y correlación, y con $K=16$ Voronoi es el mejor en error relativo. El D-óptimo voraz es el más estable frente a pérdidas de electrodos, aunque con $K=16$ tiene el peor error relativo. Este último punto debe leerse junto con el caso de $\lambda^\star$ en el extremo de la malla, que refleja un empate y no falta de regularización.
+La propuesta plantea si la selección de electrodos guiada por incertidumbre puede reducir el número de sensores sin perder precisión, mantenerla ante fallos de sensores y producir incertidumbre fiable en ECGI. La tabla~\ref{tab:respuesta} resume la respuesta a cada afirmación, con la evidencia y su alcance. Las tres respuestas son parciales o negativas, y se limitan a un solo corazón y a un tanque.
 
-\paragraph{Por qué la red no compite.} Los diagnósticos apuntan a la representación de 64 dimensiones como límite de la precisión: el calentamiento MSE sí logra ajustar los datos de entrenamiento (CC $0{,}953$), pero la fase de varianza empeora la validación y satura la log-varianza. Esta es una hipótesis que no hemos contrastado con una arquitectura de mayor dimensión, porque lo excluimos del alcance de esta versión. La sobrecobertura del baseline gaussiano es de forma: un factor de escala no la corrige, y el piloto conformal la reduce al 50\,\% a costa de anchuras y de un intervalo score mixto.
+\begin{table*}[t]
+\centering
+\small
+\caption{Respuesta a las afirmaciones de la propuesta. Todas las cifras son RE medio entre cuatro pliegues (leave-one-group-out), salvo que se indique otra cosa.}
+\label{tab:respuesta}
+\begin{tabular}{p{2.9cm}p{1.6cm}p{6.6cm}p{5.6cm}}
+\toprule
+Afirmación & Veredicto & Evidencia & Lo que falta \\
+\midrule
+1. Menos sensores para la misma precisión & Parcial & Híbrido con $K=32$: $0{,}487$, frente a $0{,}452$ con 192 electrodos (peor en 4 de 4 pliegues, $+0{,}035$; seis veces menos electrodos). Frente al aleatorio, el híbrido con $K=32$ iguala al aleatorio con $K=64$ ($0{,}479$; diferencia pareada $+0{,}008$). Con $K\geq 64$ los criterios se acercan al baseline. & Un solo corazón. El ahorro real es de un factor 2 frente al muestreo aleatorio, no de un factor 6 a igual precisión. \\
+\addlinespace
+2. Robustez a fallos de sensores & Parcial & Tras perder el 20\,\% de los electrodos (pérdida informativa), el híbrido con $K=32$ sube de $0{,}487$ a $0{,}504$, y el aleatorio sube a $0{,}578$ (diferencia pareada $-0{,}074$ a favor del híbrido, 4 de 4 pliegues). El D-óptimo es el más estable, pero con $K=16$ parte de $0{,}665$. Voronoi con $K=16$ empeora $0{,}087$ con pérdida aleatoria. & Una sola tasa de pérdida (20\,\%) y un patrón de pérdida. No se estudia el fallo de electrodos durante la medición. \\
+\addlinespace
+3. Incertidumbre fiable & No apoyada en esta versión & El baseline gaussiano sobrecubre en I1: cobertura de $0{,}91$, $0{,}985$ y $0{,}99$ frente a nominal $0{,}50$, $0{,}90$ y $0{,}95$. El factor de escala $\gamma=0{,}933$ apenas lo corrige. El conformal reduce la cobertura al 50\,\% ($0{,}53$--$0{,}55$) y estrecha el intervalo al 90\,\%; al 95\,\% apenas cambia (anchura $1{,}21$--$1{,}22$ frente a $1{,}26$--$1{,}27$), y la separación de runs es solo parcial. & Calibración por cuantiles con separación completa de runs; la red probabilística de 64 dimensiones no alcanza al baseline. \\
+\addlinespace
+Operador neural (LNO) & No probado & La red de 64 dimensiones no es un operador neural latente y no compite con el baseline. & Implementar LNO u otra arquitectura de mayor dimensión. \\
+\addlinespace
+Geometría variable & No probado & Un solo tanque y una sola geometría de torso. & Repetir con Utah-10-03-02 u otro dataset con geometrías distintas. \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
-\paragraph{Limitaciones.}
+La afirmación 1 se sostiene solo en parte. Con $K=32$, el error sube un 8\,\% frente a usar los 192 electrodos, pero el mismo error lo da el aleatorio con $K=64$: la ventaja del híbrido es de un factor 2 en número de sensores frente al muestreo aleatorio, y no de un factor 6 frente a todo el arreglo. Esa es la afirmación que el trabajo puede sostener.
+
+La afirmación 2 se sostiene en parte. El híbrido es más robusto que el aleatorio con pérdida informativa, pero no es el más estable en términos absolutos: el D-óptimo pierde menos, aunque con $K=16$ tiene el error más alto de los criterios sin datos. La robustez se midió con una sola tasa de pérdida, así que no describe el comportamiento para pérdidas mayores.
+
+La afirmación 3 no se sostiene. El baseline gaussiano es sobreconservador de forma: un factor de escala no corrige la forma de la distribución. La calibración conformal mejora la cobertura al 50\,\% y estrecha los intervalos al 90\,\%, y al 95\,\% apenas cambia; no tiene una garantía estricta por la correlación entre frames y por la separación parcial de runs. Por eso el trabajo no demuestra que la incertidumbre sea fiable en el sentido de la propuesta.
+
+El término ``guiada por incertidumbre'' tiene aquí un sentido concreto. El criterio D maximiza $\log\det P_S$, y eso equivale a minimizar el volumen de la covarianza posterior $C_S=P_S^{-1}$ del modelo lineal gaussiano. Esa covarianza no depende de los datos (Proposición~\ref{prop:posterior}); es la incertidumbre que el modelo implica dadas sus hipótesis (S1--S2), no una incertidumbre calibrada contra mediciones. Por tanto, la selección usa incertidumbre del modelo, y la calibración de la incertidumbre se evalúa aparte, con resultados negativos.
+
+\subsection{Modelo directo y validación}
+
+La matriz medida de Utah-2002 es consistente con un Laplace homogéneo entre la jaula y el tanque cerrado: un BEM independiente la reproduce con error de Frobenius $0{,}110$ y las mismas métricas de datos. Esa coincidencia reduce el riesgo de que la matriz sea un artefacto de un solo software, pero no demuestra que la conductividad real del torso sea homogénea ni que las condiciones de frontera del experimento sean las supuestas.
+
+\subsection{Selección de electrodos y garantía teórica}
+
+El resultado principal de la selección es que, con $K\geq 64$, los criterios difieren poco entre sí y se acercan al baseline completo. Con $K=32$ el híbrido es el mejor en error relativo y correlación entre los criterios sin datos; con $K=16$ Voronoi es el mejor en error relativo. El D-óptimo voraz es el más estable frente a pérdidas de electrodos, aunque con $K=16$ tiene el peor error relativo. Este último punto debe leerse junto con el caso de $\lambda^\star$ en el extremo de la malla, que refleja un empate y no falta de regularización.
+
+La garantía teórica se aplica solo al D-óptimo voraz sobre el conjunto completo: $\log\det P_S$ es monótono y submodular (Proposición~\ref{prop:logdet}), así que la selección voraz alcanza al menos $1-1/e$ del óptimo. El híbrido no hereda esa garantía, porque restringe la búsqueda a una celda por Voronoi geodésico. Empíricamente, el híbrido supera al D-óptimo voraz en $K=32$ ($0{,}487$ frente a $0{,}538$), así que la garantía no predice el error de reconstrucción. La garantía controla la información de la matriz $A_S$, no la calidad de la reconstrucción en la forma en que se mide aquí. La traza de $C_S$ (criterio A) no tiene la garantía (Proposición~\ref{prop:traza}).
+
+Una hipótesis no contrastada explica la diferencia: el D-óptimo voraz concentra electrodos en las zonas donde la matriz tiene más información, y la restricción geodésica del híbrido reparte mejor los electrodos sobre el torso. La sección de geometría es coherente con esa lectura, pero no la prueba.
+
+\subsection{Variante con datos de entrenamiento}
+
+Con presupuestos fijados y cinco semillas, NSGA-II ofrece una referencia con datos de entrenamiento para el híbrido sin datos. Una hipótesis no contrastada es que aprende qué zonas del torso concuerdan con el BEM para este corazón. El frente observado en prueba describe resultados, pero no justifica elegir $K$ con el grupo de prueba; esa elección debe fijarse de antemano o hacerse con entrenamiento. Los resultados se limitan a cinco semillas y un animal.
+
+\subsection{Geometría de los subconjuntos}
+
+Los electrodos de NSGA-II cubren peor el torso que los de Voronoi y el híbrido, aunque mejor que los del D-óptimo. Con $K=32$, su cobertura media es mayor que la de todas las semillas aleatorias, y su fill distance supera a las de 99{,}75\,\% de ellas. Su distancia de forma queda en la parte alta del rango aleatorio, mientras que el híbrido tiene la menor de los métodos estudiados. Las figuras~\ref{fig:nsga-posiciones} y~\ref{fig:geometria} muestran que NSGA-II concentra sus electrodos en la mitad de mayor coordenada $z$ del tanque, suponiendo $z$ vertical.
+
+Una hipótesis no contrastada es que la señal de entrenamiento concentra la selección donde el modelo BEM concuerda mejor con los datos de este corazón; eso explicaría la ventaja en error relativo y, a la vez, la peor cobertura. El error relativo por sí solo no basta para elegir el selector. Voronoi cubre mejor el torso ($64{,}3$ mm de cobertura media), y el híbrido reparte mejor la forma. Todo esto proviene de un solo tanque y un solo corazón, con unidades no independientes en NSGA-II y una unidad en los métodos deterministas.
+
+\subsection{Incertidumbre y red probabilística}
+
+Los diagnósticos de la red apuntan a la representación de 64 dimensiones como límite de la precisión: el calentamiento MSE sí logra ajustar los datos de entrenamiento (CC $0{,}953$), pero la fase de varianza empeora la validación y satura la log-varianza. Esta es una hipótesis que no hemos contrastado con una arquitectura de mayor dimensión, porque la excluimos del alcance de esta versión.
+
+La sobrecobertura del baseline gaussiano es de forma: un factor de escala no la corrige, y el piloto conformal reduce la cobertura al 50\,\% a costa de un intervalo score mixto. Para la afirmación 3, la conclusión operativa es que cualquier uso de las bandas gaussianas para decisiones debe pasar primero por una calibración con separación completa de runs.
+
+\subsection{Limitaciones}
+
 \begin{enumerate}[label=(\arabic*),itemsep=0.3em]
   \item \textbf{Un solo animal.} Los cuatro grupos proceden del mismo corazón y los controles comparten morfología con algunas intervenciones (correlación cruzada de hasta $0{,}844$ en los primeros frames). Las diferencias entre criterios son indicativas, no concluyentes.
-  \item \textbf{Sin inferencia estadística.} Con cuatro pliegues no calculamos p-valores; las diferencias pareadas se reportan por pliegue.
+  \item \textbf{Sin pruebas de hipótesis.} Con cuatro pliegues no calculamos p-valores; las diferencias pareadas se reportan por pliegue, y los intervalos bootstrap de la geometría describen variabilidad, no contrastes.
+  \item \textbf{Una sola tasa de pérdida.} La robustez se midió con 20\,\% de pérdida y no se estudiaron otras tasas ni fallos durante la medición.
   \item \textbf{Matrices.} La matriz cerrada de SCIRun tiene 594 columnas en lugar de 599 y no preserva constantes; no la usamos. La dimensión y el origen de esa discrepancia no están documentados.
   \item \textbf{Geometría.} La unidad milimétrica es consistente con las dimensiones de las mallas, pero no está verificada de forma independiente. El informe de 2002 no describe la construcción de la malla de la jaula.
   \item \textbf{Utah-10-03-02.} Sus matrices y señales no están en disco en esta versión; no se incluye ningún resultado que dependa de ese dataset.
-  \item \textbf{Calibración conformal.} La independencia de los cuantiles respecto a los runs de selección se verifica con los hiperparámetros congelados; si la selección cambia el par $(\delta,\sigma^2)$, los cuantiles cambian con él. Además, los frames están correlacionados y la garantía conformal no se aplica estrictamente.
+  \item \textbf{Calibración conformal.} La independencia de los cuantiles respecto a los runs de selección se verifica con los hiperparámetros congelados; si la selección cambia el par $(\delta,\nu^2)$, los cuantiles cambian con él. Además, los frames están correlacionados y la garantía conformal no se aplica estrictamente.
   \item \textbf{Red probabilística.} La red de 64 dimensiones se cerró temporalmente. No se ejecutaron ensembles de cinco miembros ni los cuatro folds de la red, así que no hay conclusión sobre el ensemble.
   \item \textbf{Modelo de error.} La incertidumbre del baseline no incluye el error de la matriz $A$ (de unos 11\,\% frente a la BEM independiente) ni el de la geometría. Las bandas de confianza son, por tanto, optimistas respecto a la incertidumbre total del modelo.
 \end{enumerate}
 
-\paragraph{Trabajo futuro.} Los pasos inmediatos son: probar la calibración empírica por cuantiles en lugar del factor de escala; contrastar si una representación agregada de mayor dimensión resuelve el subajuste de la red; y recuperar los datos de Utah-10-03-02 para repetir la validación directa en un segundo experimento. Las arquitecturas de operador latente (LNO) y los ensembles de cinco miembros quedan fuera de esta versión.
+\subsection{Trabajo futuro}
+
+Los pasos inmediatos son: probar la calibración empírica por cuantiles con separación completa de runs, en lugar del factor de escala; contrastar si una representación agregada de mayor dimensión resuelve el subajuste de la red; probar otras tasas de pérdida y fallos durante la medición; y recuperar los datos de Utah-10-03-02 para repetir la validación directa y la selección en un segundo experimento con geometría distinta. Las arquitecturas de operador latente (LNO) y los ensembles de cinco miembros quedan fuera de esta versión.
 
 \section{Conclusiones}
 \label{sec:conclusiones}
 
+Este trabajo aporta cinco resultados, descritos en la introducción: una verificación independiente de la matriz de transferencia medida de Utah-2002; un selector híbrido sin datos con garantía teórica solo para su versión voraz sobre el conjunto completo; un protocolo leave-one-group-out con selección de regularización sin datos de prueba; una referencia con datos de entrenamiento y su análisis geométrico; y una evaluación negativa de la calibración de incertidumbre en su configuración actual.
+
 Comprobamos que la matriz de transferencia medida del dataset Utah-2002 reproduce los potenciales del torso en los 29 runs (correlación mediana entre $0{,}984$ y $0{,}997$) y que una recalculación independiente con un BEM de Laplace homogéneo coincide con ella (error de Frobenius $0{,}110$).
 
-Con un protocolo leave-one-group-out y selección de regularización sin datos de prueba, Voronoi y el híbrido mejoran la reconstrucción de Tikhonov frente al azar en $K\leq 32$; el D-óptimo voraz no lo hace. Con $K=32$, el híbrido de Voronoi y D-optimalidad obtiene $\mathrm{RE}=0{,}487$, frente a $0{,}452$ con los 192 electrodos. Con $K\geq 64$ las diferencias entre criterios son pequeñas.
+Con un protocolo leave-one-group-out y selección de regularización sin datos de prueba, Voronoi y el híbrido mejoran la reconstrucción de Tikhonov frente al azar en $K\leq 32$; el D-óptimo voraz no lo hace. Con $K=32$, el híbrido obtiene $\mathrm{RE}=0{,}487$, frente a $0{,}452$ con los 192 electrodos, y ligeramente peor que los $0{,}479$ del aleatorio con $K=64$ (diferencia de $0{,}008$). Con $K\geq 64$ las diferencias entre criterios son pequeñas. El ahorro de sensores es, por tanto, de un factor 2 frente al azar y no de un factor 6 frente a todo el arreglo.
 
-La red probabilística de 64 dimensiones no alcanzó una precisión competitiva; cerramos su desarrollo temporalmente y documentamos sus diagnósticos. El baseline gaussiano sobrecubre; un factor de escala no lo corrige, y la calibración conformal lo mejora en el nivel 50\,\% pero se presenta con separación de runs y condición de hiperparámetros congelados.
+La variante NSGA-II con datos de entrenamiento aporta una referencia para presupuestos fijados, evaluada con cinco semillas; su generalización requiere más animales. Un análisis geométrico con 129 subconjuntos indica además que NSGA-II reparte peor los electrodos sobre el torso, así que su ventaja en error relativo no basta para recomendarlo como selector.
 
-Los resultados no sustituyen a una validación con más animales ni con el dataset Utah-10-03-02, que no está disponible en esta versión.
+La red probabilística de 64 dimensiones no alcanzó una precisión competitiva; cerramos su desarrollo temporalmente y documentamos sus diagnósticos. El baseline gaussiano sobrecubre; un factor de escala no lo corrige, y la calibración conformal lo mejora en el nivel 50\,\% pero se presenta con separación parcial de runs y condición de hiperparámetros congelados. La afirmación de incertidumbre fiable de la propuesta no queda demostrada.
+
+Los resultados no sustituyen a una validación con más animales, con otras tasas de pérdida ni con el dataset Utah-10-03-02, que no está disponible en esta versión.

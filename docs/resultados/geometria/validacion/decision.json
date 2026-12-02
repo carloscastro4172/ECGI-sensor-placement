@@ -1,0 +1,243 @@
+{
+  "K": 32,
+  "resultado": "no comparable",
+  "razones_nsga2_sobre_hibrido": {
+    "cobertura_media": {
+      "razon": 1.2690109063032735,
+      "ic95": [
+        1.2417274642719835,
+        1.2985996896758176
+      ]
+    },
+    "fill_distance": {
+      "razon": 1.1541579524495378,
+      "ic95": [
+        1.1301530877210124,
+        1.1774124270529578
+      ]
+    },
+    "distancia_forma": {
+      "razon": 2.603023063802691,
+      "ic95": [
+        2.4597191836361842,
+        2.7467562048069256
+      ]
+    }
+  },
+  "regla": "no comparable si algún límite inferior > 1,10; comparable si los tres intervalos están dentro de [0,90,1,10]; indeterminado en otro caso",
+  "sentido": "cobertura_media es una distancia geodésica (menor es mejor); cobertura_radio es fracción (mayor es mejor), pero no es primaria",
+  "alternativas": [
+    {
+      "distancia": "geodesica",
+      "radio_fraccion": 0.05,
+      "metricas": {
+        "cobertura_media": {
+          "razon": 1.2690109063032735,
+          "ic95": [
+            1.2417274642719835,
+            1.2985996896758176
+          ]
+        },
+        "fill_distance": {
+          "razon": 1.1541579524495378,
+          "ic95": [
+            1.1301530877210124,
+            1.1774124270529578
+          ]
+        },
+        "distancia_forma": {
+          "razon": 2.603023063802691,
+          "ic95": [
+            2.4597191836361842,
+            2.7467562048069256
+          ]
+        }
+      },
+      "cobertura_radio": {
+        "razon_nsga2_hibrido": 0.8483870967741937,
+        "ic95": [
+          0.8346774193548389,
+          0.8618279569892473
+        ]
+      },
+      "decision": "no comparable"
+    },
+    {
+      "distancia": "geodesica",
+      "radio_fraccion": 0.1,
+      "metricas": {
+        "cobertura_media": {
+          "razon": 1.2690109063032735,
+          "ic95": [
+            1.2417274642719835,
+            1.2985996896758176
+          ]
+        },
+        "fill_distance": {
+          "razon": 1.1541579524495378,
+          "ic95": [
+            1.1301530877210124,
+            1.1774124270529578
+          ]
+        },
+        "distancia_forma": {
+          "razon": 2.603023063802691,
+          "ic95": [
+            2.4597191836361842,
+            2.7467562048069256
+          ]
+        }
+      },
+      "cobertura_radio": {
+        "razon_nsga2_hibrido": 0.7492890995260664,
+        "ic95": [
+          0.7312796208530806,
+          0.7664691943127961
+        ]
+      },
+      "decision": "no comparable"
+    },
+    {
+      "distancia": "geodesica",
+      "radio_fraccion": 0.15,
+      "metricas": {
+        "cobertura_media": {
+          "razon": 1.2690109063032735,
+          "ic95": [
+            1.2417274642719835,
+            1.2985996896758176
+          ]
+        },
+        "fill_distance": {
+          "razon": 1.1541579524495378,
+          "ic95": [
+            1.1301530877210124,
+            1.1774124270529578
+          ]
+        },
+        "distancia_forma": {
+          "razon": 2.603023063802691,
+          "ic95": [
+            2.4597191836361842,
+            2.7467562048069256
+          ]
+        }
+      },
+      "cobertura_radio": {
+        "razon_nsga2_hibrido": 0.8141964285714285,
+        "ic95": [
+          0.7989285714285713,
+          0.8282142857142857
+        ]
+      },
+      "decision": "no comparable"
+    },
+    {
+      "distancia": "euclidea",
+      "radio_fraccion": 0.05,
+      "metricas": {
+        "cobertura_media": {
+          "razon": 1.2819465119672953,
+          "ic95": [
+            1.253152595208521,
+            1.311664134147645
+          ]
+        },
+        "fill_distance": {
+          "razon": 1.257696864497387,
+          "ic95": [
+            1.2223700624282414,
+            1.2931137373050154
+          ]
+        },
+        "distancia_forma": {
+          "razon": 2.603023063802691,
+          "ic95": [
+            2.461122587384329,
+            2.745425558229143
+          ]
+        }
+      },
+      "cobertura_radio": {
+        "razon_nsga2_hibrido": 0.8525125628140704,
+        "ic95": [
+          0.8384422110552764,
+          0.8655778894472361
+        ]
+      },
+      "decision": "no comparable"
+    },
+    {
+      "distancia": "euclidea",
+      "radio_fraccion": 0.1,
+      "metricas": {
+        "cobertura_media": {
+          "razon": 1.2819465119672953,
+          "ic95": [
+            1.2538436521462528,
+            1.3107312309940062
+          ]
+        },
+        "fill_distance": {
+          "razon": 1.257696864497387,
+          "ic95": [
+            1.2229885256410786,
+            1.2938500243083202
+          ]
+        },
+        "distancia_forma": {
+          "razon": 2.603023063802691,
+          "ic95": [
+            2.465176126803584,
+            2.742177293716288
+          ]
+        }
+      },
+      "cobertura_radio": {
+        "razon_nsga2_hibrido": 0.7590021691973969,
+        "ic95": [
+          0.7419739696312365,
+          0.7754880694143168
+        ]
+      },
+      "decision": "no comparable"
+    },
+    {
+      "distancia": "euclidea",
+      "radio_fraccion": 0.15,
+      "metricas": {
+        "cobertura_media": {
+          "razon": 1.2819465119672953,
+          "ic95": [
+            1.2536925549130955,
+            1.311380143606406
+          ]
+        },
+        "fill_distance": {
+          "razon": 1.257696864497387,
+          "ic95": [
+            1.2226701868444532,
+            1.2942657216488693
+          ]
+        },
+        "distancia_forma": {
+          "razon": 2.603023063802691,
+          "ic95": [
+            2.462180125367101,
+            2.7493404233485412
+          ]
+        }
+      },
+      "cobertura_radio": {
+        "razon_nsga2_hibrido": 0.8461928934010151,
+        "ic95": [
+          0.8314720812182739,
+          0.8601522842639592
+        ]
+      },
+      "decision": "no comparable"
+    }
+  ],
+  "conclusion_se_mantiene": true,
+  "bootstrap": "10000 remuestreos de unidades; híbrido fijo; semillas y pliegues NSGA-II no independientes"
+}

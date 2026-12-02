@@ -1,31 +1,23 @@
-\documentclass[11pt,a4paper]{article}
+% Manuscrito en la plantilla IEEEtran para revistas (New_template/bare_jrnl.tex).
+\documentclass[journal,onecolumn]{IEEEtran}
 
-% ---------- Tipografía: Latin Modern ----------
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{lmodern}
 \usepackage[spanish,es-noindentfirst,es-nosectiondot]{babel}
-\usepackage{microtype}
-
-% ---------- Matemática ----------
+\usepackage{cite}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{bm}
-
-% ---------- Figuras, tablas, enlaces, color, listas ----------
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{xcolor}
-\usepackage[labelfont=bf,font=small,labelsep=period]{caption}
-\usepackage[hidelinks]{hyperref}
-\usepackage[margin=2.5cm]{geometry}
-\usepackage{setspace}
 \usepackage{enumitem}
-\onehalfspacing
+\usepackage{textcomp}
+\usepackage{url}
 
 % ---------- Teoremas ----------
 \theoremstyle{plain}
-\newtheorem{proposicion}{Proposición}[section]
+\newtheorem{proposicion}{Proposición}
 \newtheorem{teorema}[proposicion]{Teorema}
 \newtheorem{lema}[proposicion]{Lema}
 \theoremstyle{remark}
@@ -34,7 +26,7 @@
 \newtheorem{definicion}[proposicion]{Definición}
 \newtheorem{supuesto}[proposicion]{Supuesto}
 
-% ---------- Algoritmos (sin paquete externo: caja numerada) ----------
+% ---------- Algoritmos (caja numerada, sin paquete externo) ----------
 \newenvironment{algoritmo}[2]{%
   \par\medskip\noindent\begin{minipage}{\linewidth}%
   \noindent\rule{\linewidth}{0.4pt}\par\smallskip
@@ -49,30 +41,66 @@
 \newcommand{\T}{\mathsf{T}}
 \newcommand{\norm}[1]{\lVert #1 \rVert}
 \newcommand{\todo}[1]{\textcolor{red}{[\textbf{PENDIENTE:} #1]}}
-\newcommand{\pendiente}[1]{\par\medskip\noindent\fbox{\parbox{0.92\linewidth}{\textbf{Sección pendiente.} #1}}\par\medskip}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
 
 % ---------- Metadatos ----------
-\title{Validación de un modelo directo BEM y evaluación de la selección de electrodos para ECGI en el dataset Utah-2002}
-\author{\todo{autores y afiliaciones pendientes; decidir revista y estilo de autoría}}
-\date{\today}
+\title{Selección de electrodos guiada por incertidumbre para ECGI: validación de un modelo directo BEM y evaluación en el dataset Utah-2002}
+\author{\IEEEauthorblockN{\todo{autores pendientes}}
+\IEEEauthorblockA{\todo{afiliación pendiente}\\
+\todo{correo o ORCID pendiente}}
+}
+
+\markboth{Manuscrito en preparación}{Selección de electrodos guiada por incertidumbre para ECGI}
 
 \begin{document}
+
 \maketitle
 
 % =====================================================================
 \begin{abstract}
-La imagen electrocardiográfica (ECGI) estima los potenciales epicárdicos a partir de registros en el torso. Es un problema inverso mal condicionado que exige un modelo directo fiable y regularización explícita. Usamos 29 registros crudos del experimento Utah-2002 (6 de control, 10 de la intervención I1, 4 de I2 y 9 de I3) para comprobar la matriz de transferencia medida, $A\in\mathbb R^{192\times 599}$. Su correlación espacial mediana por instante queda entre $0{,}984$ y $0{,}997$ y el error relativo entre $0{,}086$ y $0{,}146$; con canales permutados, la correlación de control llega hasta $0{,}387$. Recalculamos la matriz con un BEM de Laplace independiente: la diferencia de Frobenius es $0{,}110$ y reproduce las mismas métricas de datos. Sobre esa matriz comparamos cuatro criterios de selección de electrodos (aleatorio, Voronoi geométrico, D-optimalidad voraz e híbrido) con $K\in\{16,32,64,96,192\}$ y evaluación leave-one-group-out sobre cuatro grupos. Con $K=32$ el híbrido obtiene el menor error relativo ($0{,}487$), frente a $0{,}452$ con todos los electrodos. Añadimos un estudio de redes probabilísticas y de calibración que, en su estado actual, no mejora al baseline gaussiano y que documentamos con detalle. La calibración conformal del baseline separa los runs de selección y de calibración; su independencia se verifica con los hiperparámetros congelados.
+Reconstruir un campo a partir de sensores dispersos y decidir dónde colocar esos sensores son dos problemas acoplados. En electrocardiografía, la imagen electrocardiográfica (ECGI) estima los potenciales epicárdicos a partir de registros en el torso, un problema inverso mal condicionado. Planteamos si una selección de electrodos guiada por incertidumbre reduce el número de sensores sin perder precisión, la mantiene ante fallos de sensores y produce incertidumbre fiable. Proponemos \emph{GeoSel}, que selecciona $K$ electrodos (número de sensores elegidos) entre los 192 del torso combinando restricciones geodésicas y un criterio D-óptimo voraz, y lo evaluamos con una reconstrucción de Tikhonov. Primero verificamos la matriz de transferencia medida con un modelo directo BEM independiente (error de Frobenius $0{,}110$). Con los 29 registros de Utah-2002 y un protocolo leave-one-group-out, el híbrido con $K=32$ obtiene un error relativo (RE) de $0{,}487$, frente a $0{,}452$ con los 192 electrodos y $0{,}479$ del aleatorio con $K=64$ (ligeramente peor, por $0{,}008$): el ahorro es de un factor dos frente al muestreo aleatorio, no de un factor seis frente a todo el arreglo. Tras perder el 20\,\% de los electrodos, el híbrido con $K=32$ sube a $0{,}504$, frente a $0{,}578$ del aleatorio con pérdida informativa. Con datos de entrenamiento, NSGA-II obtiene menor error que el híbrido, pero cubre peor el torso. La incertidumbre gaussiana sobrecubre; la calibración conformal lo corrige solo al 50\,\% y con separación parcial de runs, y una red probabilística no alcanza al baseline. La garantía $1-1/e$ se aplica al D-óptimo voraz, no al híbrido. Los resultados proceden de un corazón y una geometría; no evaluamos un operador neural ni geometrías variables.
 \end{abstract}
 
-\noindent\textbf{Palabras clave:} ECGI; problema inverso; Tikhonov; selección de electrodos; diseño de experimentos; redes neuronales probabilísticas; calibración conformal; Utah-2002.
+\begin{IEEEkeywords}
+ECGI, problema inverso, Tikhonov, selección de electrodos, diseño de experimentos, incertidumbre, calibración conformal, Utah-2002.
+\end{IEEEkeywords}
 
-\medskip
-\tableofcontents
+\IEEEpeerreviewmaketitle
 
 % =====================================================================
-\input{secciones/01_introduccion}
-\input{secciones/02_preliminares}
+\section{Introducción}
+\label{sec:intro}
+
+La detección de campos físicos a partir de sensores dispersos combina dos problemas: reconstruir el campo completo a partir de pocas medidas y decidir dónde colocar esos sensores \cite{physense}. En electrocardiografía, la imagen electrocardiográfica (ECGI) estima la actividad eléctrica epicárdica a partir de electrodos colocados en el torso. En los trabajos que revisamos (sección~\ref{sec:estado}), la ubicación de los electrodos rara vez se optimiza junto con la reconstrucción; esta es una lectura de nuestra revisión, no una estadística.
+
+\noindent\textbf{Pregunta de investigación.} ¿Puede una selección de electrodos guiada por incertidumbre reducir el número de sensores para la misma precisión de reconstrucción, conservar esa precisión ante fallos de sensores y producir incertidumbre calibrada en ECGI? Separamos la pregunta en tres afirmaciones, que son las de la propuesta de investigación del proyecto:
+\begin{itemize}[itemsep=0.2em]
+  \item \textbf{H1 (eficiencia).} Con $K<192$ electrodos se obtiene un error similar al de los 192.
+  \item \textbf{H2 (robustez).} Tras perder electrodos seleccionados, el error sube poco.
+  \item \textbf{H3 (incertidumbre).} Las bandas predictivas tienen la cobertura nominal.
+\end{itemize}
+Usamos ``guiada por incertidumbre'' en el sentido del criterio D: se minimiza el volumen de la covarianza posterior del modelo lineal, que no depende de los datos (sección~\ref{sec:preliminares}). Esa incertidumbre es del modelo, no una incertidumbre calibrada contra mediciones; la calibración se evalúa aparte (H3).
+
+\noindent\textbf{Propuesta.} GeoSel elige $K$ electrodos entre los 192 del torso con restricciones dadas por distancias geodésicas sobre la malla del torso y un criterio D-óptimo voraz. El criterio D tiene una garantía de aproximación: el logaritmo del determinante de la información es monótono y submodular, así que la selección voraz sobre el conjunto completo alcanza al menos $1-1/e$ del óptimo \cite{nemhauser}. La traza de la covarianza posterior (criterio A) no tiene esa garantía. GeoSel no la hereda, porque restringe la búsqueda a celdas de Voronoi geodésicas; su desempeño se evalúa empíricamente. El método no mueve sensores físicos: elige un subconjunto de los ya disponibles.
+
+\noindent\textbf{Alcance.} La evaluación tiene tres etapas: verificación del modelo directo medido con una reconstrucción de Tikhonov (Etapa 1), comparación de selectores con datos de prueba separados por grupos (Etapa 2) y evaluación de incertidumbre como baseline probabilístico. NSGA-II usa datos de entrenamiento y sirve como referencia para presupuestos fijados (sección~\ref{sec:resultados-nsga2}). No evaluamos el operador neural latente de \cite{lno} ni geometrías variables; la red probabilística de 64 dimensiones que sí probamos no es un operador neural.
+
+\noindent\textbf{Contribuciones.} Este trabajo aporta:
+\begin{enumerate}[label=C\arabic*.,itemsep=0.2em]
+  \item Una verificación independiente de la matriz de transferencia medida de Utah-2002: un BEM de Laplace homogéneo la reproduce con error de Frobenius $0{,}110$, y los 29 registros tienen correlación mediana entre $0{,}984$ y $0{,}997$ (sección~\ref{sec:datos}).
+  \item GeoSel, un selector sin datos que combina celdas geodésicas y D-optimalidad voraz, con una prueba de que el log det es monótono y submodular, y un contraejemplo de que la traza no lo es (anexo A).
+  \item Un protocolo leave-one-group-out con selección de regularización sin datos de prueba, que compara cuatro selectores con baselines aleatorios y completos, con controles de canales malos y de ponderación geométrica (sección~\ref{sec:metodos}).
+  \item Una referencia con datos de entrenamiento (NSGA-II) y un análisis geométrico de 129 subconjuntos que muestra un compromiso entre error de reconstrucción y cobertura del torso (sección~\ref{sec:resultados-geometria}).
+  \item Una evaluación de incertidumbre con resultados negativos: el baseline gaussiano sobrecubre, la calibración conformal solo lo corrige al 50\,\% y una red probabilística no mejora al baseline (sección~\ref{sec:resultados}).
+\end{enumerate}
+
+\noindent\textbf{Organización.} La sección~\ref{sec:estado} revisa los trabajos relacionados. La sección~\ref{sec:preliminares} define el modelo y las garantías. La sección~\ref{sec:metodos} describe los selectores, el protocolo y el baseline probabilístico. La sección~\ref{sec:experimentos} presenta los datos y los resultados. La sección~\ref{sec:discusion} responde a H1--H3 y discute las limitaciones. Los anexos contienen las demostraciones y los detalles de implementación.
+
+% =====================================================================
 \input{secciones/02b_trabajos_relacionados}
+\input{secciones/02_preliminares}
 \input{secciones/03_metodo}
 \input{secciones/04_experimentos}
 \input{secciones/05_discusion_conclusiones}
@@ -80,30 +108,24 @@ La imagen electrocardiográfica (ECGI) estima los potenciales epicárdicos a par
 \input{secciones/declaraciones}
 
 % =====================================================================
-\section*{Referencias}
-\addcontentsline{toc}{section}{Referencias}
 \begin{thebibliography}{99}
-\bibitem{hansen} P.~C. Hansen. \emph{Discrete Inverse Problems: Insight and Algorithms}. SIAM. \todo{no verificada en las fuentes disponibles: edición y año}
-\bibitem{mayorca} D.~Mayorca-Torres, A.~J.~León-Salas, D.~H.~Peluffo-Ordóñez. Systematic Review of Computational Techniques, Dataset Utilization, and Feature Extraction in Electrocardiographic Imaging. Documento en \texttt{Papers/}. Uso verificado en p.~28 (57\,\% de los estudios usan repositorios públicos; Utah--Macleod citado en aprox.\ 18\,\%). \todo{referencia bibliográfica completa: revista y año}
-\bibitem{verardo} G.~Verardo et al. Reducing the number of leads for ECG Imaging with Graph Neural Networks and meaningful latent space. STACOM @ MICCAI 2024. Documento en \texttt{Papers/ecgi-miccai-stacom24.pdf}. Uso verificado en p.~1 (reducción de 260 a unos 120 electrodos sin aumentar el error).
-\bibitem{adcock} B.~Adcock, N.~Huang. How many measurements are enough? Bayesian recovery in inverse problems with general distributions. NeurIPS 2025. Documento en \texttt{Papers/}. Uso verificado en p.~3 (escalado $O(k\log k)$ de $m$ con la dimensión latente $k$).
-\bibitem{physense} Y.~Ma et al. PhySense: Sensor Placement Optimization for Accurate Physics Sensing. NeurIPS 2025. Documento en \texttt{Papers/}. Uso verificado en p.~3 (métodos deterministas sin incertidumbre) y p.~7 (entrenamiento con 10--100 sensores y máscara de tierra como entrada).
-\bibitem{lno} T.~Wang, C.~Wang. Latent Neural Operator for Solving Forward and Inverse PDE Problems. NeurIPS 2024. Documento en \texttt{Papers/}. Uso verificado en p.~10 (ninguna prior sobre el espacio latente).
-\bibitem{dinozaur} A.~Matveev et al. Light-Weight Diffusion Multiplier and Uncertainty Quantification for Fourier Neural Operators. NeurIPS 2025. Documento en \texttt{Papers/}. Uso verificado en p.~3 (los ensembles requieren cómputo adicional y calibración cuidadosa).
-\bibitem{shaffer} Shaffer et al. Physics-informed sensor coverage through structure preserving machine learning. arXiv:2509.10363. \todo{fuente web; lectura hecha por Codex, falta verificación directa del texto}
-\bibitem{alexanderian} A.~Alexanderian. Optimal experimental design for infinite-dimensional Bayesian inverse problems: a review. \emph{Inverse Problems}, 2021. \todo{texto completo no revisado}
-\bibitem{krause} A.~Krause, A.~Singh, C.~Guestrin. Near-optimal sensor placements in Gaussian processes. \emph{JMLR} 9, 2008. \todo{confirmar la forma log det del objetivo y los supuestos en el texto completo}
-\bibitem{nemhauser} G.~L. Nemhauser, L.~A. Wolsey, M.~L. Fisher. An analysis of approximations for maximizing submodular set functions. \emph{Math.\ Programming} 14, 1978. \todo{no verificada en las fuentes disponibles}
-\bibitem{bear} Bear et al. The Impact of Torso Signal Processing on Noninvasive Electrocardiographic Imaging Reconstructions. \emph{IEEE TBME}, 2020. DOI 10.1109/TBME.2020.3003465. \todo{lectura hecha por Codex; citar solo para el procedimiento de registro y BEM}
-\bibitem{edgar} G.~Aras et al. Experimental Data and Geometric Analysis Repository---EDGAR. \emph{J.~Electrocardiol.} 48, 2015. DOI 10.1016/j.jelectrocard.2015.08.008. Uso verificado en p.~5 (registro por traslación, escala y rotación).
-\bibitem{tate} J.~Tate et al. Reducing Error in ECG Forward Simulations With Improved Source Sampling. \emph{Front.~Physiol.} 9, 2018. DOI 10.3389/fphys.2018.01304. Uso verificado en p.~3 (BEM en SCIRun, torso homogéneo; cage de 600 electrodos y tanque de 192).
-\bibitem{lakshminarayanan} B.~Lakshminarayanan, A.~Pritzel, C.~Blundell. Simple and Scalable Predictive Uncertainty Estimation using Deep Ensembles. NeurIPS 2017. \todo{no incluido en el corpus verificado: leer el texto antes de citar cualquier propiedad}
-\bibitem{mackay} D.~J.~C. MacKay. \emph{Information Theory, Inference, and Learning Algorithms}. Cambridge University Press, 2003. \todo{referencia genérica de incertidumbre; verificar edición}
-\bibitem{vovk} V.~Vovk, A.~Gammerman, G.~Shafer. \emph{Algorithmic Learning in a Random World}. Springer, 2005. \todo{referencia de calibración conformal; verificar edición y capítulo}
+\bibitem{deb} K.~Deb, A.~Pratap, S.~Agarwal, T.~Meyarivan. A fast and elitist multiobjective genetic algorithm: NSGA-II. \emph{IEEE Trans.\ Evol.\ Comput.} 6(2), 182--197, 2002. DOI 10.1109/4235.996017.
+\bibitem{mayorca} D.~Mayorca-Torres, A.~J.~León-Salas, D.~H.~Peluffo-Ordóñez. Systematic review of computational techniques, dataset utilization, and feature extraction in electrocardiographic imaging. \emph{Med.\ Biol.\ Eng.\ Comput.} 63(5), 1289--1317, 2025. \todo{revista, volumen y páginas tomados de una sola ficha de índice; verificar en el DOI del editor}
+\bibitem{verardo} G.~Verardo et al. Reducing the number of leads for ECG Imaging with Graph Neural Networks and meaningful latent space. STACOM @ MICCAI 2024.
+\bibitem{adcock} B.~Adcock, N.~Huang. How many measurements are enough? Bayesian recovery in inverse problems with general distributions. NeurIPS 2025.
+\bibitem{physense} Y.~Ma et al. PhySense: Sensor Placement Optimization for Accurate Physics Sensing. NeurIPS 2025.
+\bibitem{lno} T.~Wang, C.~Wang. Latent Neural Operator for Solving Forward and Inverse PDE Problems. NeurIPS 2024.
+\bibitem{dinozaur} A.~Matveev et al. Light-Weight Diffusion Multiplier and Uncertainty Quantification for Fourier Neural Operators. NeurIPS 2025.
+\bibitem{shaffer} B.~D.~Shaffer, B.~Kinch, J.~Klobusicky, M.~A.~Hsieh, N.~Trask. Physics-informed sensor coverage through structure preserving machine learning. arXiv:2509.10363, 2025. \todo{el título de la ficha de arXiv difiere del encabezado del PDF (structure preserving data-driven models); confirmar con el PDF}
+\bibitem{alexanderian} A.~Alexanderian. Optimal experimental design for infinite-dimensional Bayesian inverse problems governed by PDEs: a review. \emph{Inverse Problems} 37(4), 2021. arXiv:2005.12998. \todo{volumen y número confirmados solo en listas de referencias de trabajos posteriores; verificar en el editor}
+\bibitem{nemhauser} G.~L. Nemhauser, L.~A. Wolsey, M.~L. Fisher. An analysis of approximations for maximizing submodular set functions---I. \emph{Math.\ Programming} 14, 265--294, 1978. DOI 10.1007/BF01588971.
+\bibitem{edgar} K.~Aras et al. Experimental Data and Geometric Analysis Repository---EDGAR. \emph{J.~Electrocardiol.} 48, 975--981, 2015. DOI 10.1016/j.jelectrocard.2015.08.008.
+\bibitem{tate} J.~Tate et al. Reducing Error in ECG Forward Simulations With Improved Source Sampling. \emph{Front.~Physiol.} 9, 2018. DOI 10.3389/fphys.2018.01304.
+\bibitem{lakshminarayanan} B.~Lakshminarayanan, A.~Pritzel, C.~Blundell. Simple and Scalable Predictive Uncertainty Estimation using Deep Ensembles. NeurIPS 2017. arXiv:1612.01474v3.
 \end{thebibliography}
 
 % =====================================================================
-\appendix
+\appendices
 \input{secciones/anexo_a}
 \input{secciones/anexo_b_implementacion}
 
