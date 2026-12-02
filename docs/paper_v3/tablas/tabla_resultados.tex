@@ -1,0 +1,18 @@
+\begin{table}[!htbp]
+\centering
+\caption{RE medio entre los cuatro pliegues. Aleatorio: media de 20 semillas. NSGA-II: media de cinco semillas, con presupuesto máximo $K$ (la selección puede usar menos electrodos).}
+\label{tab:resultados}
+\begin{tabular}{lccc}
+\toprule
+Selector & $K=16$ & $K=32$ & $K=64$ \\
+\midrule
+Aleatorio & $0{,}605$ & $0{,}529$ & $0{,}479$ \\
+Voronoi & $0{,}570$ & $0{,}506$ & $0{,}470$ \\
+D-óptimo & $0{,}665$ & $0{,}538$ & $0{,}463$ \\
+GeoSel & $0{,}583$ & $0{,}487$ & $0{,}458$ \\
+\midrule
+NSGA-II (con datos de entrenamiento; 5 semillas) & $0{,}488$ & $0{,}449$ & $0{,}435$ \\
+Arreglo completo, $K=192$ & \multicolumn{3}{c}{$0{,}452$} \\
+\bottomrule
+\end{tabular}
+\end{table}

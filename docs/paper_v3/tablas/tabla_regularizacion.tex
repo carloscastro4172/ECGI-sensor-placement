@@ -1,0 +1,26 @@
+\begin{table}[!htbp]
+\centering
+\caption{Ablación A: RE medio entre pliegues con $\lambda$ individual frente a un $\lambda$ común por pliegue (Control: $1{,}5\cdot10^{-4}$, I1: $2{,}2\cdot10^{-4}$, I2: $2{,}2\cdot10^{-4}$, I3: $2{,}2\cdot10^{-4}$), elegido con los tres grupos de entrenamiento y el arreglo completo.}
+\label{tab:regularizacion}
+\small
+\begin{tabular}{llrrr}
+\toprule
+Selector & $K$ & RE individual & RE común & Diferencia \\
+\midrule
+Aleatorio & 16 & $0{,}605$ & $0{,}625$ & $+0{,}021$ \\
+Voronoi & 16 & $0{,}570$ & $0{,}583$ & $+0{,}013$ \\
+D-óptimo & 16 & $0{,}665$ & $0{,}669$ & $+0{,}004$ \\
+GeoSel & 16 & $0{,}583$ & $0{,}598$ & $+0{,}015$ \\
+\midrule
+Aleatorio & 32 & $0{,}529$ & $0{,}545$ & $+0{,}016$ \\
+Voronoi & 32 & $0{,}506$ & $0{,}520$ & $+0{,}014$ \\
+D-óptimo & 32 & $0{,}538$ & $0{,}547$ & $+0{,}009$ \\
+GeoSel & 32 & $0{,}487$ & $0{,}505$ & $+0{,}019$ \\
+\midrule
+Aleatorio & 64 & $0{,}479$ & $0{,}486$ & $+0{,}007$ \\
+Voronoi & 64 & $0{,}470$ & $0{,}476$ & $+0{,}006$ \\
+D-óptimo & 64 & $0{,}463$ & $0{,}474$ & $+0{,}011$ \\
+GeoSel & 64 & $0{,}458$ & $0{,}470$ & $+0{,}011$ \\
+\bottomrule
+\end{tabular}
+\end{table}

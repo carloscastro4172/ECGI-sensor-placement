@@ -1,0 +1,16 @@
+\begin{table}[!htbp]
+\centering
+\caption{Cobertura del torso con $K=32$ electrodos, en unidades de la malla. Cobertura media: distancia geodésica media de los nodos al electrodo más cercano; fill distance: distancia máxima. Menor es mejor. Entre paréntesis, rango entre subconjuntos. $n$ es el número de subconjuntos: aleatorio, 20 semillas; NSGA-II, 5 semillas por 4 pliegues; los demás son deterministas.}
+\label{tab:geometria}
+\begin{tabular}{lrrr}
+\toprule
+Método & $n$ & Cobertura media & Fill distance \\
+\midrule
+Voronoi & 1 & $64{,}3$ & $216{,}6$ \\
+GeoSel & 1 & $73{,}4$ & $243{,}2$ \\
+Aleatorio & 20 & $75{,}1$ ($70{,}3$--$82{,}0$) & $229{,}0$ ($212{,}1$--$249{,}0$) \\
+D-óptimo & 1 & $108{,}7$ & $322{,}5$ \\
+NSGA-II (con datos de entrenamiento) & 20 & $93{,}1$ ($86{,}5$--$101{,}6$) & $280{,}7$ ($247{,}9$--$301{,}9$) \\
+\bottomrule
+\end{tabular}
+\end{table}
