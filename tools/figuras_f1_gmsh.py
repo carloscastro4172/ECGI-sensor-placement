@@ -1,5 +1,9 @@
-"""Figura F1: potencial observado y reconstrucciones sobre la jaula."""
-import os
+"""Figura F1: potencial observado y reconstrucciones de los cinco selectores (K=32) y del arreglo completo.
+
+Frame representativo (regla independiente de cualquier método): el frame cuyo RE medio entre las
+seis reconstrucciones está más cerca de la mediana de ese mismo valor sobre todos los frames del registro.
+"""
+import json
 from pathlib import Path
 import tempfile
 
@@ -10,39 +14,61 @@ import numpy as np
 from scipy.io import loadmat
 
 from . import figuras_paper_v2 as f
-from .utah2002_tikhonov import _factor, _reconstruir, metricas
+from .utah2002_tikhonov import _factor, _reconstruir
 from .utah2002_runs import load_run
+
+f.OUT = f.BASE / 'docs/paper_v3/figuras'
+METODOS = [('aleatorio', 'b  Aleatorio · 32'), ('voronoi', 'c  Voronoi · 32'), ('dopt', 'd  D-óptimo · 32'),
+           ('hibrido', 'e  GeoSel · 32'), ('nsga2', 'f  NSGA-II · ≤32'), ('completo', 'g  Completo · 192')]
+
+
+def error_relativo_por_frame(x, v):
+    normas = np.linalg.norm(x, axis=0)
+    return np.divide(np.linalg.norm(v - x, axis=0), normas, out=np.full_like(normas, np.nan), where=normas > 0)
+
+
+def reconstrucciones(comp, geo, prueba='Control', run=3, seed=0):
+    """Reconstrucciones del mismo registro con cada selección registrada (seed 0 para aleatorio y NSGA-II)."""
+    def entrada(m, k):
+        return next(e for e in comp['resultados'] if e['metodo'] == m and e['K'] == k and e['prueba'] == prueba and e['seed'] == seed)
+    d = load_run(f.ROOT, prueba, run)
+    x, y = d['cage'], d['torso']
+    recs = {}
+    for m in ('aleatorio', 'voronoi', 'dopt', 'hibrido'):
+        e = entrada(m, 32)
+        S = np.array(e['indices'])
+        recs[m] = _reconstruir(_factor(geo['A'][S]), y[S], e['principal']['lambda'])
+    e = entrada('completo', 192)
+    recs['completo'] = _reconstruir(_factor(geo['A']), y, e['principal']['lambda'])
+    # NSGA-II: mismo criterio que E1 (menor RE de entrenamiento entre individuos con K <= 32)
+    frente = json.loads((f.BASE / 'docs/resultados/nsga2_historia/2obj_s0.json').read_text())[prueba]
+    c = min((r for r in frente if r['K'] <= 32), key=lambda r: r['re_entrenamiento'])
+    S = np.array(c['indices'])
+    recs['nsga2'] = _reconstruir(_factor(geo['A'][S]), y[S], float(c['lambda']))
+    return x, recs
 
 
 def datos_f1(comp, geo):
-    entries = comp['resultados']
-    def entry(m, k):
-        return next(e for e in entries if e['metodo'] == m and e['K'] == k and e['prueba'] == 'Control' and e['seed'] == 0)
-    h, full = entry('hibrido', 32), entry('completo', 192)
-    d = load_run(f.ROOT, 'Control', 3)
-    x, y = d['cage'], d['torso']
-    s = np.array(h['indices'])
-    rh = _reconstruir(_factor(geo['A'][s]), y[s], h['principal']['lambda'])
-    rf = _reconstruir(_factor(geo['A']), y, full['principal']['lambda'])
-    norms = np.linalg.norm(x, axis=0)
-    errors = np.divide(np.linalg.norm(rf-x, axis=0), norms, out=np.full_like(norms, np.nan), where=norms > 0)
-    frame = int(np.nanargmin(abs(errors-np.nanmedian(errors))))
-    return x, rh, rf, frame, d
+    x, recs = reconstrucciones(comp, geo)
+    medio = np.mean([error_relativo_por_frame(x, recs[m]) for m, _ in METODOS], axis=0)
+    frame = int(np.nanargmin(np.abs(medio - np.nanmedian(medio))))
+    return x, recs, frame
 
 
 def main():
     import gmsh
     comp = f.read_json('docs/resultados/comparacion_completa.json')
     geo = f.protocolo.geometria_electrodos(f.ROOT)
-    x, rh, rf, frame, d = datos_f1(comp, geo)
+    x, recs, frame = datos_f1(comp, geo)
     cage = loadmat(f.ROOT/'Meshes/cage.mat', squeeze_me=True, struct_as_record=False)['cage']
     vertices = np.asarray(cage.node).T
     faces = np.asarray(cage.face).T.astype(int)
-    arrays = [a[:, frame] for a in (x, rh, rf)]
+    arrays = [x[:, frame]] + [recs[m][:, frame] for m, _ in METODOS]
     limit = max(np.max(abs(a)) for a in arrays)
     f.OUT.mkdir(parents=True, exist_ok=True)
     (f.OUT/'preview').mkdir(exist_ok=True)
-    fig, axes = plt.subplots(1, 3, figsize=(6.5, 3.5))
+    fig, axes = plt.subplots(2, 4, figsize=(9.5, 6.0))
+    axes = axes.ravel()
     try:
         gmsh.initialize(['', '-nopopup'])
         gmsh.option.setNumber('General.Terminal', 0)
@@ -78,20 +104,37 @@ def main():
         backend = 'gmsh'
     except Exception as exc:
         print('gmsh falló; usando matplotlib:', exc)
-        for ax in axes: ax.remove()
-        axes = [fig.add_subplot(1,3,i+1, projection='3d') for i in range(3)]
-        for ax, values in zip(axes, arrays):
+        for ax in axes[:7]: ax.remove()
+        axes = list(axes)
+        for i, values in enumerate(arrays):
+            ax = fig.add_subplot(2, 4, i+1, projection='3d')
             surf = ax.plot_trisurf(*vertices.T, triangles=faces-1, linewidth=0, shade=False)
             surf.set_facecolors(plt.cm.coolwarm(plt.Normalize(-limit,limit)(values[faces-1].mean(axis=1))))
             ax.view_init(15,163); ax.set_box_aspect(np.ptp(vertices,axis=0))
+            axes[i] = ax
         backend = 'matplotlib'
     finally:
         if gmsh.isInitialized(): gmsh.finalize()
-    for ax, title in zip(axes, ['a  Real', 'b  GeoSel · 32', 'c  Completo · 192']):
-        ax.set_axis_off(); ax.set_title(title)
-    fig.colorbar(plt.cm.ScalarMappable(norm=plt.Normalize(-limit,limit), cmap='coolwarm'), ax=axes, orientation='horizontal', fraction=.035, pad=.01)
-    fig.subplots_adjust(left=.02,right=.98,top=.9,bottom=.2,wspace=.03)
-    f.save(fig,'F1_motivacion')
-    print('F1:', backend, 'frame', frame, 'RE GeoSel', metricas(rh[:,frame:frame+1],x[:,frame:frame+1])['re'], 'RE completo', metricas(rf[:,frame:frame+1],x[:,frame:frame+1])['re'])
+    titulos = ['a  Real'] + [t for _, t in METODOS]
+    for ax, title in zip(axes[:7], titulos):
+        ax.set_axis_off(); ax.set_title(title, fontsize=8)
+    # Panel h: RE en el frame frente a la mediana de la misma run (todos los frames).
+    ax = axes[7]
+    nombres = ['Aleatorio', 'Voronoi', 'D-óptimo', 'GeoSel', 'NSGA-II', 'Completo']
+    en_frame = [error_relativo_por_frame(x, recs[m])[frame] for m, _ in METODOS]
+    mediana = [np.nanmedian(error_relativo_por_frame(x, recs[m])) for m, _ in METODOS]
+    pos = np.arange(len(METODOS))
+    ax.barh(pos + .2, en_frame, height=.4, color='#1764a0', label='frame mostrado')
+    ax.barh(pos - .2, mediana, height=.4, color='#b9c9d3', label='mediana del registro')
+    ax.set_yticks(pos, nombres, fontsize=7); ax.invert_yaxis()
+    ax.set(xlabel='RE (oscura: frame; clara: mediana)', title='h  RE del frame y del registro', xlim=(0, max(max(en_frame), max(mediana)) * 1.15))
+    ax.tick_params(axis='x', labelsize=7)
+    cax = fig.add_axes([.08, .05, .55, .02])
+    fig.colorbar(plt.cm.ScalarMappable(norm=plt.Normalize(-limit,limit), cmap='coolwarm'), cax=cax, orientation='horizontal')
+    fig.subplots_adjust(left=.02, right=.98, top=.94, bottom=.14, wspace=.12, hspace=.3)
+    f.save(fig, 'F1_motivacion')
+    print('F1:', backend, 'frame', frame, {m: round(float(error_relativo_por_frame(x, recs[m])[frame]), 4) for m, _ in METODOS})
 
-if __name__ == '__main__': main()
+
+if __name__ == '__main__':
+    main()

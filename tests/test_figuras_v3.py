@@ -15,12 +15,13 @@ def geo():
 
 def test_frame_mediano(geo):
     comp = figuras.read_json('docs/resultados/comparacion_completa.json')
-    x, h, full, frame, _ = datos_f1(comp, geo)
+    x, recs, frame = datos_f1(comp, geo)
     norms = np.linalg.norm(x, axis=0)
-    valid = norms > 0
-    errors = np.linalg.norm(full[:, valid]-x[:, valid], axis=0)/norms[valid]
-    assert frame == np.flatnonzero(valid)[np.argmin(abs(errors-np.median(errors)))] == 197
-    assert np.isfinite(h[:, frame]).all()
+    valido = norms > 0
+    medio = np.mean([np.linalg.norm(recs[m][:, valido] - x[:, valido], axis=0) / norms[valido] for m in recs], axis=0)
+    esperado = np.flatnonzero(valido)[np.argmin(abs(medio - np.median(medio)))]
+    assert frame == esperado == 502
+    assert all(np.isfinite(recs[m][:, frame]).all() for m in recs)
 
 
 def test_celdas_y_ganancia(geo):
