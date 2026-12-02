@@ -1,0 +1,167 @@
+\documentclass[journal,onecolumn]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-noindentfirst,es-nosectiondot]{babel}
+\usepackage{amsmath,amssymb,amsthm,graphicx,booktabs,array,xcolor,url}
+\newtheorem{proposicion}{Proposición}
+\newcommand{\todo}[1]{\textcolor{red}{[\textbf{PENDIENTE:} #1]}}
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\figura}[3]{\IfFileExists{figuras/#1.pdf}{\begin{figure}[!htbp]\centering\includegraphics[width=\linewidth]{figuras/#1.pdf}\caption{#2}\label{#3}\end{figure}}{\par\todo{Figura #1 pendiente}\par}}
+\title{GeoSel: selección geodésica e informativa de electrodos para imagen electrocardiográfica con mediciones dispersas}
+\author{\todo{autores pendientes}\\\todo{afiliaciones y contacto pendientes}}
+\begin{document}\maketitle
+\begin{abstract}
+Reconstruir un campo a partir de medidas dispersas y decidir dónde colocarlas son problemas acoplados. En imagen electrocardiográfica (ECGI), los potenciales epicárdicos se estiman a partir de registros en el torso, un problema inverso mal condicionado. Proponemos \emph{GeoSel}, un selector de electrodos que no usa señales: divide los 192 electrodos del torso en celdas de Voronoi geodésicas y elige, dentro de cada celda, el electrodo con mayor ganancia D-óptima. Lo evaluamos con reconstrucción de Tikhonov. Antes verificamos la matriz de transferencia con un modelo directo BEM independiente (error relativo de Frobenius $0{,}110$). Con 29 registros de Utah-2002 y validación por grupos (cuatro grupos del mismo corazón), GeoSel con $K=32$ electrodos obtiene un error relativo medio de $0{,}487$, frente a $0{,}529$ del muestreo aleatorio con el mismo presupuesto y $0{,}452$ con los 192 electrodos. Frente al aleatorio con $K=64$, GeoSel con $K=32$ queda a $0{,}008$ de diferencia en media y es peor en tres de cuatro grupos. Con una pérdida informativa del 20\,\% de los sensores, el error de GeoSel sube a $0{,}504$, frente a $0{,}578$ del aleatorio. NSGA-II, que usa datos de entrenamiento, obtiene errores medios menores que GeoSel para $K\in\{16,32,64\}$, pero cubre peor el torso. La ablación de regularización común eleva el error de GeoSel entre $0{,}011$ y $0{,}019$ según $K$, sin cambiar el signo de sus diferencias medias con Voronoi y con el D-óptimo, aunque sí cambia la ordenación en algunos pliegues. Con pérdida geodésica de sensores contiguos, GeoSel empeora más que con pérdida aleatoria de igual tamaño para $K=16$ y $K=64$ con $p=0{,}2$, y no para $K=32$. La incertidumbre gaussiana sobrecubre a los tres niveles ensayados, y la calibración conformal reduce el interval score al 50\,\% sin cumplir la regla de calibración registrada en ningún nivel. Los resultados proceden de un corazón y una geometría.
+\end{abstract}
+\begin{IEEEkeywords} ECGI, selección de electrodos, Tikhonov, diseño D-óptimo, calibración conformal.\end{IEEEkeywords}
+\section{Introducción}
+El problema directo de ECGI relaciona potenciales cardíacos con mediciones en el torso; el inverso recupera los primeros a partir de las segundas. La propagación suaviza las señales y hace sensible la inversión al ruido y a la falta de sensores. La ubicación importa además del número de electrodos: una distribución uniforme no necesariamente conserva la información más útil.
+
+Preguntamos si una selección sin señales puede reducir las medidas manteniendo precisión frente al muestreo aleatorio, cómo responde a fallos y si sus intervalos se calibran. Las contribuciones son: GeoSel, un selector sin datos de señal que combina cobertura geodésica y ganancia D-óptima dentro de cada celda; una comparación con selección aleatoria, Voronoi, D-óptimo y NSGA-II, que sí usa datos de entrenamiento, bajo validación por grupos y pérdida de sensores; una verificación independiente de la matriz de transferencia; y una evaluación de calibración con resultado negativo. Tras los trabajos relacionados presentamos el modelo y el método, los experimentos y las limitaciones; las pruebas y diagnósticos se reservan para los anexos.
+\figura{F1_motivacion}{Potencial epicárdico real y reconstruido en el frame 197 (índice desde cero) del registro Control, run 3. El frame se eligió por la mediana del RE del arreglo completo en ese registro; no representa el desempeño medio. En este frame el RE es $0{,}583$ con GeoSel ($K=32$) y $0{,}593$ con los 192 electrodos, es decir, GeoSel es menor aquí, lo que no generaliza por sí solo. (a) Real. (b) GeoSel con $K=32$. (c) Arreglo completo de 192 electrodos. Escala común a los tres paneles; la unidad del potencial no está declarada en el dataset.}{fig:motivacion}
+\section{Trabajos relacionados}
+Mayorca-Torres et al. indican que Utah aparece citado en aproximadamente el 18\,\% de los estudios revisados \cite{mayorca}. Verardo et al. informan de la eliminación de casi 140 electrodos de 260 frente a su línea base de red neuronal \cite{verardo}. Adcock y Huang formulan el modelo lineal con ruido en la página 1, ecuación 1.1; su escalado depende de supuestos sobre la distribución previa y la matriz de medida, no es una garantía para ECGI \cite{adcock}. PhySense relaciona la colocación de sensores con un criterio tipo A y con la reconstrucción aprendida; sus experimentos con 10 a 100 sensores y máscara de tierra corresponden al benchmark de temperatura superficial del mar \cite{physense}. EDGAR documenta, entre otras técnicas de registro geométrico, traslación, escala y rotación \cite{edgar}; Tate et al. describen una jaula de 600 electrodos y un tanque de 192, con BEM de torso homogéneo \cite{tate}. Estas referencias no constituyen una revisión exhaustiva.
+
+\section{Preliminares}
+Sea $x\in\mathbb R^{n}$ el vector de potenciales epicárdicos, $y\in\mathbb R^{m}$ el vector de medidas del torso, $A\in\mathbb R^{m\times n}$ la matriz de transferencia y $\varepsilon\in\mathbb R^{m}$ el ruido. El modelo directo lineal es $y=Ax+\varepsilon$. Para un subconjunto de electrodos $S\subseteq\{1,\dots,m\}$, $A_S$ y $y_S$ son las filas de $A$ y de $y$ indexadas por $S$. El estimador de Tikhonov, con parámetro positivo $\lambda$, minimiza $\norm{A_Sx-y_S}^2+\lambda\norm{x}^2$.
+\begin{proposicion}\label{prop:tik}
+Sea $A_S=U\Sigma V\T$ una descomposición en valores singulares reducida, con valores singulares $\sigma_j>0$ en la diagonal de $\Sigma$. Entonces $\hat x_\lambda=V\operatorname{diag}\big(\sigma_j/(\sigma_j^2+\lambda)\big)U\T y_S$. Con ruido gaussiano $\varepsilon\sim\mathcal N(0,\nu^2 I)$ y prior gaussiano centrado de precisión $(\lambda/\nu^2)I$, $\hat x_\lambda$ es la moda posterior.
+\end{proposicion}
+La demostración figura en el anexo A. La tabla~\ref{tab:notacion} resume los símbolos de regularización y diseño.
+\begin{table}[!htbp]\centering\caption{Símbolos de regularización, diseño y probabilidad.}\label{tab:notacion}
+\begin{tabular}{lp{10cm}}\toprule Símbolo & Significado\\\midrule
+$\lambda$ & Penalización de Tikhonov, elegida dentro de la malla por validación interna.\\
+$\lambda_0$ & Regularización fija del criterio D, igual a $\norm{A}_F^2/m$ (media de las normas al cuadrado de las filas de $A$).\\
+$G$ & Matriz de información de la selección voraz; $G=\lambda_0 I$ al empezar y crece con cada electrodo elegido.\\
+$a_i$ & Fila de $A$ del electrodo candidato $i$, en forma de vector columna.\\
+$\Lambda$, $\nu^2$ & Precisión a priori y varianza del ruido, usadas solo en la interpretación probabilística.\\
+$C_S$, $\mu_S$ & Covarianza y media posteriores para el subconjunto $S$.\\
+$h_i$ & Apalancamiento ridge del electrodo $i$ en $S$, definido en la sección de métodos.\\\bottomrule\end{tabular}\end{table}
+Con prior centrado y precisión $\Lambda$, el modelo gaussiano tiene $C_S=(\Lambda+\nu^{-2}A_S\T A_S)^{-1}$ y $\mu_S=\nu^{-2}C_S A_S\T y_S$. Sus intervalos marginales describen el modelo supuesto; no garantizan por sí mismos cobertura empírica.
+
+\section{Método}
+\subsection{Criterios y selectores}
+El criterio D maximiza el logaritmo del determinante de la precisión posterior. Para un candidato $i$, la ganancia D al añadirlo a $S$ es $\log(1+\nu^{-2}a_i\T C_S a_i)$. La función de conjunto $f(S)=\log\det(\Lambda+\nu^{-2}A_S\T A_S)-\log\det\Lambda$ es monótona y submodular; el anexo A demuestra esta propiedad. El criterio A minimiza $\operatorname{tr}(C_S)$; la reducción de traza al añadir $i$ es $\norm{C_S a_i}^2/(\nu^2+a_i\T C_S a_i)$, y no es submodular en general (anexo A).
+
+Los cuatro selectores sin datos de señal usan solo $A$ y la geometría de la malla. Sea $d_g(i,j)$ la distancia geodésica entre los electrodos $i$ y $j$, medida sobre las aristas de la malla del tanque.
+\begin{itemize}
+\item \textbf{Aleatorio.} Toma $K$ electrodos sin reemplazo con semilla fija; se promedian 20 semillas.
+\item \textbf{Voronoi geodésico.} Elige como primer centro el medoide, que minimiza $\sum_j d_g(i,j)$, y después, uno a uno, el electrodo más alejado de los centros ya elegidos.
+\item \textbf{D-óptimo voraz.} Parte de $G=\lambda_0 I$ y añade en cada paso el electrodo $i$ con mayor ganancia $\log(1+a_i\T G^{-1}a_i)$; después actualiza $G\leftarrow G+a_ia_i\T$.
+\item \textbf{GeoSel.} Calcula los centros $c_1,\dots,c_K$ como en Voronoi, en orden de elección. Cada electrodo se asigna al centro más próximo en $d_g$, de modo que la celda de $c_t$ contiene a $c_t$. Para $t=1,\dots,K$, en la celda de $c_t$ elige el electrodo de mayor ganancia D con la $G$ acumulada por las elecciones anteriores, y actualiza $G$. Exactamente un electrodo por celda.
+\end{itemize}
+La garantía $1-1/e$ del D-óptimo voraz sin restricciones se aplica a $f$ normalizada y al voraz sin restricción de celdas (anexo A). GeoSel añade la restricción de una elección por celda y no hereda esa garantía.
+\figura{F2_geosel}{Selección GeoSel con $K=32$ sobre la malla del tanque; GeoSel es determinista para $K=32$. (a) Candidatos: los 192 electrodos. (b) Celdas geodésicas: cada color es el dominio de un centro. (c) Electrodos elegidos (azul) y, en naranja, la celda de (d). (d) Ganancia D de cada candidato de esa celda, $\log(1+a_i\T G^{-1}a_i)$, con $G$ acumulada por las celdas anteriores; el electrodo de índice 4 (numeración desde cero, en rojo) tiene la mayor ganancia, $0{,}620$, y es el elegido. La celda es la de mayor número de candidatos (empate: menor índice de centro).}{fig:geosel}
+NSGA-II es una referencia que sí usa señales de entrenamiento. Representa subconjuntos con un vector binario y optimiza el error relativo de entrenamiento y el número de electrodos. Para cada presupuesto selecciona en el frente la solución de menor error de entrenamiento que no excede dicho presupuesto; no utiliza el grupo de prueba. El presupuesto puede no agotarse, de modo que el número efectivo de electrodos puede ser menor que $K$.
+
+\subsection{Protocolo, métricas y pérdida}
+La evaluación externa deja fuera sucesivamente Control, I1, I2 e I3. Para cada pliegue, los otros tres grupos determinan la elección de $\lambda$ y, en NSGA-II, el subconjunto. La elección de $\lambda$ minimiza la media, sobre los grupos de entrenamiento, del error relativo de Frobenius $\norm{\hat X-X}_F/\norm{X}_F$ de cada grupo, con $X$ la matriz de potenciales de referencia (instantes por columnas) y $\hat X$ la reconstrucción. La correlación espacial (CC) centra cada instante, calcula el coeficiente de Pearson por instante y toma la mediana. Las medias entre pliegues ponderan por igual a cada grupo.
+
+Para pérdida de sensores, $p$ es la fracción retirada del conjunto intacto. Se mantienen la regularización y la reconstrucción del conjunto intacto, y se comparan pérdidas aleatorias e informativas. Las informativas retiran los $n=\operatorname{round}(pK)$ sensores con mayor apalancamiento ridge $h_i=a_i\T(A_S\T A_S+\lambda_0 I)^{-1}a_i$, que mide la influencia del electrodo en el diseño regularizado.
+
+\paragraph{Ablación A: regularización común.} Se compara el $\lambda$ elegido para cada selección con un único $\lambda$ por pliegue, elegido solo con los tres grupos de entrenamiento usando el arreglo completo de 192 electrodos. El protocolo se registró antes de ejecutar la ablación (anexo B).
+
+\paragraph{Ablación B: pérdida geodésica.} Para cada selección y tasa $p\in\{0{,}1;0{,}2\}$, la pérdida contigua retira los $n=\operatorname{round}(pK)$ electrodos de $S$ más próximos en $d_g$ a un centro $c\in S$ elegido con semilla fija; se usan cinco centros. La pérdida aleatoria de control retira $n$ electrodos de $S$ elegidos al azar, con el mismo número de sensores perdidos. El reconstructor se congela con el $\lambda$ del conjunto intacto. El protocolo se registró antes de ejecutar la ablación (anexo B).
+
+El intervalo score para un intervalo $[L,U]$, un valor observado $v$ y $\alpha=1-$ nivel nominal es $\operatorname{IS}_\alpha=(U-L)+\tfrac{2}{\alpha}(L-v)\mathbf 1_{v<L}+\tfrac{2}{\alpha}(v-U)\mathbf 1_{v>U}$, donde $\mathbf 1$ es la función indicadora; menor es mejor. La calibración registrada exige que la cobertura esté dentro de $\pm0{,}05$ del nominal y que el intervalo bootstrap al 95\,\% por runs de I1 incluya el nominal.
+
+\section{Experimentos y resultados}
+\subsection{Datos y matriz directa}
+Utah-2002-05-15 proporciona registros de un corazón, geometría y matriz directa. Los candidatos son los 192 electrodos del tanque. Control e I1--I3 son grupos del mismo corazón, por lo que los pliegues no prueban generalización entre sujetos. La matriz independiente se calcula con BEM para Laplace homogéneo (bempp-cl, capa simple P1, Galerkin) y se compara con la matriz proporcionada: el error relativo de Frobenius es $0{,}110$, la correlación mediana por fila es $0{,}990$ y la diferencia máxima es $0{,}0070$ frente a un máximo de $|A|$ de $0{,}0456$. Esta comparación no mide exactitud frente a un sujeto real.
+\input{tablas/tabla_bem.tex}
+\input{tablas/tabla_bem_runs.tex}
+
+\subsection{Selección sin datos frente a K}
+La tabla~\ref{tab:resultados} resume el RE medio entre los cuatro pliegues. Con $K=32$, GeoSel reduce el error del aleatorio en los cuatro pliegues. Su media es $0{,}487$, frente a $0{,}529$ del aleatorio. Frente al aleatorio con $K=64$, la media de GeoSel con $K=32$ es $0{,}008$ mayor, con tres pliegues peores y un pliegue que empata. Frente a los 192 electrodos, GeoSel con $K=32$ es peor en los cuatro pliegues.
+
+\input{tablas/tabla_resultados.tex}
+
+Entre los selectores sin datos de señal, GeoSel es el de menor RE medio con $K=32$ y con $K=64$, aunque con $K=64$ la diferencia con el D-óptimo es pequeña ($0{,}458$ frente a $0{,}463$). Con $K=16$, Voronoi tiene menor RE que GeoSel ($0{,}570$ frente a $0{,}583$), y GeoSel tiene menor error que el aleatorio. Por tanto, GeoSel es competitivo entre los métodos sin datos, pero no domina en todos los presupuestos.
+
+NSGA-II obtiene menores errores medios que GeoSel en $K=16$, $32$ y $64$. Con $K=32$, su media de cinco semillas ($0{,}4486$) queda cerca de la del arreglo completo ($0{,}4520$); la diferencia es de $0{,}003$ y no se contrastó formalmente. Pierde frente al arreglo completo en el grupo I1 con las cinco semillas. Estas comparaciones usan datos de entrenamiento y el mismo corazón; no prueban superioridad general de un subconjunto. Como se describe en la sección de geometría, NSGA-II cubre peor el torso.
+
+\subsection{Pérdida informativa}
+La hipótesis de robustez compara GeoSel y aleatorio con pérdida informativa. GeoSel tiene menor RE medio que el aleatorio en las doce combinaciones de $K\in\{16,32,64\}$ y $p\in\{0{,}1;0{,}2;0{,}3;0{,}4\}$, y en los cuatro pliegues de cada una. Con $K=32$ y $p=0{,}2$, GeoSel pasa de $0{,}487$ a $0{,}504$ y el aleatorio de $0{,}529$ a $0{,}578$. El D-óptimo no siempre queda por detrás: tiene menor incremento de RE en $K=16$ y $K=64$, y menor RE absoluto tras la pérdida en $K=64$ con $p\geq0{,}2$. Un incremento pequeño debe leerse junto al error intacto.
+\input{tablas/tabla_perdidas.tex}
+\subsection{Pérdida geodésica frente a pérdida aleatoria (ablación B)}
+La pregunta es si perder sensores contiguos, en lugar de sensores elegidos al azar, daña más la reconstrucción. Para cada selección y $p\in\{0{,}1;0{,}2\}$ se retiran $n$ sensores próximos en distancia geodésica a uno de cinco centros, y se compara con la pérdida aleatoria de $n$ sensores (tabla~\ref{tab:perdida-geodesica}). El exceso es el aumento de RE de la pérdida contigua menos el de la aleatoria, medido frente al RE intacto de cada pliegue; la última cifra entre paréntesis cuenta los pliegues con exceso positivo.
+
+\textit{Observado.} Para GeoSel, el exceso es positivo con $p=0{,}2$ en $K=16$ ($+0{,}035$; cuatro de cuatro pliegues) y en $K=64$ ($+0{,}035$; cuatro de cuatro), y negativo en $K=32$ ($-0{,}011$; un pliegue de cuatro). Con $p=0{,}1$ no alcanza el umbral de $0{,}01$ en ningún $K$: $+0{,}009$ con $K=16$ y con $K=64$, y $-0{,}004$ con $K=32$. Con $K=32$ y $p=0{,}2$, el RE final de GeoSel tras la pérdida contigua es $0{,}515$ (intacto $0{,}487$), frente a $0{,}553$ del aleatorio, $0{,}568$ de Voronoi y $0{,}584$ del D-óptimo. El incremento de GeoSel ($+0{,}028$) es similar al del aleatorio ($+0{,}029$) y menor que el de Voronoi ($+0{,}062$) y el del D-óptimo ($+0{,}046$). Para GeoSel con $K=32$, la pérdida aleatoria de igual tamaño produce un incremento mayor ($+0{,}039$).
+
+\textit{Posible explicación (hipótesis, no comprobada).} Con $K=32$, los seis electrodos más próximos a un centro podrían tener una ganancia informativa menor que la media de los electrodos seleccionados; medir esa ganancia requeriría un diagnóstico que no se ejecutó.
+
+\textit{Limitación.} Los resultados dependen de un corazón, cinco centros por pliegue y el reconstructor congelado con el $\lambda$ del conjunto intacto. El selector aleatorio de esta ablación usa cinco semillas, no veinte.
+
+\input{tablas/tabla_perdida_geodesica.tex}
+
+\subsection{Regularización común}
+\textit{Pregunta.} ¿Cambia la comparación si todos los selectores usan el mismo $\lambda$? Con un $\lambda$ común por pliegue, elegido con los tres grupos de entrenamiento y el arreglo completo, el RE medio sube en los cuatro selectores y en los tres presupuestos, entre $0{,}004$ y $0{,}021$ (tabla~\ref{tab:regularizacion}).
+
+\textit{Observado.} GeoSel sube $0{,}015$, $0{,}019$ y $0{,}011$ con $K=16$, $32$ y $64$. Las diferencias medias con Voronoi y con el D-óptimo no cambian de signo en ningún $K$. Sí cambian pliegues concretos: con $K=16$ en el grupo Control, la diferencia GeoSel--Voronoi pasa de $-0{,}009$ a $+0{,}004$, y con $K=32$ en I2 pasa de $-0{,}001$ a $+0{,}004$. La regla registrada marca sensibilidad con $K=16$ y $K=32$, donde tres de cuatro pliegues cambian $0{,}01$ o más en el RE de GeoSel, y no con $K=64$, donde solo dos lo hacen.
+
+\textit{Posible explicación (hipótesis, no comprobada).} El $\lambda$ elegido con el arreglo completo puede no ser el más adecuado para subconjuntos con menos filas, y el efecto podría ser mayor cuando el subconjunto es pequeño.
+
+\textit{Limitación.} Un corazón, cuatro pliegues y un único $\lambda$ común por pliegue. El resultado no permite decidir cuál $\lambda$ es correcto para cada selector.
+
+\input{tablas/tabla_regularizacion.tex}
+
+\subsection{Geometría de la selección}
+La distancia geodésica media de los nodos del torso al electrodo más cercano resume la cobertura, y su máximo es la distancia de llenado (\emph{fill distance}). Ambas se expresan en unidades de la malla, porque la unidad de coordenadas del dataset no pudo confirmarse con la documentación disponible. Para $K=32$, la cobertura media es de $64{,}3$ para Voronoi y $73{,}4$ para GeoSel (selecciones deterministas), $108{,}7$ para el D-óptimo y $75{,}1$ de media para el aleatorio sobre 20 semillas. NSGA-II alcanza $93{,}1$ de media sobre sus 20 subconjuntos (5 semillas por 4 pliegues), con rango $86{,}5$--$101{,}6$. Un valor menor indica mejor cobertura. GeoSel no mejora la cobertura media del aleatorio: la diferencia ($73{,}4$ frente a $75{,}1$) queda dentro del rango aleatorio ($70{,}3$--$82{,}0$). Los 20 subconjuntos de NSGA-II comparten semillas y pliegues, por lo que no son independientes.
+\input{tablas/tabla_geometria.tex}
+
+\subsection{Incertidumbre y calibración}
+Los cuantiles conformales usan runs de calibración separados de los de selección. La separación es parcial: $\delta=0{,}1$ y $\nu^2=10^{-3}$ se eligen con runs de selección, y el predictor de calibración utiliza dos grupos y la mitad de los runs, mientras que el predictor para I1 utiliza tres grupos y todos sus runs. Los fotogramas de un mismo registro están correlacionados; no suponemos intercambiabilidad estricta con I1.
+
+Al 50\,\%, el gaussiano cubre $0{,}90$--$0{,}92$ y su interval score es $0{,}50$--$0{,}51$. El conformal baja el interval score a $0{,}31$--$0{,}34$ con cobertura de $0{,}53$--$0{,}55$, y el IC bootstrap por runs de cada selector excluye $0{,}50$. Al 90\,\% el conformal estrecha el intervalo respecto al gaussiano (IS de $0{,}92$--$0{,}97$ frente a $1{,}14$--$1{,}18$) y sobrecubre ($0{,}97$). Al 95\,\% ambos métodos sobrecubren ($0{,}99$). Ningún nivel cumple las dos condiciones de la regla registrada para ningún selector: la calibración es un resultado negativo, aunque algunas puntuaciones mejoren.
+\figura{F6_calibracion_compacta}{Calibración en I1, $K=32$, semilla 0. (a) Cobertura empírica frente a nominal; la banda gris marca $\pm0{,}05$ alrededor de la diagonal, la primera condición de la regla registrada; las barras son IC95 bootstrap por runs. (b) Interval score; menor es mejor. Ninguna combinación de método, intervalo y nivel cumple las dos condiciones: el conformal al 50\,\% y todos los métodos al 95\,\% quedan dentro de la banda, pero ningún IC incluye el nominal. La figura no indica cobertura fiable.}{fig:calibracion}
+\input{tablas/tabla_calibracion.tex}
+
+\section{Discusión}
+\textbf{Respuesta a las preguntas.} Con el mismo presupuesto, GeoSel reduce el RE frente al muestreo aleatorio con $K=32$ en los cuatro pliegues. Su error medio con $K=32$ es $0{,}008$ mayor que el del aleatorio con $K=64$, con peor error en tres de cuatro pliegues. Ante pérdida informativa, GeoSel conserva su ventaja frente al aleatorio, pero no frente al D-óptimo en todos los casos.
+
+\textbf{Compromisos.} GeoSel obtiene menor error que el D-óptimo y que Voronoi con $K=32$, y es competitivo con $K=64$, pero Voronoi tiene menor error con $K=16$ y cobertura geométrica mejor. La ablación A reduce la ventaja de GeoSel sobre Voronoi con $K=32$ de $0{,}019$ a $0{,}014$ al usar un $\lambda$ común. NSGA-II, que usa datos de entrenamiento, obtiene menores errores medios en los tres presupuestos evaluados, pero cubre peor el torso. La precisión, la cobertura espacial y el acceso a datos de entrenamiento son ejes distintos y no se pueden resumir en un solo ranking.
+
+\textbf{Incertidumbre.} Un interval score menor no establece calibración. La sobrecobertura gaussiana y la separación parcial de runs limitan la interpretación de los intervalos. El gaussiano sobrecubre también al 50\,\% (cobertura de $0{,}90$--$0{,}92$). El criterio D se interpreta como ganancia de información bajo un modelo gaussiano supuesto; no es una predicción de incertidumbre calibrada.
+
+\textbf{Limitaciones.} Un corazón y una geometría limitan la generalización. Los cuatro grupos comparten el mismo sujeto. La matriz independiente es una verificación numérica, no una validación frente a un sujeto real. No evaluamos NSGA-II con pérdidas ni calibración bajo el mismo protocolo que GeoSel. Utah-10-03-02 no está disponible en la copia local, por lo que no hay validación externa. Las ablaciones A y B son extensiones registradas antes de ejecutarlas; no son pruebas confirmatorias.
+
+\section{Conclusiones}
+GeoSel es un selector sin datos de señal que, con $K=32$ electrodos, reduce el error del muestreo aleatorio con el mismo presupuesto en el escenario estudiado, y queda cerca del aleatorio con $K=64$. Entre los selectores sin datos es competitivo, sin dominar en todos los presupuestos. NSGA-II, con datos de entrenamiento, obtiene menores errores medios pero cubre peor el torso. La calibración de los intervalos no cumple la regla registrada. Las ablaciones muestran que la ordenación depende del $\lambda$ y del tipo de pérdida; no se extienden a otros corazones. La extensión a otros corazones, geometrías y operadores queda como trabajo futuro.
+
+\appendices
+\section{Demostraciones}
+\subsection{Posterior y estimador de Tikhonov}
+La suma de los exponentes gaussianos, tras completar el cuadrado, tiene precisión $\Lambda+\nu^{-2}A_S\T A_S$ y término lineal $\nu^{-2}A_S\T y_S$. Por ello la covarianza y la media son las indicadas en el texto. Para $\Lambda=(\lambda/\nu^2)I$, la moda minimiza el objetivo de Tikhonov. La descomposición en valores singulares diagonaliza las ecuaciones normales y da la expresión de la Proposición~\ref{prop:tik}.
+\subsection{Ganancias de traza y determinante}
+La identidad de actualización de rango uno da $C_{S\cup\{i\}}=C_S-C_Sa_i a_i\T C_S/(\nu^2+a_i\T C_Sa_i)$. Tomar la traza produce la reducción de traza indicada. El lema del determinante da la ganancia logarítmica indicada.
+\subsection{Submodularidad de la función D y contraejemplo de la traza}
+Si $S\subseteq T$, la precisión de $T$ domina a la de $S$; por monotonía de la inversión en matrices definidas positivas, $C_T\preceq C_S$. Entonces $a_i\T C_T a_i\leq a_i\T C_S a_i$ y la ganancia D de $i$ en $T$ no supera la de $i$ en $S$. Como $f$ es no negativa y monótona, $f$ es monótona y submodular. Para la traza, sea $C_\varnothing=\operatorname{diag}(2,1)$, $\nu^2=1$, $a=(-2,5)\T$ y $b=(1,1)\T$. La ganancia de traza de $a$ antes de añadir $b$ es $41/34$; después de añadirlo es $137/108$, mayor. Por tanto la reducción de traza no es submodular en general.
+\subsection{Cota voraz}
+Sea $f$ la función D normalizada, monótona y submodular, con $f(\varnothing)=0$; sea $S_t$ el conjunto voraz tras $t$ pasos y $S^\star$ un óptimo con a lo sumo $K$ elementos. Por submodularidad, $f(S^\star)-f(S_t)$ no supera la suma de las ganancias marginales en $S_t$ de los elementos de $S^\star\setminus S_t$. Como hay a lo sumo $K$ términos, el siguiente paso voraz gana al menos $(f(S^\star)-f(S_t))/K$. Iterando, $f(S^\star)-f(S_K)\leq(1-1/K)^K f(S^\star)\leq e^{-1}f(S^\star)$, es decir, $f(S_K)\geq(1-1/e)f(S^\star)$. Para $\Lambda=\lambda_0 I$ y $\nu=1$ se obtiene el criterio D implementado. Esta cota no se aplica a GeoSel, que elige un electrodo por celda.
+
+\section{Implementación, verificación y diagnósticos}
+La reconstrucción se calcula con descomposición en valores singulares y los selectores sin datos usan la matriz y la geometría. NSGA-II usa entrenamiento externo por pliegue. Los artefactos de resultados conservan los parámetros y particiones para reproducir la comparación.
+
+\sloppy\textbf{Trazabilidad.} Las tablas de resultados se generan con \url{tools/tablas_paper_v2.py} a partir de \url{docs/resultados/comparacion_completa.json} y \url{docs/resultados/revision/e1_nsga2_vs_completo.json} (resultados por K), \url{docs/resultados/revision/e2_perdidas.json} (pérdida informativa), \url{docs/resultados/geometria/validacion/unidades.csv} (cobertura), \url{docs/resultados/revision/a_lambda_comun.json} (ablación A), \url{docs/resultados/revision/b_perdida_geodesica.json} (ablación B), \url{docs/resultados/revision/e3_calibracion.json} (calibración) y \url{docs/resultados/revision/e4_bem.json} (verificación BEM). Los protocolos de A y B se registraron en \url{docs/resultados/revision/} antes de ejecutar las ablaciones; la definición de $\lambda$ común de A se corrigió en un erratum anterior a cualquier resultado de A. La elección de $\lambda$ común de A excluye el grupo de prueba; A evalúa 276 reconstrucciones y ninguna se descarta; B evalúa 2112. Las figuras F2 y F6 se generan con \url{tools/figuras_geosel_v3.py}. El control de canales se encuentra en \url{docs/resultados/canales_limpios.json}; sus valores para K=32 son GeoSel $0{,}4867\to0{,}4879$ y arreglo completo $0{,}452\to0{,}4461$.\fussy
+
+La tabla~\ref{tab:esferas} resume la convergencia del BEM independiente en tres mallas esféricas.
+\input{tablas/tabla_esferas.tex}
+
+\subsection{Controles de canales y ponderación}
+Con exclusión de canales definida desde entrenamiento, GeoSel con $K=32$ pasa de $0{,}487$ a $0{,}488$, y el arreglo completo de $0{,}452$ a $0{,}446$. La exclusión no cambia la conclusión sobre GeoSel.
+
+\subsection{Red probabilística}
+Una red probabilística produce una media y una log-varianza. Sus diagnósticos están separados del resultado principal. \todo{Auditar el JSON de diagnósticos de red antes de incorporar cifras: K y la comparación con el baseline gaussiano deben quedar identificados.} El parámetro $\delta$ de la rejilla del baseline probabilístico no se considera fijado de antemano hasta verificar su cronología.
+
+\section*{Declaraciones}
+\todo{Completar autores, afiliaciones, contribuciones, financiación, conflictos, licencia, condiciones de acceso a datos y declaración de uso de IA según la revista.}
+\begin{thebibliography}{9}
+\bibitem{mayorca} D.~Mayorca-Torres et al., ``Systematic review of computational techniques, dataset utilization, and feature extraction in electrocardiographic imaging.'' \todo{Confirmar revista, año, volumen y páginas.}
+\bibitem{verardo} G.~Verardo et al., ``Reducing the number of leads for ECG Imaging with Graph Neural Networks and meaningful latent space.'' \todo{Confirmar datos de publicación.}
+\bibitem{adcock} B.~Adcock y N.~Huang, ``How many measurements are enough? Bayesian recovery in inverse problems with general distributions,'' NeurIPS, 2025. \todo{Confirmar datos bibliográficos completos.}
+\bibitem{physense} Y.~Ma et al., ``PhySense: Sensor Placement Optimization for Accurate Physics Sensing,'' NeurIPS, 2025. \todo{Confirmar datos bibliográficos completos.}
+\bibitem{edgar} K.~Aras et al., ``Experimental Data and Geometric Analysis Repository: EDGAR,'' \emph{J. Electrocardiol.}, vol. 48, pp. 975--981, 2015, doi: 10.1016/j.jelectrocard.2015.08.008.
+\bibitem{tate} J.~Tate et al., ``Reducing Error in ECG Forward Simulations With Improved Source Sampling,'' \emph{Front. Physiol.}, vol. 9, art. 1304, 2018, doi: 10.3389/fphys.2018.01304.
+\end{thebibliography}
+\end{document}
