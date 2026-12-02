@@ -71,3 +71,15 @@ Los dos RE están muy correlacionados a lo largo de todo el frente. El RE con p�
 - 🟨 **En curso: 5 semillas por variante.** Darán las curvas de hipervolumen, RE y K por generación con boxplots, los cortes del frente 3D por bandas de K y la variabilidad del RE de prueba entre semillas.
 - 🟥 **Generalización a otra geometría sin probar.** Hace falta Utah-10-03-02, que no está en esta máquina.
 - 🟥 **Criterio para elegir K sin usar la prueba.** Por ejemplo, validación interna dejando un grupo fuera dentro del entrenamiento, o el codo del frente.
+
+## 6. Geometría del individuo de menor RE del hall of fame
+
+Script `python -m tools.analisis_simetria_hof` (resultados en `resultados/simetria_hof.json`, figuras `sim_*.png`). Marco: origen en el centroide de la jaula, z = eje largo. Cada índice se compara con 2000 subconjuntos aleatorios del mismo K sobre los mismos 192 electrodos. 20 individuos por variante (5 semillas × 4 pliegues); en 3obj son aproximados, porque su hall of fame no se guardó completo.
+
+🟦 **Los electrodos se concentran en dos lóbulos laterales y en la altura del corazón.** Casi no se usan los de la línea media anterior y posterior ni los de las 3 filas inferiores. Distancia media al corazón y desplazamiento del centroide están por debajo de todo el nulo en los 20 individuos.
+
+🟦 **Hay una simetría de orden 2 en el azimut.** El armónico m=2 supera el percentil 95 del nulo en 17 de 20 individuos, y m=1 y m=3 no. La simetría especular arriba/abajo y la puntual también salen altas, pero el layout casi no las cumple (residuo de emparejamiento de 41 y 45 mm contra 13 mm del plano sagital), así que no las tomo como evidencia.
+
+🟨 **La simetría sagital es débil.** Contra giros aleatorios del mismo conjunto, solo 6 de 20 (2obj) y 11 de 20 (3obj) tienen p < 0.05. El consenso entre pliegues es más fuerte en un lóbulo (frecuencia 1.0 en z≈-50..0) que en el otro.
+
+🟨 **Interpretación (hipótesis).** Dos lóbulos opuestos concuerdan con un campo dipolar visto desde el torso. No lo comprobé: faltan el mismo análisis con otra geometría (Utah-10-03-02) y la comparación con el híbrido.
