@@ -59,3 +59,6 @@ Generado 2026-11-22. Para ampliar: consulta `ragflow_retrieval` con `document_id
 
 ## Propuesta derivada
 Propuesta completa de selección de electrodos + UQ sobre Utah-10-03-02 (síntesis de los 7 papers, datos verificados, experimentos): `research/propuesta_seleccion_electrodos.html`.
+
+## Literatura externa sobre selección de electrodos
+Búsqueda sistemática del 2026-12-03 (trabajos cercanos, robustez, metodología y huecos): `docs/estado_arte_seleccion_electrodos.md`. [I] El más cercano es Gharbalchi No et al. 2020 (192 → 64/32 electrodos); no encontré NSGA-II en ECGI de potenciales. Pendiente leer textos completos.
