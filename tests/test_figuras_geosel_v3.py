@@ -37,9 +37,9 @@ def test_celda_y_ganancia_independiente(detalle):
 
 
 def test_manifiesto():
-    data = json.loads((ROOT / 'docs/paper_v3/figuras/manifiesto.json').read_text())
+    data = json.loads((ROOT / 'docs/paper/figuras/manifiesto.json').read_text())
     for name in ('F2_geosel', 'F6_calibracion_compacta'):
         assert data[name]['script'] == 'tools/figuras_geosel_v3.py'
         assert data[name]['fuentes_sha256']
-        assert (ROOT / 'docs/paper_v3/figuras' / (name + '.pdf')).exists()
-        assert (ROOT / 'docs/paper_v3/figuras/preview' / (name + '.png')).exists()
+        assert (ROOT / 'docs/paper/figuras' / (name + '.pdf')).exists()
+        assert (ROOT / 'docs/paper/figuras/preview' / (name + '.png')).exists()

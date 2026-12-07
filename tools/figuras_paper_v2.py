@@ -21,9 +21,9 @@ from .correr_tikhonov_ponderado import malla_torso
 
 BASE = Path(__file__).resolve().parents[1]
 ROOT = Path(os.environ['UTAH2002_DIR'])
-OUT = BASE / 'docs/paper_v2/figuras'
-COLORS = {'aleatorio':'#666666', 'voronoi':'#c66b08', 'dopt':'#287348', 'hibrido':'#1764a0', 'nsga2':'#834a9b'}
-LABELS = {'aleatorio':'Aleatorio', 'voronoi':'Voronoi', 'dopt':'D-óptimo', 'hibrido':'GeoSel', 'nsga2':'NSGA-II'}
+OUT = BASE / 'docs/archivo/paper_v2/figuras'
+COLORS = {'aleatorio':'#1f77b4', 'voronoi':'#e6ab02', 'dopt':'#1b9e77', 'hibrido':'#d62728', 'nsga2':'#7b3294', 'completo':'#000000'}
+LABELS = {'aleatorio':'Aleatorio', 'voronoi':'Voronoi', 'dopt':'D-óptimo', 'hibrido':'GeoSel', 'nsga2':'NSGA-II', 'completo':'Completo (192)'}
 MARK = {'aleatorio':'o', 'voronoi':'s', 'dopt':'^', 'hibrido':'D', 'nsga2':'P'}
 METHODS = tuple(COLORS)[:4]
 plt.rcParams.update({'font.size':8, 'axes.titlesize':9, 'axes.labelsize':8, 'xtick.labelsize':8, 'ytick.labelsize':8, 'legend.fontsize':8, 'pdf.fonttype':42})
@@ -192,7 +192,7 @@ def figure4(comp,e2,geo):
             vals=np.array(nsga[k][metric]).reshape(5,4).mean(axis=0)
             ax.scatter(np.full(4,k)+np.linspace(-2,2,4),vals,s=9,color=COLORS['nsga2'],alpha=.65)
         ax.plot([16,32,64],[np.mean(nsga[k][metric]) for k in (16,32,64)],color=COLORS['nsga2'],marker=MARK['nsga2'],markersize=5,lw=1,label='NSGA-II')
-        ax.axhline(agg(comp,'completo',192,metric)['media'],color='black',ls='--',lw=1,label='Completo (192)')
+        ax.axhline(agg(comp,'completo',192,metric)['media'],color=COLORS['completo'],ls='--',lw=1,label=LABELS['completo'])
         ax.set(xlabel='Electrodos K',ylabel=metric.upper(),xticks=ks,title=('a  Error relativo' if j==0 else 'b  Correlación'))
     ax=axes[2]; ps=[.1,.2,.3,.4]
     for m in METHODS:
@@ -215,7 +215,7 @@ def figure5(rows, units):
     numbers={}
     for j,metric in enumerate(('cobertura_media','fill_distance')):
         ax=axes[j]
-        for i,m in enumerate(COLORS):
+        for i,m in enumerate((*METHODS, 'nsga2')):
             if m=='nsga2':
                 data=[float(r[metric]) for r in units if r['metodo']==m and r['K']=='32']; assert len(data)==20
                 value=float(np.mean(data)); origin='validacion/unidades.csv, media de 20 unidades'
@@ -227,7 +227,7 @@ def figure5(rows, units):
                 assert np.isclose(value,np.mean(data))
             ax.scatter(value,i,color=COLORS[m],marker=MARK[m],s=36,zorder=3)
             numbers.setdefault(m,{})[metric]={'valor_mm':value,'fuente':origin, **({'min_mm':min(data),'max_mm':max(data)} if m=='aleatorio' else {})}
-        ax.set(xlabel=('Cobertura media (mm)' if j==0 else 'Fill distance (mm)'),yticks=range(5),yticklabels=[LABELS[m] for m in COLORS],title=('a  Cobertura' if j==0 else 'b  Distancia máxima'))
+        ax.set(xlabel=('Cobertura media (mm)' if j==0 else 'Fill distance (mm)'),yticks=range(5),yticklabels=[LABELS[m] for m in (*METHODS, 'nsga2')],title=('a  Cobertura' if j==0 else 'b  Distancia máxima'))
         ax.invert_yaxis() if j==0 else None
     fig.text(.5,.01,'Aleatorio: media y rango de 20 semillas; NSGA-II: media de 20 unidades.',ha='center',fontsize=8)
     fig.tight_layout(rect=(0,.06,1,1)); save(fig,'F5_geometria')

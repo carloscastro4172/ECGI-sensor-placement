@@ -14,11 +14,12 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import dijkstra
 
 from . import seleccion_electrodos as se
+from .figuras_paper_v2 import COLORS, METHODS
 from .utah2002_protocolo import geometria_electrodos
 from .correr_tikhonov_ponderado import malla_torso
 
 BASE = Path(__file__).resolve().parents[1]
-OUT = BASE / 'docs/paper_v3/figuras'
+OUT = BASE / 'docs/paper/figuras'
 ROOT = Path(os.environ.get('UTAH2002_DIR', BASE / 'Dataset/Utah-2002-05-15')).resolve()
 plt.rcParams.update({'font.size': 8, 'pdf.fonttype': 42})
 
@@ -63,7 +64,7 @@ def figura_geosel(geo):
     faces_owner = np.array([np.bincount(propietario[f], minlength=32).argmax() for f in faces])
     pts = v[geo['idx']]
     fig = plt.figure(figsize=(10, 3.8))
-    for i, title in enumerate(('a  Candidatos', 'b  Voronoi geodésico', 'c  GeoSel (32)')):
+    for i, title in enumerate(('a  Candidates', 'b  Geodesic Voronoi', 'c  GeoSel (32)')):
         ax = fig.add_subplot(1, 4, i + 1, projection='3d')
         if i == 1:
             surf = ax.plot_trisurf(*v.T, triangles=faces, linewidth=0, shade=False, alpha=.8)
@@ -86,8 +87,8 @@ def figura_geosel(geo):
     colors = ['#bb513c' if x == det['elegido'] else '#37778d' for x in ids]
     ax.bar(np.arange(len(ids)), g, color=colors)
     ax.set_xticks(np.arange(len(ids)), ids, rotation=90)
-    ax.set(xlabel='Índice de electrodo', ylabel='Ganancia D-óptima', title='d  Candidatos de una celda')
-    fig.text(.5, .04, 'c: naranja, candidatos de la celda de (d); azul, los 32 elegidos. d: rojo, electrodo elegido (máxima ganancia).\nGanancia = log(1 + aᵀ M⁻¹ a), con M acumulada hasta esa celda. Celda: la de más candidatos (empate: menor índice de centro).', ha='center', fontsize=7.5)
+    ax.set(xlabel='Electrode index', ylabel='D-optimal gain', title='d  Candidates in one cell')
+    fig.text(.5, .04, 'c: orange, candidates in cell (d); blue, the 32 selected. d: red, selected electrode (maximum gain).\nGain = log(1 + aᵀ M⁻¹ a), with M accumulated up to that cell. Cell: most candidates (ties: lowest center index).', ha='center', fontsize=7.5)
     fig.subplots_adjust(left=.02, right=.98, top=.87, bottom=.30, wspace=.23)
     guardar(fig, 'F2_geosel')
     return dict(K=32, semilla=0, regla_celda='mayor número de candidatos; empate por menor índice de centro', celda=det['celda'], centro=det['centro'], candidatos=ids.tolist(), elegido=det['elegido'], ganancia_elegida=float(g[np.argmax(g)]), indices_hibrido=sorted(elegidos.tolist()), lambda0=geo['lambda0'])
@@ -99,10 +100,10 @@ def figura_calibracion(d):
     fig, axes = plt.subplots(1, 2, figsize=(7.4, 3.8))
     levels = ('50', '90', '95')
     x = np.array([50, 90, 95])
-    colores = {'aleatorio': '#59656b', 'voronoi': '#b46718', 'dopt': '#398054', 'hibrido': '#1764a0'}
-    nombres = {'aleatorio': 'Aleatorio', 'voronoi': 'Voronoi', 'dopt': 'D-óptimo', 'hibrido': 'GeoSel'}
+    nombres = {'aleatorio': 'Random', 'voronoi': 'Voronoi', 'dopt': 'D-optimal', 'hibrido': 'GeoSel'}
     estilos = {'gaussiano': ('-', 'o'), 'escala': ('--', 's'), 'conformal': (':', '^')}
-    for metodo, color in colores.items():
+    for metodo in METHODS:
+        color = COLORS[metodo]
         for intervalo, (linea, marca) in estilos.items():
             vals = [p['agregados'][metodo][n][intervalo]['corregido']['media_runs'] for n in levels]
             cov = np.array([v['cobertura'] * 100 for v in vals])
@@ -110,12 +111,12 @@ def figura_calibracion(d):
             axes[0].errorbar(x, cov, yerr=[cov-ci[:, 0], ci[:, 1]-cov], color=color, ls=linea, marker=marca, ms=3, lw=.8, capsize=1)
             axes[1].plot(x, [v['is'] for v in vals], color=color, ls=linea, marker=marca, ms=3, lw=.8)
     axes[0].plot([50, 100], [50, 100], color='black', lw=.7, ls='--')
-    axes[0].fill_between([45, 100], [40, 95], [50, 105], color='#dddddd', alpha=.5, lw=0, label='regla ±5 puntos')
-    axes[0].set(title='a  Cobertura', xlabel='Cobertura nominal (%)', ylabel='Cobertura empírica (%)', xticks=x)
-    axes[1].set(title='b  Puntuación de intervalo', xlabel='Cobertura nominal (%)', ylabel='Interval score', xticks=x)
-    handles = [plt.Line2D([], [], color=c, label=nombres[m]) for m, c in colores.items()]
-    handles += [plt.Line2D([], [], color='black', ls=ls, marker=mk, label=n.capitalize()) for n, (ls, mk) in estilos.items()]
-    handles.append(Patch(color='#dddddd', label='banda de la regla (±0,05)'))
+    axes[0].fill_between([45, 100], [40, 95], [50, 105], color='#dddddd', alpha=.5, lw=0, label='±5-point rule')
+    axes[0].set(title='a  Coverage', xlabel='Nominal coverage (%)', ylabel='Empirical coverage (%)', xticks=x)
+    axes[1].set(title='b  Interval score', xlabel='Nominal coverage (%)', ylabel='Interval score', xticks=x)
+    handles = [plt.Line2D([], [], color=COLORS[m], label=nombres[m]) for m in METHODS]
+    handles += [plt.Line2D([], [], color='black', ls=ls, marker=mk, label={'gaussiano': 'Gaussian', 'escala': 'Scaled', 'conformal': 'Conformal'}[n]) for n, (ls, mk) in estilos.items()]
+    handles.append(Patch(color='#dddddd', label='rule band (±0.05)'))
     fig.legend(handles=handles, loc='lower center', ncol=3, frameon=False, fontsize=7)
     fig.subplots_adjust(left=.1, right=.98, top=.88, bottom=.3, wspace=.34)
     guardar(fig, 'F6_calibracion_compacta')

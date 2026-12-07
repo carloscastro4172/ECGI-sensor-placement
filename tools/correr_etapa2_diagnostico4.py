@@ -68,8 +68,9 @@ def paso_varianza(red, y, x, m, pos, opt):
     return float(loss.item()), norma
 
 
-def calibrar(predicciones):
-    assert set(predicciones) == GRUPOS and 'I1' not in predicciones
+def calibrar(predicciones, externo='I1'):
+    assert externo in ('Control', 'I1', 'I2', 'I3')
+    assert set(predicciones) == set(('Control', 'I1', 'I2', 'I3')) - {externo}
     n, suma, logsum = 0, 0., 0.
     for pares in predicciones.values():
         for residual, var in pares:

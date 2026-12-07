@@ -1,5 +1,6 @@
 """Repetición del piloto con separación de runs; salidas nuevas exclusivamente."""
 import json
+import argparse
 import os
 import resource
 import time
@@ -14,17 +15,28 @@ from .correr_etapa2_piloto import parametros_prior, sistema_normalizado
 from .correr_piloto2 import cargar_runs
 from .utah2002_particiones import cargar_manifiesto, verificar_hashes
 from .utah2002_tikhonov import metricas
+from .utah2002_runs import RUNS
 
 BASE = Path(__file__).resolve().parents[1]
 DEST = BASE / 'docs/resultados'
 
 
-def seleccionar(datos, geo, electrodos):
-    assert set(datos) == set(S.GRUPOS) and 'I1' not in datos
+def rutas_salida(K=32, externo=None):
+    if not 1 <= K <= 192:
+        raise ValueError('K debe estar entre 1 y 192')
+    if externo is not None and externo not in ('Control', 'I1', 'I2', 'I3'):
+        raise ValueError('grupo externo inválido')
+    nombre = f'conformal_rotado_{externo}_K{K}' if externo else 'conformal_separacion' + (f'_K{K}' if K != 32 else '')
+    return DEST / f'{nombre}.json', DEST / f'{nombre}.log'
+
+
+def seleccionar(datos, geo, electrodos, externo='I1'):
+    grupos = tuple(g for g in ('Control', 'I1', 'I2', 'I3') if g != externo)
+    assert set(datos) == set(grupos)
     candidatos = {(d, s): [] for d in DELTAS for s in SIGMAS}
-    for g in S.GRUPOS:
-        ajuste = tuple(h for h in S.GRUPOS if h != g)
-        assert 'I1' not in ajuste
+    for g in grupos:
+        ajuste = tuple(h for h in grupos if h != g)
+        assert externo not in ajuste
         norm = P.normalizacion(datos, ajuste)
         a, off = sistema_normalizado(geo['A'], norm)
         run = dict(zip(('torso', 'cage'), datos[g]))
@@ -40,11 +52,12 @@ def seleccionar(datos, geo, electrodos):
     return elegido, [{'delta': d, 'sigma2': s, 'nll': float(np.mean(v))} for (d, s), v in candidatos.items()]
 
 
-def reestimar_escala(datos, geo, electrodos, delta, sigma2):
-    assert set(datos) == set(S.GRUPOS) and 'I1' not in datos
+def reestimar_escala(datos, geo, electrodos, delta, sigma2, externo='I1'):
+    grupos = tuple(g for g in ('Control', 'I1', 'I2', 'I3') if g != externo)
+    assert set(datos) == set(grupos)
     pred = {}
-    for g in S.GRUPOS:
-        ajuste = tuple(h for h in S.GRUPOS if h != g)
+    for g in grupos:
+        ajuste = tuple(h for h in grupos if h != g)
         norm = P.normalizacion(datos, ajuste); a, off = sistema_normalizado(geo['A'], norm)
         prior = parametros_prior(datos, ajuste, norm, delta)
         run = dict(zip(('torso', 'cage'), datos[g]))
@@ -52,13 +65,14 @@ def reestimar_escala(datos, geo, electrodos, delta, sigma2):
         for idx in electrodos.values():
             mu, sd = prediccion(run, idx, norm, a, off, prior, sigma2)
             pred[g].append((run['cage'] - mu, sd**2))
-    return calibrar(pred)
+    return calibrar(pred, externo=externo)
 
 
-def main():
+def main(K=32, externo='I1'):
+    grupos = tuple(g for g in ('Control', 'I1', 'I2', 'I3') if g != externo)
     t = time.perf_counter(); root = os.environ['UTAH2002_DIR']
     assert root == str(BASE / 'Dataset/Utah-2002-05-15')
-    salida, logpath = DEST/'conformal_separacion.json', DEST/'conformal_separacion.log'
+    salida, logpath = rutas_salida(K, externo)
     if salida.exists() or logpath.exists(): raise FileExistsError('salida ya existente')
     hashes = {str(p.relative_to(BASE)): hash_file(p) for p in DEST.rglob('*.json')}
     previo = json.loads((DEST/'conformal_piloto.json').read_text())
@@ -68,33 +82,44 @@ def main():
         try:
             if verificar_hashes(root, cargar_manifiesto(BASE/'tools/utah2002_manifest.json')): raise ValueError('dataset no coincide con manifiesto')
             geo = protocolo.geometria_electrodos(root)
-            electrodos = {m: protocolo.seleccion(geo, m, 32, 0)[0] for m in protocolo.METODOS}
-            runs, datos = cargar_runs(root, S.GRUPOS)
-            assert set(runs) == set(datos) == set(S.GRUPOS) and 'I1' not in runs
-            seleccion, calibracion = C.dividir_runs(runs)
-            assert {'seleccion': seleccion, 'calibracion': calibracion} == previo['separacion']
+            electrodos = {m: protocolo.seleccion(geo, m, K, 0)[0] for m in protocolo.METODOS}
+            runs, datos = cargar_runs(root, grupos)
+            assert set(runs) == set(datos) == set(grupos) and externo not in runs
+            seleccion, calibracion = C.dividir_runs(runs, externo)
+            S.verificar_particion(runs, seleccion, calibracion, externo)
+            externos = {(externo, n) for n in RUNS[externo]}
+            usados = {(g, n) for parte in (seleccion, calibracion) for g in parte for n in parte[g]}
+            assert externos.isdisjoint(usados)
+            assert set(RUNS[externo]).isdisjoint(n for _, n in usados)
+            if externo == 'I1': assert {'seleccion': seleccion, 'calibracion': calibracion} == previo['separacion']
             resultado['separacion'] = {'seleccion': seleccion, 'calibracion': calibracion}
-            datos_s = S.subconjunto(runs, seleccion)
-            elegido, candidatos = seleccionar(datos_s, geo, electrodos)
+            datos_s = S.subconjunto(runs, seleccion, externo)
+            elegido, candidatos = seleccionar(datos_s, geo, electrodos, externo)
             resultado['seleccion_hiperparametros'] = {'delta': elegido[0], 'sigma2': elegido[1], 'coincide_previo': elegido == (.1, .001), 'criterio': 'NLL normalizada en runs de selección, ajuste y validación solo con selección', 'candidatos': candidatos}
             print(f'Hiperparámetros {elegido}', file=log, flush=True)
-            scores = S.scores_calibracion(runs, seleccion, calibracion, geo['A'], electrodos, *elegido)
-            assert set(scores) == set(S.GRUPOS) and 'I1' not in scores
-            qs = C.cuantiles(scores); del scores
+            scores = S.scores_calibracion(runs, seleccion, calibracion, geo['A'], electrodos, *elegido, externo=externo)
+            assert set(scores) == set(grupos) and externo not in scores
+            qs = C.cuantiles(scores, externo=externo); del scores
             for v in qs.values(): v['runs_calibracion'] = calibracion
             resultado['cuantiles'] = qs
-            escala = previo['factor_previo'] if elegido == (.1, .001) else reestimar_escala(datos, geo, electrodos, *elegido)
-            resultado['factor_escala'] = {'s': escala, 'reestimado': elegido != (.1, .001)}
-            assert set(datos) == set(S.GRUPOS) and 'I1' not in datos and 'I1' not in seleccion and 'I1' not in calibracion
-            norm = P.normalizacion(datos, S.GRUPOS); a, off = sistema_normalizado(geo['A'], norm)
-            prior = parametros_prior(datos, S.GRUPOS, norm, elegido[0])
-            print('Cuantiles y prior final congelados antes de cargar I1', file=log, flush=True)
-            runs_i1, _ = cargar_runs(root, ['I1'])
+            reutilizar = externo == 'I1' and elegido == (.1, .001)
+            escala = previo['factor_previo'] if reutilizar else reestimar_escala(datos, geo, electrodos, *elegido, externo=externo)
+            resultado['factor_escala'] = {'s': escala, 'reestimado': not reutilizar}
+            assert set(datos) == set(grupos) and externo not in datos and externo not in seleccion and externo not in calibracion
+            norm = P.normalizacion(datos, grupos); a, off = sistema_normalizado(geo['A'], norm)
+            prior = parametros_prior(datos, grupos, norm, elegido[0])
+            print(f'Cuantiles y prior final congelados antes de cargar {externo}', file=log, flush=True)
+            runs_i1, _ = cargar_runs(root, [externo])
             resultados, agregados = {}, {}
             for metodo, idx in electrodos.items():
                 registros = []
-                for numero, run in runs_i1['I1']:
+                sumas = np.zeros(6)
+                for numero, run in runs_i1[externo]:
                     mu, sd = prediccion(run, idx, norm, a, off, prior, elegido[1])
+                    error = np.abs(run['cage'] - mu)
+                    incertidumbre = np.broadcast_to(sd, error.shape)
+                    sumas += [error.size, incertidumbre.sum(), error.sum(),
+                              np.sum(incertidumbre**2), np.sum(error**2), np.sum(incertidumbre*error)]
                     medias = [mu.copy() for _ in range(3)]
                     assert all(np.array_equal(mu, m) for m in medias)
                     mets = [metricas(m, run['cage']) for m in medias]
@@ -107,11 +132,14 @@ def main():
                 total = sum(r['n'] for r in registros)
                 agregados[metodo] = {nivel: {nombre: {k: sum(r['n']*r['niveles'][nivel][nombre][k] for r in registros)/total for k in ('cobertura', 'anchura', 'is')} for nombre in ('gaussiano', 'escala', 'conformal')} for nivel in NIVELES}
                 resultados[metodo] = registros
-                print(f'I1 {metodo} evaluado', file=log, flush=True)
-            resultado['prueba_externa'] = {'grupo': 'I1', 'K': 32, 'semilla': 0, 'por_metodo': resultados, 'agregados': agregados}
+                n, sx, sy, sxx, syy, sxy = sumas
+                correlacion = (sxy - sx*sy/n) / np.sqrt((sxx - sx*sx/n)*(syy - sy*sy/n))
+                agregados[metodo]['correlacion_incertidumbre_error_absoluto'] = float(correlacion)
+                print(f'{externo} {metodo} evaluado', file=log, flush=True)
+            resultado['prueba_externa'] = {'grupo': externo, 'K': K, 'semilla': 0, 'por_metodo': resultados, 'agregados': agregados}
             resultado['media'] = {'diferencia_maxima': 0., 'rmse_cc_re_identicos_por_run': True}
-            resultado['comparacion_previa'] = {'cuantiles': {'antes': previo['cuantiles'], 'despues': qs}, 'I1': {'antes': previo['prueba_externa']['agregados'], 'despues': agregados}}
-            resultado['fuga'] = {'I1_excluido_de_prior_seleccion_y_cuantiles': True, 'cuantiles_congelados_antes_de_cargar_I1': True, 'prior_calibracion_solo_runs_calibracion': True, 'cuantiles_independientes_de_runs_seleccion_con_hiperparametros_fijos': True, 'cuantiles_independientes_de_runs_seleccion': False, 'motivo': 'La re-selección de hiperparámetros usa runs de selección; si cambia el par elegido, puede cambiar q. La independencia es condicional al par congelado.'}
+            if externo == 'I1': resultado['comparacion_previa'] = {'cuantiles': {'antes': previo['cuantiles'], 'despues': qs}, 'I1': {'antes': previo['prueba_externa']['agregados'], 'despues': agregados}}
+            resultado['fuga'] = {'externo_excluido_de_prior_seleccion_y_cuantiles': True, 'cuantiles_congelados_antes_de_cargar_externo': True, 'prior_calibracion_solo_runs_calibracion': True, 'cuantiles_independientes_de_runs_seleccion_con_hiperparametros_fijos': True, 'cuantiles_independientes_de_runs_seleccion': False, 'motivo': 'La re-selección de hiperparámetros usa runs de selección; si cambia el par elegido, puede cambiar q. La independencia es condicional al par congelado.'}
             resultado['estado'] = 'completo' if resultado['fuga']['cuantiles_independientes_de_runs_seleccion'] else 'parcial'
         except Exception as exc:
             resultado.update(estado='error', error=f'{type(exc).__name__}: {exc}')
@@ -128,4 +156,9 @@ def main():
             print(f"Estado {resultado['estado']}; tiempo {resultado['tiempo_total_s']:.2f}s", file=log, flush=True)
 
 
-if __name__ == '__main__': main()
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--K', type=int, default=32)
+    parser.add_argument('--externo', choices=('Control', 'I1', 'I2', 'I3'), default='I1')
+    args = parser.parse_args()
+    main(args.K, args.externo)

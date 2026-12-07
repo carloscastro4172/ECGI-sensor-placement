@@ -5,8 +5,8 @@ import numpy as np
 GRUPOS = frozenset(('Control', 'I2', 'I3'))
 
 
-def dividir_runs(runs):
-    assert set(runs) <= GRUPOS and 'I1' not in runs
+def dividir_runs(runs, externo="I1"):
+    assert externo in ('Control', 'I1', 'I2', 'I3') and set(runs) <= set(('Control', 'I1', 'I2', 'I3')) - {externo}
     seleccion, calibracion = {}, {}
     for grupo, pares in runs.items():
         numeros = sorted(r for r, _ in pares)
@@ -16,8 +16,8 @@ def dividir_runs(runs):
     return seleccion, calibracion
 
 
-def cuantiles(scores, niveles=(.5, .9, .95)):
-    assert set(scores) <= GRUPOS and 'I1' not in scores
+def cuantiles(scores, niveles=(.5, .9, .95), externo="I1"):
+    assert externo in ('Control', 'I1', 'I2', 'I3') and set(scores) <= set(('Control', 'I1', 'I2', 'I3')) - {externo}
     valores = np.concatenate([np.asarray(a).ravel() for listas in scores.values() for a in listas])
     if not len(valores) or not np.isfinite(valores).all():
         raise ValueError('scores vacíos o no finitos')

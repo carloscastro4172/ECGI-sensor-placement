@@ -2,7 +2,7 @@
 
 Recalcula la matriz independiente con las funciones de tools/revision_e4_bem.py (no guardadas en
 disco por E4) y comprueba que sus métricas coinciden con docs/resultados/revision/e4_bem.json
-antes de dibujar. Añade la entrada F3_bem a docs/paper_v2/figuras/manifiesto.json.
+antes de dibujar. Añade la entrada F3_bem a docs/archivo/paper_v2/figuras/manifiesto.json.
 
 Limitación: el panel d muestra la CC por run de E4; no incluye la permutación de control porque
 E4 no la calculó (no se inventa).

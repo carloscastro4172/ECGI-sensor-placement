@@ -1,4 +1,4 @@
-"""Genera las tablas del manuscrito (docs/paper_v3) a partir de los resultados registrados.
+"""Genera las tablas del manuscrito (docs/paper) a partir de los resultados registrados.
 
 Cada tabla lee solo JSON/CSV de docs/resultados; no contiene cifras escritas a mano.
 """
@@ -12,7 +12,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTADOS = ROOT / 'docs/resultados'
-SALIDA = ROOT / 'docs/paper_v3/tablas'
+SALIDA = ROOT / 'docs/paper/tablas'
 FIN_FILA = r' \\'
 METODOS = [('aleatorio', 'Aleatorio'), ('voronoi', 'Voronoi'), ('dopt', 'D-óptimo'), ('hibrido', 'GeoSel')]
 GRUPOS = ('Control', 'I1', 'I2', 'I3')

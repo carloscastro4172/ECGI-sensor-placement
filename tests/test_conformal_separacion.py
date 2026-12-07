@@ -48,3 +48,39 @@ def test_i1_excluido_y_su_alteracion_no_cambia_cuantiles():
 
 def test_cuantil_correccion_finita():
     assert cuantiles({'Control': [np.array([1., 2., 3., 4.])]}, [.5])['50'] == {'q': 3., 'n': 4}
+
+
+def test_rutas_parametrizadas_sin_cambiar_predeterminado():
+    from tools.correr_conformal_separacion import rutas_salida
+    assert [p.name for p in rutas_salida()] == ['conformal_separacion.json', 'conformal_separacion.log']
+    assert [p.name for p in rutas_salida(16)] == ['conformal_separacion_K16.json', 'conformal_separacion_K16.log']
+    assert [p.name for p in rutas_salida(64)] == ['conformal_separacion_K64.json', 'conformal_separacion_K64.log']
+    with pytest.raises(ValueError):
+        rutas_salida(0)
+
+
+@pytest.mark.parametrize('externo', ('Control', 'I1', 'I2', 'I3'))
+def test_rotacion_separa_y_excluye_externo(externo):
+    from tools.conformal_separacion import verificar_particion
+    grupos = ('Control', 'I1', 'I2', 'I3')
+    runs = {g: [(i, {}) for i in range(4)] for g in grupos if g != externo}
+    s, c = dividir_runs(runs, externo=externo)
+    verificar_particion(runs, s, c, externo)
+    assert all(s[g] == [1, 3] and c[g] == [0, 2] for g in runs)
+    with pytest.raises(AssertionError):
+        verificar_particion(runs | {externo: [(0, {})]}, s, c, externo)
+    with pytest.raises(AssertionError):
+        verificar_particion(runs, s | {externo: [0]}, c, externo)
+
+
+def test_rutas_rotadas():
+    from tools.correr_conformal_separacion import rutas_salida
+    assert [p.name for p in rutas_salida(32, 'Control')] == ['conformal_rotado_Control_K32.json', 'conformal_rotado_Control_K32.log']
+
+
+def test_factor_escala_admite_rotacion_y_rechaza_externo():
+    from tools.correr_etapa2_diagnostico4 import calibrar
+    pred = {g: [(np.array([1.]), np.array([1.]))] for g in ('I1', 'I2', 'I3')}
+    assert calibrar(pred, externo='Control') == pytest.approx(1.)
+    with pytest.raises(AssertionError):
+        calibrar(pred | {'Control': pred['I1']}, externo='Control')
